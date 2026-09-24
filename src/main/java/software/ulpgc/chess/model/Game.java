@@ -33,7 +33,7 @@ public class Game {
         }
 
         // Aplicar cambio físico al tablero
-        this.movementExecuter.applyMove(board, move.fileFrom(), move.rankFrom(), move.fileTo(), move.rankTo());
+        this.movementExecuter.applyMove(board, move.squareFrom(), move.squareTo());
         this.moveHistory.add(move);
 
         // Cambiar turno
