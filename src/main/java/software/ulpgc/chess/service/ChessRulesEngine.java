@@ -9,7 +9,7 @@ public class ChessRulesEngine {
             return false;
         }
 
-        Piece sourcePiece = board.getPieceAt(move.squareFrom());
+        Piece sourcePiece = board.pieceAt(move.squareFrom());
         if(sourcePiece == null){
             return false;
         }
@@ -17,7 +17,7 @@ public class ChessRulesEngine {
             return false;
         }
 
-        Piece targetPiece = board.getPieceAt(move.squareTo());
+        Piece targetPiece = board.pieceAt(move.squareTo());
         if(targetPiece != null && targetPiece.color() == move.playerColor()){
             return false;
         }
@@ -26,8 +26,8 @@ public class ChessRulesEngine {
     }
 
     public boolean validatePieceMovement(Board board, Piece piece, Square squareFrom, Square squareTo){
-        int deltaFile = Math.abs(squareTo.file() - squareFrom.file());
-        int deltaRank = Math.abs(squareTo.rank() - squareFrom.rank());
+        int deltaFile = Math.abs(squareTo.file().value() - squareFrom.file().value());
+        int deltaRank = Math.abs(squareTo.rank().value() - squareFrom.rank().value());
 
         switch(piece.type()){
             case ROOK -> {
@@ -61,10 +61,10 @@ public class ChessRulesEngine {
         int direction = (pawn.color() == Color.WHITE) ? 1 : -1;
         int startRank = (pawn.color() == Color.WHITE) ? 1 : 6;
 
-        int fileDiff = squareTo.file() - squareFrom.file();
-        int rankDiff = squareTo.rank() - squareFrom.rank();
+        int fileDiff = squareTo.file().value() - squareFrom.file().value();
+        int rankDiff = squareTo.rank().value() - squareFrom.rank().value();
 
-        Piece targetPiece = board.getPieceAt(squareTo);
+        Piece targetPiece = board.pieceAt(squareTo);
 
         //avanza hacia delante misma columna
         if(fileDiff == 0){
@@ -73,7 +73,7 @@ public class ChessRulesEngine {
                 return targetPiece == null;
             }
             //avanza 2 casillas desde pos inicial
-            if(squareFrom.rank() == startRank && rankDiff == 2 * direction){
+            if(squareFrom.rank().value() == startRank && rankDiff == 2 * direction){
                 return targetPiece == null && isPathClear(board, squareFrom, squareTo);
             }
             return false;
@@ -86,16 +86,16 @@ public class ChessRulesEngine {
     }
 
     public boolean isPathClear(Board board, Square squareFrom, Square squareTo){
-        int fileStep = Integer.compare(squareTo.file(), squareFrom.file()); // Returns 1, 0, or -1
-        int rankStep = Integer.compare(squareTo.rank(), squareFrom.rank()); // Returns 1, 0, or -1
+        int fileStep = Integer.compare(squareTo.file().value(), squareFrom.file().value()); // Returns 1, 0, or -1
+        int rankStep = Integer.compare(squareTo.rank().value(), squareFrom.rank().value()); // Returns 1, 0, or -1
 
-        int currentFile = squareFrom.file() + fileStep;
-        int currentRank = squareFrom.rank() + rankStep;
+        int currentFile = squareFrom.file().value() + fileStep;
+        int currentRank = squareFrom.rank().value() + rankStep;
 
-        while (currentFile != squareTo.file() || currentRank != squareTo.rank()) {
-            Square currentSquare = new Square(new File(currentFile), new Rank(currentRank));
+        while (currentFile != squareTo.file().value() || currentRank != squareTo.rank().value()) {
+            Square currentSquare = new Square(File.from(Character.forDigit(currentFile, 10)), Rank.from(Character.forDigit(currentRank, 10)));
 
-            if (!board.isEmptyAt(currentSquare)) {
+            if (board.pieceAt(currentSquare) != null) {
                 return false; // Pieza bloqueando la trayectoria
             }
 
@@ -107,10 +107,10 @@ public class ChessRulesEngine {
     }
 
     public Square findKingSquare(Board board, Color kingColor){
-        for (int rank = 0; rank < 8; rank++) {
-            for (int file = 0; file < 8; file++) {
-                Square square = new Square(new File(file), new Rank(rank));
-                Piece piece = board.getPieceAt(square);
+        for (Rank rank : Rank.values()) {
+            for (File file : File.values()) {
+                Square square = new Square(file, rank);
+                Piece piece = board.pieceAt(square);
                 if (piece != null && piece.type() == PieceType.KING && piece.color() == kingColor) {
                     return square;
                 }
@@ -120,10 +120,10 @@ public class ChessRulesEngine {
     }
 
     public boolean isSquareAttacked(Board board, Square targetSquare, Color attackerColor ){
-        for (int rank = 0; rank < 8; rank++) {
-            for (int file = 0; file < 8; file++) {
-                Square attackerSquare = new Square(new File(file), new Rank(rank));
-                Piece piece = board.getPieceAt(attackerSquare);
+        for (Rank rank : Rank.values()) {
+            for (File file : File.values()) {
+                Square attackerSquare = new Square(file, rank);
+                Piece piece = board.pieceAt(attackerSquare);
 
                 if (piece != null && piece.color() == attackerColor) {
                     // Validar si la pieza puede moverse/atacar a targetSquare
