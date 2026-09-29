@@ -1,17 +1,21 @@
 package software.ulpgc.chess.model;
 
-public class Rank {
-    //fila en la que te encuentras (1-8)
-    private final int value;
+import java.util.HashMap;
+import java.util.Map;
 
-    public Rank(int value) {
-        if (value<0 || value > 7){
-            throw new IllegalArgumentException("posicion fuera del tablero 8x8");
-        }
+public enum Rank {
+    R1(1), R2(2), R3(3), R4(4),
+    R5(5), R6(6), R7(7), R8(8)
+    ;
+    private final int value;
+    Rank(int value) {
         this.value = value;
     }
 
-    public int toInt(){
-        return value;
+    public static Rank from(char c) {
+        Map<Character, Rank> ranks = new HashMap<>(Map.of('1', R1, '2', R2, '3', R3, '4', R4,  '5', R5, '6', R6, '7', R7));
+        return ranks.get(c);
     }
+
+    public int value() {return value;}
 }

@@ -1,16 +1,22 @@
 package software.ulpgc.chess.model;
 
-public class File {
-    private final int value;
-    //columna en la que te encuentras (a-h)
-    public File(int file){
-        if (file<0 || file > 7){
-            throw new IllegalArgumentException("posicion fuera del tablero 8x8");
-        }
-        this.value = file;
+import java.util.HashMap;
+import java.util.Map;
+
+public enum File {
+    A('a'),B('b'),C('c'),D('d'),
+    E('e'),F('f'),G('g'),H('h');
+
+    private final char symbol;
+
+    File(char symbol){
+        this.symbol = symbol;
     }
 
-    public int toInt(){
-        return value;
+    public static File from(char c) {
+        Map<Character, File> files = new HashMap<>(Map.of('a', A, 'b', B, 'c', C, 'd', D,  'e', F, 'g', G, 'h', H));
+        return files.get(c);
     }
+
+    public char symbol(){return symbol;}
 }
