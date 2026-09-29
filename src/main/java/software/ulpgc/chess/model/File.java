@@ -23,8 +23,8 @@ public enum File {
         return mappings.get(c);
     }
 
-    public int value(File file){
-        return fileValues.get(file);
+    public int value(){
+        return fileValues.get(this);
     }
 
     public char symbol(){return symbol;}
