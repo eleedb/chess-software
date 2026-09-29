@@ -2,6 +2,9 @@ package software.ulpgc.chess.model;
 
 import software.ulpgc.chess.exception.*;
 import software.ulpgc.chess.service.*;
+import static software.ulpgc.chess.model.File.*;
+import static software.ulpgc.chess.model.Rank.*;
+import software.ulpgc.chess.model.Board.*;
 
 import java.util.Scanner;
 
@@ -40,8 +43,8 @@ public class Main {
             }
             try {
                 // Parsear casillas origen y destino
-                Square squareFrom = Square.fromAlgebraic(parts[0]);
-                Square squareTo = Square.fromAlgebraic(parts[1]);
+                Square squareFrom = Square.from(parts[0]);
+                Square squareTo = Square.from(parts[1]);
 
                 // Crear y ejecutar el movimiento mediante la lógica del dominio
                 Move move = new Move(squareFrom, squareTo, game.getCurrentTurn());
@@ -65,20 +68,20 @@ public class Main {
         System.out.println("  +-----------------------+");
 
         // Dibujamos de la fila 8 (índice 7) a la fila 1 (índice 0) para alineación visual estándar
-        for (int rank = 7; rank >= 0; rank--) {
-            System.out.print((rank + 1) + " |");
-            for (int file = 0; file < 8; file++) {
-                Square square = new Square(new File(file), new Rank(rank));
-                Piece piece = board.getPieceAt(square);
+        for (Rank rank : Rank.values()) {
+            System.out.print(rank.value() + " |");
+            for (File file : File.values()) {
+                Square square = new Square(file, rank);
+                Piece piece = board.pieceAt(square);
 
                 if (piece == null) {
                     // Alternar casillas oscuras y claras visualmente
-                    System.out.print((rank + file) % 2 == 0 ? "  .  " : "     ");
+                    System.out.print((rank.value() + file.value()) % 2 == 0 ? "  .  " : "     ");
                 } else {
                     System.out.print(" " + piece.getSymbol() + " ");
                 }
             }
-            System.out.println("| " + (rank + 1));
+            System.out.println("| " + (rank.value()));
         }
 
         System.out.println("  +-----------------------+");
@@ -126,8 +129,8 @@ public class Main {
         Game game = room.getGame();
 
         // Posición e2 = (file: 4, rank: 1), e4 = (file: 4, rank: 3)
-        Square e2 = new Square(new File(4) , new Rank(1));
-        Square e4 = new Square(new File(4) , new Rank(3));
+        Square e2 = new Square(E, R2);
+        Square e4 = new Square(E, R4);
         Move movePeon = new Move(e2, e4, Color.WHITE);
 
         // Turno inicial debe ser BLANCAS
@@ -138,9 +141,9 @@ public class Main {
 
         // Verificar cambio físico en el tablero
         Board board = game.getBoard();
-        assert board.getPieceAt(e2) == null : "La casilla e2 debe quedar vacía";
-        assert board.getPieceAt(e4) != null : "La casilla e4 debe tener una pieza";
-        assert board.getPieceAt(e4).type() == PieceType.PAWN : "La pieza en e4 debe ser un Peón";
+        assert board.pieceAt(e2) == null : "La casilla e2 debe quedar vacía";
+        assert board.pieceAt(e4) != null : "La casilla e4 debe tener una pieza";
+        assert board.pieceAt(e4).type() == PieceType.PAWN : "La pieza en e4 debe ser un Peón";
 
         // Verificar cambio de turno
         assert game.getCurrentTurn() == Color.BLACK : "El turno debió pasar a las NEGRAS";
@@ -159,8 +162,8 @@ public class Main {
 
         // La Reina blanca está en d1 = (3,0). Intentar moverla a h5 = (7,4) al inicio de la partida.
         // Debe fallar porque la diagonal está bloqueada por el peón e2 = (4,1).
-        Square d1 = new Square(new File(3) , new Rank(0));
-        Square h5 = new Square(new File(7) , new Rank(4));
+        Square d1 = new Square(D , R1);
+        Square h5 = new Square(H, R5);
         Move moveReinaIlegal = new Move(d1, h5, Color.WHITE);
 
         try {
