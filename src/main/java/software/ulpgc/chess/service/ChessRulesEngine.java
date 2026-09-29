@@ -116,7 +116,7 @@ public class ChessRulesEngine {
                 }
             }
         }
-        throw new IllegalStateException("El Rey de color " + kingColor + " no fue encontrado en el tablero.");
+        return null;
     }
 
     public boolean isSquareAttacked(Board board, Square targetSquare, Color attackerColor ){

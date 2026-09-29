@@ -9,7 +9,7 @@ public class Game {
     private final String id;
     private final String whitePlayerId;
     private final String blackPlayerId;
-    private final Board board;
+    private Board board;
     private Color currentTurn;
     private final List<Move> moveHistory;
     private final ChessRulesEngine rulesEngine;
@@ -24,13 +24,13 @@ public class Game {
         this.rulesEngine = new ChessRulesEngine();
     }
 
-    public void makeMove(Move move) {
+    public void makeMove(Move move) throws InvalidMoveException{
         if (!rulesEngine.isValidMove(this.board, move, this.currentTurn)) {
             throw new InvalidMoveException("El movimiento no es válido.");
         }
 
         // Aplicar cambio físico al tablero
-        board.move(move.squareFrom(), move.squareTo());
+        this.board = board.move(move.squareFrom(), move.squareTo());
         this.moveHistory.add(move);
 
         // Cambiar turno

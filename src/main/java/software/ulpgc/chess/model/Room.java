@@ -11,9 +11,6 @@ public class Room {
     private Game game;
 
     public Room(String id, String code, String hostPlayerId) {
-        if (id == null || code == null || hostPlayerId == null) {
-            throw new IllegalArgumentException("Los datos iniciales de la sala no pueden ser nulos");
-        }
         this.id = id;
         this.code = code;
         this.hostPlayerId = hostPlayerId;
@@ -24,12 +21,9 @@ public class Room {
      * Un segundo jugador se une a la sala.
      * se inicia automáticamente la partida.
      */
-    public void joinPlayer(String playerId) {
+    public void joinPlayer(String playerId) throws RoomFullException {
         if (status != RoomStatus.WAITING) {
             throw new RoomFullException("La sala " + code + " ya está llena o ha finalizado.");
-        }
-        if (hostPlayerId.equals(playerId)) {
-            throw new IllegalArgumentException("El creador de la sala no puede unirse como invitado.");
         }
 
         this.guestPlayerId = playerId;
