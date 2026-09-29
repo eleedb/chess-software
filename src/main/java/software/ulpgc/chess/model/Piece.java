@@ -1,40 +1,36 @@
 package software.ulpgc.chess.model;
 
-public record Piece(PieceType type, Color color) {
-    public String getSymbol() {
-        switch (type) {
-            case KING   -> {
-                if (color == Color.WHITE){
-                    return "WKN";
-                } return "BKN";
-            }
-            case QUEEN  -> {
-                if (color == Color.WHITE){
-                    return "WQN";
-                } return "BQN";
-            }
-            case ROOK   -> {
-                if (color == Color.WHITE){
-                    return "WRK";
-                } return "BRK";
-            }
-            case BISHOP -> {
-                if (color == Color.WHITE){
-                    return "WBS";
-                } return "BBS";
-            }
-            case KNIGHT -> {
-                if (color == Color.WHITE){
-                    return "WKT";
-                } return "BKT";
-            }
-            case PAWN   -> {
-                if (color == Color.WHITE){
-                    return "WPW";
-                } return "BPW";
-            }
-        }
-        return null;
+import java.util.Map;
+import java.util.HashMap;
+
+import static software.ulpgc.chess.model.Color.*;
+import static software.ulpgc.chess.model.PieceType.*;
+
+public enum Piece {
+    WhitePawn(WHITE, PAWN), WhiteRook(WHITE, ROOK), WhiteKnight(WHITE, KNIGHT),
+    WhiteBishop(WHITE, BISHOP), WhiteQueen(WHITE, QUEEN), WhiteKing(WHITE, KING),
+    BlackPawn(BLACK, PAWN), BlackRook(BLACK, ROOK), BlackKnight(BLACK, KNIGHT),
+    BlackBishop(BLACK, BISHOP), BlackQueen(BLACK, QUEEN), BlackKing(BLACK, KING);
+
+    private final Color color;
+    private final PieceType type;
+
+    Piece(Color color, PieceType type){
+        this.color = color;
+        this.type = type;
     }
-    //copy
+
+    public Color color(){return color;}
+    public PieceType type(){ return type;}
+
+    public String getSymbol() {
+        String symbol = this.isWhite() ? "W":"B";
+        Map<PieceType, String>  symbols = new HashMap<>(Map.of(
+                PAWN, "PW", ROOK, "RK", KNIGHT, "KT",
+                BISHOP,"BS", QUEEN,"QN", KING, "KG"));
+        return symbol + symbols.get(this.type);
+    }
+    private boolean isWhite() {
+        return color == WHITE;
+    }
 }
