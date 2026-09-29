@@ -8,14 +8,16 @@ public enum File {
     E('e'),F('f'),G('g'),H('h');
 
     private final char symbol;
+    private static final Map<Character, File> mappings = new HashMap<>(Map.of(
+            'a', A, 'b', B, 'c', C, 'd', D,
+            'e', E, 'f', F, 'g', G, 'h', H));
 
     File(char symbol){
         this.symbol = symbol;
     }
 
     public static File from(char c) {
-        Map<Character, File> files = new HashMap<>(Map.of('a', A, 'b', B, 'c', C, 'd', D,  'e', F, 'g', G, 'h', H));
-        return files.get(c);
+        return mappings.get(c);
     }
 
     public char symbol(){return symbol;}
