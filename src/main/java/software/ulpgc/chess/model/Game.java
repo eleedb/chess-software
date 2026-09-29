@@ -3,7 +3,6 @@ package software.ulpgc.chess.model;
 import java.util.ArrayList;
 import java.util.List;
 import software.ulpgc.chess.service.ChessRulesEngine;
-import software.ulpgc.chess.service.MovementExecuter;
 import software.ulpgc.chess.exception.*;
 
 public class Game {
@@ -14,7 +13,6 @@ public class Game {
     private Color currentTurn;
     private final List<Move> moveHistory;
     private final ChessRulesEngine rulesEngine;
-    private final MovementExecuter movementExecuter;
 
     public Game(String id, String whitePlayerId, String blackPlayerId, Board board) {
         this.id = id;
@@ -24,7 +22,6 @@ public class Game {
         this.currentTurn = Color.WHITE;
         this.moveHistory = new ArrayList<>();
         this.rulesEngine = new ChessRulesEngine();
-        this.movementExecuter = new MovementExecuter();
     }
 
     public void makeMove(Move move) {
@@ -33,7 +30,7 @@ public class Game {
         }
 
         // Aplicar cambio físico al tablero
-        this.movementExecuter.applyMove(board, move.squareFrom(), move.squareTo());
+        board.move(move.squareFrom(), move.squareTo());
         this.moveHistory.add(move);
 
         // Cambiar turno
