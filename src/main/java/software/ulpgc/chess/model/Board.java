@@ -64,11 +64,11 @@ public class Board {
         return pieceAt(new Square(file, rank));
     }
 
-    private Piece pieceAt(Square square) {
+    public Piece pieceAt(Square square) {
         return pieces.get(square);
     }
 
-    private Piece pieceAt(String square) {
+    public Piece pieceAt(String square) {
         return pieceAt(Square.from(square));
     }
 
