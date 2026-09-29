@@ -59,6 +59,15 @@ public class Board {
         );
     }
 
+    public Board move(Square from, Square to){
+        Map<Square, Piece> updatedPieces = new HashMap<>(pieces);
+        Piece movedPiece = updatedPieces.remove(from);
+        if(movedPiece != null){
+            updatedPieces.put(to,movedPiece);
+        }
+        return new Board(updatedPieces);
+    }
+
 
     public Piece pieceAt(File file, Rank rank) {
         return pieceAt(new Square(file, rank));
