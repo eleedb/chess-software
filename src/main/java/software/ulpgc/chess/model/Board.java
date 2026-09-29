@@ -1,76 +1,99 @@
 package software.ulpgc.chess.model;
 
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
+import static java.util.Map.*;
+import static software.ulpgc.chess.model.Piece.*;
+
 public class Board {
-    //cada tablero tiene 64 squares
-    //contiene pieces
-    private final Piece[][] grid;
+    private final Map<Square, Piece> pieces;
 
-    public Board() {
-        this.grid = new Piece[8][8];
+    public Board(Map<Square, Piece> pieces) {
+        this.pieces = Map.copyOf(pieces);
     }
 
-    public static Board createInitialBoard() {
-        Board board = new Board();
-
-        //Fila 0 -> Piezas blancas
-        board.setPieceAt(new Square(new File(0), new Rank(0)), new Piece(PieceType.ROOK, Color.WHITE));
-        board.setPieceAt(new Square(new File(1), new Rank(0)), new Piece(PieceType.KNIGHT, Color.WHITE));
-        board.setPieceAt(new Square(new File(2), new Rank(0)), new Piece(PieceType.BISHOP, Color.WHITE));
-        board.setPieceAt(new Square(new File(3), new Rank(0)), new Piece(PieceType.QUEEN, Color.WHITE));
-        board.setPieceAt(new Square(new File(4), new Rank(0)), new Piece(PieceType.KING, Color.WHITE));
-        board.setPieceAt(new Square(new File(5), new Rank(0)), new Piece(PieceType.BISHOP, Color.WHITE));
-        board.setPieceAt(new Square(new File(6), new Rank(0)), new Piece(PieceType.KNIGHT, Color.WHITE));
-        board.setPieceAt(new Square(new File(7), new Rank(0)), new Piece(PieceType.ROOK, Color.WHITE));
-
-        //peones blancos
-        for (int file=0; file < 8; file++) {
-            board.setPieceAt(new Square(new File(file), new Rank(1)),  new Piece(PieceType.PAWN, Color.WHITE));
-        }
-
-        //Fila 6 -> Piezas negras
-        board.setPieceAt(new Square(new File(0), new Rank(7)), new Piece(PieceType.ROOK, Color.BLACK));
-        board.setPieceAt(new Square(new File(1), new Rank(7)), new Piece(PieceType.KNIGHT, Color.BLACK));
-        board.setPieceAt(new Square(new File(2), new Rank(7)), new Piece(PieceType.BISHOP, Color.BLACK));
-        board.setPieceAt(new Square(new File(3), new Rank(7)), new Piece(PieceType.QUEEN, Color.BLACK));
-        board.setPieceAt(new Square(new File(4), new Rank(7)), new Piece(PieceType.KING, Color.BLACK));
-        board.setPieceAt(new Square(new File(5), new Rank(7)), new Piece(PieceType.BISHOP, Color.BLACK));
-        board.setPieceAt(new Square(new File(6), new Rank(7)), new Piece(PieceType.KNIGHT, Color.BLACK));
-        board.setPieceAt(new Square(new File(7), new Rank(7)), new Piece(PieceType.ROOK, Color.BLACK));
-
-        //peones blancos
-        for (int file=0; file < 8; file++) {
-            board.setPieceAt(new Square(new File(file), new Rank(6)),  new Piece(PieceType.PAWN, Color.BLACK));
-        }
-
-
-        return board;
-    }
-    //copy -> cada vez que mueves ficha creas nuevo tablero "copia"
-    //constructor al q le puedas pasar un tablero
-    //mapa
-    //quitar set piece at
-    //peon llegua final = reina
-    //modificar firma del metodo que lanza excepciones
-
-    public Piece getPieceAt(Square square){
-        return grid[square.rank()][square.file()];
+    public static Board initial(){
+        return new Board(initalMap());
     }
 
-    public void setPieceAt(Square square, Piece piece){
-        grid[square.rank()][square.file()] = piece;
+    private static Map<Square, Piece> initalMap() {
+        return Map.ofEntries(
+                // Rank 1 - White pieces
+                entry(Square.from("a1"), WhiteRook),
+                entry(Square.from("b1"), WhiteKnight),
+                entry(Square.from("c1"), WhiteBishop),
+                entry(Square.from("d1"), WhiteQueen),
+                entry(Square.from("e1"), WhiteKing),
+                entry(Square.from("f1"), WhiteBishop),
+                entry(Square.from("g1"), WhiteKnight),
+                entry(Square.from("h1"), WhiteRook),
+                // Rank 2 - White pawns
+                entry(Square.from("a2"), WhitePawn),
+                entry(Square.from("b2"), WhitePawn),
+                entry(Square.from("c2"), WhitePawn),
+                entry(Square.from("d2"), WhitePawn),
+                entry(Square.from("e2"), WhitePawn),
+                entry(Square.from("f2"), WhitePawn),
+                entry(Square.from("g2"), WhitePawn),
+                entry(Square.from("h2"), WhitePawn),
+                // Rank 7 - black pawns
+                entry(Square.from("a7"), BlackPawn),
+                entry(Square.from("b7"), BlackPawn),
+                entry(Square.from("c7"), BlackPawn),
+                entry(Square.from("d7"), BlackPawn),
+                entry(Square.from("e7"), BlackPawn),
+                entry(Square.from("f7"), BlackPawn),
+                entry(Square.from("g7"), BlackPawn),
+                entry(Square.from("h7"), BlackPawn),
+                // Rank 8 - black pieces
+                entry(Square.from("a8"), BlackRook),
+                entry(Square.from("b8"), BlackKnight),
+                entry(Square.from("c8"), BlackBishop),
+                entry(Square.from("d8"), BlackQueen),
+                entry(Square.from("e8"), BlackKing),
+                entry(Square.from("f8"), BlackBishop),
+                entry(Square.from("g8"), BlackKnight),
+                entry(Square.from("h8"), BlackRook)
+        );
     }
 
-    public void removePieceAt(Square square) {
-        grid[square.rank()][square.file()] = null;
+
+    public Piece pieceAt(File file, Rank rank) {
+        return pieceAt(new Square(file, rank));
     }
 
-    public boolean isEmptyAt(Square square) {
-        return grid[square.rank()][square.file()] == null;
+    private Piece pieceAt(Square square) {
+        return pieces.get(square);
     }
 
-    /*public void movePiece(File fileFrom, Rank rankFrom, File fileTo, Rank rankTo) {
-        Piece piece = getPieceAt(fileFrom, rankFrom);
-        setPieceAt(fileTo, rankTo, piece);
-        setPieceAt(fileFrom, rankFrom, null);
-    }*/
+    private Piece pieceAt(String square) {
+        return pieceAt(Square.from(square));
+    }
+
+    public Map<Square, Piece> pieces() {
+        return pieces;
+    }
+
+
+    @Override
+    public boolean equals(Object obj) {
+        if (obj == this) return true;
+        if (obj == null || obj.getClass() != this.getClass()) return false;
+        var that = (Board) obj;
+        return Objects.equals(this.pieces, that.pieces);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(pieces);
+    }
+
+    @Override
+    public String toString() {
+        return "Board[" +
+                "pieces=" + pieces + ']';
+    }
+
 }
