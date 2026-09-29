@@ -45,6 +45,11 @@ public class Board {
 
         return board;
     }
+    //copy -> cada vez que mueves ficha creas nuevo tablero "copia"
+    //constructor al q le puedas pasar un tablero
+    //mapa
+    //quitar set piece at
+    //peon llegua final = reina
 
     public Piece getPieceAt(Square square){
         return grid[square.rank()][square.file()];
@@ -62,13 +67,76 @@ public class Board {
         return grid[square.rank()][square.file()] == null;
     }
 
-    public boolean isOutOfBounds(Square square) {
-        return square.file() < 0 || square.file() > 7 || square.rank() < 0 || square.rank() > 7;
-    }
-
     /*public void movePiece(File fileFrom, Rank rankFrom, File fileTo, Rank rankTo) {
         Piece piece = getPieceAt(fileFrom, rankFrom);
         setPieceAt(fileTo, rankTo, piece);
         setPieceAt(fileFrom, rankFrom, null);
     }*/
 }
+//alt + j = multicursor
+//ctrl alt m = extraer a metodo
+/*
+public class Board{
+    //convertir a record y volver a convertir a clase
+    private final Map<Square, Piece>  pieces;
+    public Board(Map<Square, Piece> pieces){this.pieces = pieces;}
+
+    public Piece pieceAt(File file, Rank rank){
+        return pieceAt(new Square(file, rank);
+    }
+    private Piece pieceAt(Square square){
+        return pieces.get(square);
+    }
+    private Piece pieceAt(String square){
+        return null;
+    }
+}
+
+public record Square(File file, Rank rank){
+
+}
+
+public class Main{
+    psvm(){
+        Square a = new Square(A, R1);
+        Square b = new Square(B, R1);
+    }
+}
+
+public enum Piece{
+    WhitePawn(White, PAWN), WhiteRook(White, ROOK), WhiteKnight(White, KNIGHT),
+    WhiteBishop(White, BISHOP), WhiteQueen(White, QUEEN), WhiteKing(White, KING),
+    BlackPawn(Black, PAWN), BlackRook(Black, ROOK), BlackKnight(Black, KNIGHT),
+    BlackBishop(Black, BISHOP), BlackQueen(Black, QUEEN), BlackKing(Black, KING);
+
+    private final Color color;
+    private final PieceType type;
+
+    public Piece(Color color, PieceType type){
+        this.color = color;
+        this.type = type;
+    }
+
+    public Color color(){return color;}
+    public PieceType type(){ return type;}
+}
+
+public enum File {
+    A('a'),B('b'),C('c'),D('d'),E('e'),F('f'),G('g'),H('h')
+
+    private final char symbol;
+
+    File(char symbol){
+        this.symbol = symbol;
+    }
+    public char symbol(){return symbol;}
+}
+ public enum Rank {
+    R1(1), R2(2), R3(3), R4(4), R5(5), R6(6), R7(7), R8(8)
+    private final int value;
+    Rank(int value){
+        this.value = value;
+    }
+    public int value(){return value;}
+ }
+ */

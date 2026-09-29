@@ -36,4 +36,5 @@ public record Piece(PieceType type, Color color) {
         }
         return null;
     }
+    //copy
 }

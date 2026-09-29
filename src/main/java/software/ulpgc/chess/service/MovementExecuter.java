@@ -2,8 +2,6 @@ package software.ulpgc.chess.service;
 
 import software.ulpgc.chess.model.Board;
 import software.ulpgc.chess.model.Piece;
-import software.ulpgc.chess.model.File;
-import software.ulpgc.chess.model.Rank;
 import software.ulpgc.chess.model.Square;
 
 public class MovementExecuter {
