@@ -11,6 +11,9 @@ public enum File {
     private static final Map<Character, File> mappings = new HashMap<>(Map.of(
             'a', A, 'b', B, 'c', C, 'd', D,
             'e', E, 'f', F, 'g', G, 'h', H));
+    private static final Map<File, Integer> fileValues = new HashMap<>(Map.of(
+            A, 1, B, 2, C, 3, D, 4,
+            E, 5, F, 6, G, 7, H, 8));
 
     File(char symbol){
         this.symbol = symbol;
@@ -18,6 +21,10 @@ public enum File {
 
     public static File from(char c) {
         return mappings.get(c);
+    }
+
+    public int value(File file){
+        return fileValues.get(file);
     }
 
     public char symbol(){return symbol;}
