@@ -1,5 +1,6 @@
 package software.ulpgc.chess.domain.model;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -16,7 +17,10 @@ public enum Rank {
     }
 
     public static Rank from(char c) {
-        return mappings.get(c);
+        return Arrays.stream(Rank.values())
+                .filter(rank -> rank.symbol() == c)
+                .findFirst()
+                .orElse(null);
     }
 
     public int value() {return value;}
