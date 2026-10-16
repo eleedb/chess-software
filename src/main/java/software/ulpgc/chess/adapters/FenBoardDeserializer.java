@@ -26,7 +26,6 @@ public class FenBoardDeserializer implements BoardDeserializer {
             Map.entry('k', Piece.BlackKing)
     );
 
-
     @Override
     public Board deserialize(String value) {
         String piecePlacement = value.split(" ")[0];
