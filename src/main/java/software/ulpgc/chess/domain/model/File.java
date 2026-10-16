@@ -9,9 +9,6 @@ public enum File {
     E('e'),F('f'),G('g'),H('h');
 
     private final char symbol;
-    private static final Map<Character, File> mappings = new HashMap<>(Map.of(
-            'a', A, 'b', B, 'c', C, 'd', D,
-            'e', E, 'f', F, 'g', G, 'h', H));
     private static final Map<File, Integer> fileValues = new HashMap<>(Map.of(
             A, 1, B, 2, C, 3, D, 4,
             E, 5, F, 6, G, 7, H, 8));
