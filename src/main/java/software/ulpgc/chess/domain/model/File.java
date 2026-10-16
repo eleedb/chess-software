@@ -1,5 +1,6 @@
 package software.ulpgc.chess.domain.model;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -20,7 +21,10 @@ public enum File {
     }
 
     public static File from(char c) {
-        return mappings.get(c);
+        return Arrays.stream(File.values())
+                .filter(file -> file.symbol() == c)
+                .findFirst()
+                .orElse(null);
     }
 
     public int value(){
