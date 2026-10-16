@@ -31,6 +31,7 @@ public class FenBoardDeserializer implements BoardDeserializer {
         int i = 1;
         for (char order : rank) {
             Square square = Square.of(i, j);
+            i++;
         }
         return Map.of();
     }
