@@ -1,4 +1,4 @@
-package software.ulpgc.chess.model;
+package software.ulpgc.chess.domain.model;
 
 import software.ulpgc.chess.exception.RoomFullException;
 

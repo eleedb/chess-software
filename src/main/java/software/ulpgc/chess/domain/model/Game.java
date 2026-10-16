@@ -1,8 +1,8 @@
-package software.ulpgc.chess.model;
+package software.ulpgc.chess.domain.model;
 
 import java.util.ArrayList;
 import java.util.List;
-import software.ulpgc.chess.service.ChessRulesEngine;
+import software.ulpgc.chess.domain.service.ChessRulesEngine;
 import software.ulpgc.chess.exception.*;
 
 public class Game {

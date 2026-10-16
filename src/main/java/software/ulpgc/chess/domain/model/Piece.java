@@ -1,10 +1,10 @@
-package software.ulpgc.chess.model;
+package software.ulpgc.chess.domain.model;
 
 import java.util.Map;
 import java.util.HashMap;
 
-import static software.ulpgc.chess.model.Color.*;
-import static software.ulpgc.chess.model.PieceType.*;
+import static software.ulpgc.chess.domain.model.Color.*;
+import static software.ulpgc.chess.domain.model.PieceType.*;
 
 public enum Piece {
     WhitePawn(WHITE, PAWN), WhiteRook(WHITE, ROOK), WhiteKnight(WHITE, KNIGHT),
@@ -30,7 +30,8 @@ public enum Piece {
                 BISHOP,"BS", QUEEN,"QN", KING, "KG"));
         return symbol + symbols.get(this.type);
     }
-    private boolean isWhite() {
+    public boolean isWhite() {
         return color == WHITE;
     }
+    public boolean isBlack() {return color == BLACK;}
 }

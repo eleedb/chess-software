@@ -1,10 +1,9 @@
-package software.ulpgc.chess.model;
+package software.ulpgc.chess.domain.model;
 
 import software.ulpgc.chess.exception.*;
-import software.ulpgc.chess.service.*;
-import static software.ulpgc.chess.model.File.*;
-import static software.ulpgc.chess.model.Rank.*;
-import software.ulpgc.chess.model.Board.*;
+
+import static software.ulpgc.chess.domain.model.File.*;
+import static software.ulpgc.chess.domain.model.Rank.*;
 
 import java.util.Scanner;
 
@@ -65,7 +64,7 @@ public class Main {
 
     private static void printBoard(Board board) {
         System.out.println("\n     a    b    c    d    e    f    g    h ");
-        System.out.println("  +-----------------------+");
+        System.out.println("  +----------------------------------------+");
 
         // Dibujamos de la fila 8 (índice 7) a la fila 1 (índice 0) para alineación visual estándar
         for (Rank rank : Rank.values()) {
@@ -84,7 +83,7 @@ public class Main {
             System.out.println("| " + (rank.value()));
         }
 
-        System.out.println("  +-----------------------+");
+        System.out.println("  +-------------------------------------+");
         System.out.println("     a    b    c    d    e    f    g    h ");
     }
 
