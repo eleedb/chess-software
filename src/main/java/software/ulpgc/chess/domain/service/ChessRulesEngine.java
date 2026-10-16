@@ -59,7 +59,7 @@ public class ChessRulesEngine {
 
     private boolean validatePawnMove(Board board, Piece pawn, Square squareFrom, Square squareTo){
         int direction = (pawn.color() == Color.WHITE) ? 1 : -1;
-        int startRank = (pawn.color() == Color.WHITE) ? 1 : 6;
+        int startRank = (pawn.color() == Color.WHITE) ? 2 : 7;
 
         int fileDiff = squareTo.file().value() - squareFrom.file().value();
         int rankDiff = squareTo.rank().value() - squareFrom.rank().value();
