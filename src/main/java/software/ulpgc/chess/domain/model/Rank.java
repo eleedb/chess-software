@@ -21,5 +21,5 @@ public enum Rank {
     }
 
     public int value() {return value;}
-    public char symbol(){return (char)value;}
+    public char symbol(){return (char)('0' + value);}
 }
