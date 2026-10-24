@@ -22,7 +22,17 @@ public class ChessRulesEngine {
             return false;
         }
 
-        return validatePieceMovement(board, sourcePiece, move.squareFrom(), move.squareTo());
+        if (!validatePieceMovement(board, sourcePiece, move.squareFrom(), move.squareTo())) {
+            return false;
+        }
+
+        // 2. Validar que el movimiento NO deje al propio rey en jaque
+        Board nextBoard = board.move(move.squareFrom(), move.squareTo());
+        if (isInCheck(nextBoard, move.playerColor())) {
+            return false; // Ilegal: expone o deja al rey en jaque
+        }
+
+        return true;
     }
 
     public boolean validatePieceMovement(Board board, Piece piece, Square squareFrom, Square squareTo){
@@ -135,4 +145,78 @@ public class ChessRulesEngine {
         }
         return false;
     }
+
+    public boolean isInCheck(Board board, Color kingColor) {
+        Square kingSquare = findKingSquare(board, kingColor);
+        if (kingSquare == null) return false;
+        Color opponentColor = (kingColor == Color.WHITE) ? Color.BLACK : Color.WHITE;
+        return isSquareAttacked(board, kingSquare, opponentColor);
+    }
+
+    public boolean isCheckmate(Board board, Color color) {
+        return isInCheck(board, color) && !hasLegalMoves(board, color);
+    }
+
+    public boolean isStalemate(Board board, Color color) {
+        return !isInCheck(board, color) && !hasLegalMoves(board, color);
+    }
+
+    public boolean isInsufficientMaterial(Board board) {
+        var pieces = board.pieces().values();
+        if (pieces.size() > 4) return false;
+
+        // Solo reyes
+        if (pieces.size() == 2) return true;
+
+        // Rey + Alfil o Rey + Caballo vs Rey
+        if (pieces.size() == 3) {
+            return pieces.stream().anyMatch(p -> p.type() == PieceType.BISHOP || p.type() == PieceType.KNIGHT);
+        }
+
+        // Rey + Alfil vs Rey + Alfil (o combinaciones menores)
+        if (pieces.size() == 4) {
+            long bishops = pieces.stream().filter(p -> p.type() == PieceType.BISHOP).count();
+            long knights = pieces.stream().filter(p -> p.type() == PieceType.KNIGHT).count();
+            return bishops == 2 || knights == 2 || (bishops == 1 && knights == 1);
+        }
+
+        return false;
+    }
+
+    public boolean hasLegalMoves(Board board, Color color) {
+        for (Rank rank : Rank.values()) {
+            for (File file : File.values()) {
+                Square from = new Square(file, rank);
+                Piece piece = board.pieceAt(from);
+                if (piece != null && piece.color() == color) {
+                    for (Rank targetRank : Rank.values()) {
+                        for (File targetFile : File.values()) {
+                            Square to = new Square(targetFile, targetRank);
+                            Move move = new Move(from, to, color);
+                            if (isValidMoveInternal(board, move, color)) {
+                                return true;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    private boolean isValidMoveInternal(Board board, Move move, Color turn) {
+        Piece sourcePiece = board.pieceAt(move.squareFrom());
+        if (sourcePiece == null || sourcePiece.color() != turn) return false;
+
+        Piece targetPiece = board.pieceAt(move.squareTo());
+        if (targetPiece != null && targetPiece.color() == turn) return false;
+
+        if (!validatePieceMovement(board, sourcePiece, move.squareFrom(), move.squareTo())) {
+            return false;
+        }
+
+        Board nextBoard = board.move(move.squareFrom(), move.squareTo());
+        return !isInCheck(nextBoard, turn);
+    }
 }
+
