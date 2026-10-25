@@ -1,8 +1,6 @@
 package software.ulpgc.chess.adapters;
 
-import software.ulpgc.chess.domain.model.Board;
-import software.ulpgc.chess.domain.model.Piece;
-import software.ulpgc.chess.domain.model.Square;
+import software.ulpgc.chess.domain.model.*;
 import software.ulpgc.chess.ports.BoardSerializer;
 import java.util.Map;
 
@@ -26,10 +24,55 @@ public class FenBoardSerializer implements BoardSerializer {
     @Override
     public String serialize(Board board) {
         StringBuilder sb = new StringBuilder();
-        return serialize(sb);
+        return serialize(sb, board);
     }
 
-    private String serialize(StringBuilder sb) {
-        return null;
+    private String serialize(StringBuilder sb, Board board) {
+        for (int i = 0; i < Rank.values().length; i++) {
+            sb.append(serializeRank(board, Rank.values()[7-i]));
+            addBar(sb, i);
+        }
+        return sb.toString();
+    }
+
+    private void addBar(StringBuilder sb, int i) {
+        if (i < Rank.values().length - 1){sb.append('/');}
+    }
+
+    private String serializeRank(Board board, Rank rank) {
+        StringBuilder rankSb = new StringBuilder();
+        int emptyCount = 0;
+
+        emptyCount = serializeFile(board, rank, emptyCount, rankSb);
+
+        if (emptyCount > 0) rankSb.append(emptyCount);
+
+        return rankSb.toString();
+    }
+
+    private static int serializeFile(Board board, Rank rank, int emptyCount, StringBuilder rankSb) {
+        for (File file : File.values()) {
+            Piece piece = board.pieceAt(new Square(file, rank));
+
+            emptyCount = serializePiece(emptyCount, rankSb, piece);
+        }
+        return emptyCount;
+    }
+
+    private static int serializePiece(int emptyCount, StringBuilder rankSb, Piece piece) {
+        if (piece == null) {
+            emptyCount++;
+        } else {
+            if (emptyCount > 0) {
+                emptyCount = resetCount(emptyCount, rankSb);
+            }
+            rankSb.append(piece_to_fen.get(piece));
+        }
+        return emptyCount;
+    }
+
+    private static int resetCount(int emptyCount, StringBuilder rankSb) {
+        rankSb.append(emptyCount);
+        return 0;
     }
 }
