@@ -4,19 +4,73 @@ import software.ulpgc.chess.domain.model.*;
 
 public class ChessRulesEngine {
 
-    public boolean isValidMove(Board board, Move move, Color turn){
+    public boolean isValidMove(Board board, Move move, Color turn, State state){
         if(move.playerColor() != turn){
             return false;
         }
 
         Piece sourcePiece = board.pieceAt(move.squareFrom());
-        if(sourcePiece == null){
-            return false;
-        }
-        if (sourcePiece.color() != move.playerColor()){
+        if(sourcePiece == null || sourcePiece.color() != move.playerColor()){
             return false;
         }
 
+        if(sourcePiece.type() == PieceType.KING && isCastlingAttempt(move)){
+            return isValidCastling(board,move, state);
+        }
+
+        return isValidRegularMove(board, move);
+
+    }
+
+    private boolean isValidCastling(Board board, Move move,State state) {
+        Color color = move.playerColor();
+        boolean isKingside = move.squareTo().file() == File.G;
+
+        if (!hasCastlingRight(state, color, isKingside) || isInCheck(board, color) ) return false;
+
+        int rank = (color == Color.WHITE) ? 1 : 8;
+        Square passSquare = new Square(isKingside ? File.F : File.D, Rank.from((char)('0' + rank)));
+        Square destSquare = move.squareTo();
+
+        if (!isPathClearForCastling(board, color, isKingside)) return false;
+
+        if (isSquareAttacked(board, passSquare, getOppositeColor(color))) return false;
+        if (isSquareAttacked(board, destSquare, getOppositeColor(color))) return false;
+
+        return true;
+    }
+
+    private boolean hasCastlingRight(State state, Color color, boolean isKingside) {
+        if (color == Color.WHITE) {
+            return isKingside ? state.isWhiteCanCastleKingSide() : state.isWhiteCanCastleQueenSide();
+        } else {
+            return isKingside ? state.isBlackCanCastleKingSide() : state.isBlackCanCastleQueenSide();
+        }
+    }
+
+    private boolean isPathClearForCastling(Board board, Color color, boolean isKingside) {
+        Rank rank = (color == Color.WHITE) ? Rank.R1 : Rank.R8;
+        if (isKingside) {
+            return board.pieceAt(new Square(File.F, rank)) == null &&
+                    board.pieceAt(new Square(File.G, rank)) == null;
+        } else {
+            return board.pieceAt(new Square(File.B, rank)) == null &&
+                    board.pieceAt(new Square(File.C, rank)) == null &&
+                    board.pieceAt(new Square(File.D, rank)) == null;
+        }
+    }
+
+    private Color getOppositeColor(Color color) {
+        return (color == Color.WHITE) ? Color.BLACK : Color.WHITE;
+    }
+
+    private boolean isCastlingAttempt(Move move) {
+        int fileDiff = Math.abs(move.squareTo().file().value() - move.squareFrom().file().value());
+        return fileDiff == 2 && move.squareFrom().rank() == move.squareTo().rank();
+    }
+
+    private boolean isValidRegularMove(Board board, Move move) {
+        Piece sourcePiece = board.pieceAt(move.squareFrom());
         Piece targetPiece = board.pieceAt(move.squareTo());
         if(targetPiece != null && targetPiece.color() == move.playerColor()){
             return false;
