@@ -27,7 +27,7 @@ public class ChessRulesEngine {
         }
 
         // 2. Validar que el movimiento NO deje al propio rey en jaque
-        Board nextBoard = board.move(move.squareFrom(), move.squareTo());
+        Board nextBoard = board.move(move.squareFrom(), move.squareTo(), move.promotionPiece());
         if (isInCheck(nextBoard, move.playerColor())) {
             return false; // Ilegal: expone o deja al rey en jaque
         }
@@ -215,7 +215,7 @@ public class ChessRulesEngine {
             return false;
         }
 
-        Board nextBoard = board.move(move.squareFrom(), move.squareTo());
+        Board nextBoard = board.move(move.squareFrom(), move.squareTo(), move.promotionPiece());
         return !isInCheck(nextBoard, turn);
     }
 }
