@@ -67,10 +67,28 @@ public class Board {
         Map<Square, Piece> updatedPieces = new HashMap<>(pieces);
         Piece movedPiece = updatedPieces.remove(from);
         if(movedPiece != null){
+            checkCastling(movedPiece, from, to, updatedPieces);
             Piece finalPiece = checkPromotion(movedPiece, to, promotionType);
             updatedPieces.put(to,finalPiece);
         }
         return new Board(updatedPieces);
+    }
+
+    private void checkCastling(Piece movedPiece, Square from, Square to, Map<Square, Piece> updatedPieces) {
+        if (movedPiece.type() == PieceType.KING && Math.abs(to.file().value() - from.file().value()) == 2) {
+            executeCastlingRookMove(updatedPieces, movedPiece.color(), to.file() == File.G);
+        }
+    }
+
+    private void executeCastlingRookMove(Map<Square, Piece> updatedPieces, Color color, boolean isKingside) {
+        Rank rank = (color == Color.WHITE) ? Rank.R1 : Rank.R8;
+        Square rookFrom = new Square(isKingside ? File.H : File.A, rank);
+        Square rookTo = new Square(isKingside ? File.F : File.D, rank);
+
+        Piece rook = updatedPieces.remove(rookFrom);
+        if (rook != null) {
+            updatedPieces.put(rookTo, rook);
+        }
     }
 
     private Piece checkPromotion(Piece movedPiece, Square to, PieceType promotionType) {
