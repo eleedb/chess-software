@@ -103,7 +103,7 @@ public class ChessRulesEngine {
         int currentRank = squareFrom.rank().value() + rankStep;
 
         while (currentFile != squareTo.file().value() || currentRank != squareTo.rank().value()) {
-            Square currentSquare = new Square(File.from(Character.forDigit(currentFile, 10)), Rank.from(Character.forDigit(currentRank, 10)));
+            Square currentSquare = new Square(File.from((char) ('a'+currentFile-1)), Rank.from((char) ('1'+currentRank-1)));
 
             if (board.pieceAt(currentSquare) != null) {
                 return false; // Pieza bloqueando la trayectoria
