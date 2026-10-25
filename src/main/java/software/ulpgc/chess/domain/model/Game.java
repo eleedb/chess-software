@@ -7,25 +7,23 @@ import software.ulpgc.chess.exception.*;
 
 public class Game {
     private final String id;
-    private final String whitePlayerId;
-    private final String blackPlayerId;
     private Board board;
     private Color currentTurn;
     private final List<Move> moveHistory;
     private final ChessRulesEngine rulesEngine;
+    private State state;
 
-    public Game(String id, String whitePlayerId, String blackPlayerId, Board board) {
+    public Game(String id, Board board, State state) {
         this.id = id;
-        this.whitePlayerId = whitePlayerId;
-        this.blackPlayerId = blackPlayerId;
         this.board = board;
         this.currentTurn = Color.WHITE;
         this.moveHistory = new ArrayList<>();
         this.rulesEngine = new ChessRulesEngine();
+        this.state=state;
     }
 
     public void makeMove(Move move) throws InvalidMoveException{
-        if (!rulesEngine.isValidMove(this.board, move, this.currentTurn)) {
+        if (!rulesEngine.isValidMove(this.board, move, this.currentTurn, this.state)) {
             throw new InvalidMoveException("El movimiento no es válido.");
         }
 

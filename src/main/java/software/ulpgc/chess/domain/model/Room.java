@@ -32,7 +32,7 @@ public class Room {
         // Crear el tablero inicial y la partida de ajedrez
         Board initialBoard = Board.initial();
         // El host juega con Blancas, el invitado con Negras
-        this.game = new Game(this.id, this.hostPlayerId, this.guestPlayerId, initialBoard);
+        this.game = new Game(this.id, initialBoard, State.initial());
     }
 
     public void finishGame() {
