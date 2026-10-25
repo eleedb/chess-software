@@ -27,6 +27,27 @@ public class State {
         return new State(true, true, true, true, null, 0, 1);
     }
 
+    public State nextStateAfterMove(Move move, Piece movedPiece) {
+        boolean wKS = whiteCanCastleKingSide;
+        boolean wQS = whiteCanCastleQueenSide;
+        boolean bKS = blackCanCastleKingSide;
+        boolean bQS = blackCanCastleQueenSide;
+
+        if (movedPiece.type() == PieceType.KING) {
+            if (movedPiece.color() == Color.WHITE) { wKS = false; wQS = false; }
+            else { bKS = false; bQS = false; }
+        }
+
+        if (movedPiece.type() == PieceType.ROOK) {
+            if (move.squareFrom().equals(new Square(File.H, Rank.R1))) wKS = false;
+            if (move.squareFrom().equals(new Square(File.A, Rank.R1))) wQS = false;
+            if (move.squareFrom().equals(new Square(File.H, Rank.R8))) bKS = false;
+            if (move.squareFrom().equals(new Square(File.A, Rank.R8))) bQS = false;
+        }
+
+        return new State(wKS, wQS, bKS, bQS, null, 0, fullMoveNumber + 1);
+    }
+
     public boolean isWhiteCanCastleKingSide() { return whiteCanCastleKingSide; }
     public boolean isWhiteCanCastleQueenSide() { return whiteCanCastleQueenSide; }
     public boolean isBlackCanCastleKingSide() { return blackCanCastleKingSide; }
