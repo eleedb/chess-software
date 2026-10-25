@@ -59,13 +59,44 @@ public class Board {
         );
     }
 
-    public Board move(Square from, Square to){
+    public Board move(Square from, Square to) {
+        return move(from, to, null);
+    }
+
+    public Board move(Square from, Square to, PieceType promotionType){
         Map<Square, Piece> updatedPieces = new HashMap<>(pieces);
         Piece movedPiece = updatedPieces.remove(from);
         if(movedPiece != null){
-            updatedPieces.put(to,movedPiece);
+            Piece finalPiece = checkPromotion(movedPiece, to, promotionType);
+            updatedPieces.put(to,finalPiece);
         }
         return new Board(updatedPieces);
+    }
+
+    private Piece checkPromotion(Piece movedPiece, Square to, PieceType promotionType) {
+        if (isPromotion(movedPiece, to)) {
+            Piece promotedPiece = getPromotedPiece(movedPiece.color(), promotionType);
+            return promotedPiece;
+        }
+        return movedPiece;
+    }
+
+    private Piece getPromotedPiece(Color color, PieceType type) {
+        PieceType promotion = (type != null) ? type : PieceType.QUEEN;
+        boolean white = (color == Color.WHITE);
+        return switch (promotion) {
+            case ROOK -> white ? Piece.WhiteRook : Piece.BlackRook;
+            case KNIGHT -> white ? Piece.WhiteKnight : Piece.BlackKnight;
+            case BISHOP -> white ? Piece.WhiteBishop : Piece.BlackBishop;
+            default -> white ? Piece.WhiteQueen : Piece.BlackQueen;
+        };
+    }
+
+    private boolean isPromotion(Piece piece, Square to) {
+        if (piece.type() != PieceType.PAWN) return false;
+        return (piece.color() == Color.WHITE && to.rank() == Rank.R8) ||
+                (piece.color() == Color.BLACK && to.rank() == Rank.R1);
+
     }
 
 
