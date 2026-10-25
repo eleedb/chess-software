@@ -30,7 +30,7 @@ public class Game {
         }
 
         // Aplicar cambio físico al tablero
-        this.board = board.move(move.squareFrom(), move.squareTo());
+        this.board = board.move(move.squareFrom(), move.squareTo(), move.promotionPiece());
         this.moveHistory.add(move);
 
         // Cambiar turno
