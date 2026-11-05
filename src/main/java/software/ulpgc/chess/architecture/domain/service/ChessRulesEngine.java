@@ -18,7 +18,7 @@ public class ChessRulesEngine {
             return isValidCastling(board,move, state);
         }
 
-        return isValidRegularMove(board, move);
+        return isValidRegularMove(board, move, state);
 
     }
 
@@ -26,7 +26,7 @@ public class ChessRulesEngine {
         Color color = move.playerColor();
         boolean isKingside = move.squareTo().file() == File.G;
 
-        if (!hasCastlingRight(state, color, isKingside) || isInCheck(board, color) ) return false;
+        if (!hasCastlingRight(state, color, isKingside) || isInCheck(board, color, state) ) return false;
 
         int rank = (color == Color.WHITE) ? 1 : 8;
         Square passSquare = new Square(isKingside ? File.F : File.D, Rank.from((char)('0' + rank)));
@@ -34,8 +34,8 @@ public class ChessRulesEngine {
 
         if (!isPathClearForCastling(board, color, isKingside)) return false;
 
-        if (isSquareAttacked(board, passSquare, getOppositeColor(color))) return false;
-        if (isSquareAttacked(board, destSquare, getOppositeColor(color))) return false;
+        if (isSquareAttacked(board, passSquare, getOppositeColor(color), state)) return false;
+        if (isSquareAttacked(board, destSquare, getOppositeColor(color), state)) return false;
 
         return true;
     }
@@ -69,34 +69,34 @@ public class ChessRulesEngine {
         return fileDiff == 2 && move.squareFrom().rank() == move.squareTo().rank();
     }
 
-    private boolean isValidRegularMove(Board board, Move move) {
+    private boolean isValidRegularMove(Board board, Move move, State state) {
         Piece sourcePiece = board.pieceAt(move.squareFrom());
         Piece targetPiece = board.pieceAt(move.squareTo());
         if(targetPiece != null && targetPiece.color() == move.playerColor()){
             return false;
         }
 
-        if (!validatePieceMovement(board, sourcePiece, move.squareFrom(), move.squareTo())) {
+        if (!validatePieceMovement(board, sourcePiece, move, state)) {
             return false;
         }
 
         // 2. Validar que el movimiento NO deje al propio rey en jaque
         Board nextBoard = board.move(move.squareFrom(), move.squareTo(), move.promotionPiece());
-        if (isInCheck(nextBoard, move.playerColor())) {
+        if (isInCheck(nextBoard, move.playerColor(), state)) {
             return false; // Ilegal: expone o deja al rey en jaque
         }
 
         return true;
     }
 
-    public boolean validatePieceMovement(Board board, Piece piece, Square squareFrom, Square squareTo){
-        int deltaFile = Math.abs(squareTo.file().value() - squareFrom.file().value());
-        int deltaRank = Math.abs(squareTo.rank().value() - squareFrom.rank().value());
+    public boolean validatePieceMovement(Board board, Piece piece, Move move, State state){
+        int deltaFile = Math.abs(move.squareTo().file().value() - move.squareFrom().file().value());
+        int deltaRank = Math.abs(move.squareTo().rank().value() - move.squareFrom().rank().value());
 
         switch(piece.type()){
             case ROOK -> {
                 //torre
-                return (squareFrom.file() == squareTo.file() || squareFrom.rank() == squareTo.rank()) && isPathClear(board, squareFrom, squareTo);
+                return (move.squareFrom().file() == move.squareTo().file() || move.squareFrom().rank() == move.squareTo().rank()) && isPathClear(board, move.squareFrom(), move.squareTo());
             }
             case KNIGHT -> {
                 //caballo
@@ -104,31 +104,31 @@ public class ChessRulesEngine {
             }
             case BISHOP -> {
                 //alfil
-                return (deltaFile == deltaRank) && isPathClear(board, squareFrom, squareTo);
+                return (deltaFile == deltaRank) && isPathClear(board, move.squareFrom(), move.squareTo());
             }
             case QUEEN -> {
                 //reina
-                return (squareFrom.file() == squareTo.file() || squareFrom.rank() == squareTo.rank() || deltaFile == deltaRank) && isPathClear(board, squareFrom, squareTo);
+                return (move.squareFrom().file() == move.squareTo().file() || move.squareFrom().rank() == move.squareTo().rank() || deltaFile == deltaRank) && isPathClear(board, move.squareFrom(), move.squareTo());
             }
             case KING -> {
                 //rey
                 return deltaFile <= 1 && deltaRank <= 1  && (deltaFile + deltaRank > 0);
             }
             case PAWN -> {
-                return validatePawnMove(board, piece, squareFrom, squareTo);
+                return validatePawnMove(board, piece,move, state);
             }
         }
         return false;
     }
 
-    private boolean validatePawnMove(Board board, Piece pawn, Square squareFrom, Square squareTo){
+    private boolean validatePawnMove(Board board, Piece pawn, Move move, State state){
         int direction = (pawn.color() == Color.WHITE) ? 1 : -1;
         int startRank = (pawn.color() == Color.WHITE) ? 2 : 7;
 
-        int fileDiff = squareTo.file().value() - squareFrom.file().value();
-        int rankDiff = squareTo.rank().value() - squareFrom.rank().value();
+        int fileDiff = move.squareTo().file().value() - move.squareFrom().file().value();
+        int rankDiff = move.squareTo().rank().value() - move.squareFrom().rank().value();
 
-        Piece targetPiece = board.pieceAt(squareTo);
+        Piece targetPiece = board.pieceAt(move.squareTo());
 
         //avanza hacia delante misma columna
         if(fileDiff == 0){
@@ -137,13 +137,16 @@ public class ChessRulesEngine {
                 return targetPiece == null;
             }
             //avanza 2 casillas desde pos inicial
-            if(squareFrom.rank().value() == startRank && rankDiff == 2 * direction){
-                return targetPiece == null && isPathClear(board, squareFrom, squareTo);
+            if(move.squareFrom().rank().value() == startRank && rankDiff == 2 * direction){
+                return targetPiece == null && isPathClear(board, move.squareFrom(), move.squareTo());
             }
             return false;
         }
         //captura diagonal (1 col izq/dch y 1 fila en la direccion del peon)
         if(Math.abs(fileDiff) == 1 && rankDiff == direction){
+            if(targetPiece == null && move.squareTo() == state.enPassantSquare() && isValidEnPassant(board, state, move)){
+                return true;
+            }
             return targetPiece != null;
         }
         return false;
@@ -183,7 +186,7 @@ public class ChessRulesEngine {
         return null;
     }
 
-    public boolean isSquareAttacked(Board board, Square targetSquare, Color attackerColor ){
+    public boolean isSquareAttacked(Board board, Square targetSquare, Color attackerColor, State state ){
         for (Rank rank : Rank.values()) {
             for (File file : File.values()) {
                 Square attackerSquare = new Square(file, rank);
@@ -191,7 +194,7 @@ public class ChessRulesEngine {
 
                 if (piece != null && piece.color() == attackerColor) {
                     // Validar si la pieza puede moverse/atacar a targetSquare
-                    if (validatePieceMovement(board, piece, attackerSquare, targetSquare)) {
+                    if (validatePieceMovement(board, piece, new Move(attackerSquare, targetSquare, attackerColor), state) ){
                         return true;
                     }
                 }
@@ -200,19 +203,19 @@ public class ChessRulesEngine {
         return false;
     }
 
-    public boolean isInCheck(Board board, Color kingColor) {
+    public boolean isInCheck(Board board, Color kingColor, State state) {
         Square kingSquare = findKingSquare(board, kingColor);
         if (kingSquare == null) return false;
         Color opponentColor = (kingColor == Color.WHITE) ? Color.BLACK : Color.WHITE;
-        return isSquareAttacked(board, kingSquare, opponentColor);
+        return isSquareAttacked(board, kingSquare, opponentColor, state);
     }
 
-    public boolean isCheckmate(Board board, Color color) {
-        return isInCheck(board, color) && !hasLegalMoves(board, color);
+    public boolean isCheckmate(Board board, Color color, State state) {
+        return isInCheck(board, color, state) && !hasLegalMoves(board, color, state);
     }
 
-    public boolean isStalemate(Board board, Color color) {
-        return !isInCheck(board, color) && !hasLegalMoves(board, color);
+    public boolean isStalemate(Board board, Color color, State state) {
+        return !isInCheck(board, color, state) && !hasLegalMoves(board, color, state);
     }
 
     public boolean isInsufficientMaterial(Board board) {
@@ -237,7 +240,7 @@ public class ChessRulesEngine {
         return false;
     }
 
-    public boolean hasLegalMoves(Board board, Color color) {
+    public boolean hasLegalMoves(Board board, Color color, State state) {
         for (Rank rank : Rank.values()) {
             for (File file : File.values()) {
                 Square from = new Square(file, rank);
@@ -247,7 +250,7 @@ public class ChessRulesEngine {
                         for (File targetFile : File.values()) {
                             Square to = new Square(targetFile, targetRank);
                             Move move = new Move(from, to, color);
-                            if (isValidMoveInternal(board, move, color)) {
+                            if (isValidMoveInternal(board, move, color, state)) {
                                 return true;
                             }
                         }
@@ -258,19 +261,40 @@ public class ChessRulesEngine {
         return false;
     }
 
-    private boolean isValidMoveInternal(Board board, Move move, Color turn) {
+    private boolean isValidMoveInternal(Board board, Move move, Color turn, State state) {
         Piece sourcePiece = board.pieceAt(move.squareFrom());
         if (sourcePiece == null || sourcePiece.color() != turn) return false;
 
         Piece targetPiece = board.pieceAt(move.squareTo());
         if (targetPiece != null && targetPiece.color() == turn) return false;
 
-        if (!validatePieceMovement(board, sourcePiece, move.squareFrom(), move.squareTo())) {
+        if (!validatePieceMovement(board, sourcePiece,move, state)) {
             return false;
         }
 
         Board nextBoard = board.move(move.squareFrom(), move.squareTo(), move.promotionPiece());
-        return !isInCheck(nextBoard, turn);
+        return !isInCheck(nextBoard, turn, state);
+    }
+
+    public boolean isValidEnPassant(Board board, State state, Move move) {
+        Piece piece = board.pieceAt(move.squareFrom());
+
+        Square target = move.squareTo();
+        Square epSquare = state.enPassantSquare();
+
+        // Debe coincidir con la casilla enPassant activa
+        if (epSquare == null || !target.equals(epSquare)) return false;
+
+        // Movimiento diagonal del peón
+        int fileDiff = Math.abs(move.squareTo().file().value() - move.squareFrom().file().value());
+        int rankDiff = move.squareTo().rank().value() - move.squareFrom().rank().value();
+
+        if (fileDiff == 1) {
+            if (piece.color() == Color.WHITE && rankDiff == 1) return true;
+            if (piece.color() == Color.BLACK && rankDiff == -1) return true;
+        }
+
+        return false;
     }
 }
 
