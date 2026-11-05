@@ -1,7 +1,6 @@
 package software.ulpgc.chess.architecture.domain.service;
 
 import software.ulpgc.chess.architecture.domain.model.*;
-import software.ulpgc.chess.domain.model.*;
 
 public class ChessRulesEngine {
 
