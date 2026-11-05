@@ -1,6 +1,4 @@
-package software.ulpgc.chess.domain.model;
-
-import java.util.Arrays;
+package software.ulpgc.chess.architecture.domain.model;
 
 public record Square(File file, Rank rank) {
     public static Square from(String square){

@@ -1,6 +1,6 @@
-package software.ulpgc.chess.domain.model;
+package software.ulpgc.chess.architecture.domain.model;
 
-import software.ulpgc.chess.exception.RoomFullException;
+import software.ulpgc.chess.architecture.domain.exception.RoomFullException;
 
 public class Room {
     private final String id;

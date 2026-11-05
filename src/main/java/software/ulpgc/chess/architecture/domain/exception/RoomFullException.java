@@ -1,4 +1,4 @@
-package software.ulpgc.chess.exception;
+package software.ulpgc.chess.architecture.domain.exception;
 
 public class RoomFullException extends RuntimeException{
     public RoomFullException(String message){

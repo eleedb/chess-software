@@ -1,6 +1,5 @@
-package software.ulpgc.chess.domain.model;
+package software.ulpgc.chess.architecture.domain.model;
 
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 

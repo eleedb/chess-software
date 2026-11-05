@@ -1,5 +1,6 @@
-package software.ulpgc.chess.domain.service;
+package software.ulpgc.chess.architecture.domain.service;
 
+import software.ulpgc.chess.architecture.domain.model.*;
 import software.ulpgc.chess.domain.model.*;
 
 public class ChessRulesEngine {
@@ -42,9 +43,9 @@ public class ChessRulesEngine {
 
     private boolean hasCastlingRight(State state, Color color, boolean isKingside) {
         if (color == Color.WHITE) {
-            return isKingside ? state.isWhiteCanCastleKingSide() : state.isWhiteCanCastleQueenSide();
+            return isKingside ? state.whiteCanCastleKingSide() : state.whiteCanCastleQueenSide();
         } else {
-            return isKingside ? state.isBlackCanCastleKingSide() : state.isBlackCanCastleQueenSide();
+            return isKingside ? state.blackCanCastleKingSide() : state.blackCanCastleQueenSide();
         }
     }
 

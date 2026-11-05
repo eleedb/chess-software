@@ -1,7 +1,7 @@
-package software.ulpgc.chess.adapters;
+package software.ulpgc.chess.infrastructure.adapters;
 
-import software.ulpgc.chess.domain.model.*;
-import software.ulpgc.chess.ports.BoardSerializer;
+import software.ulpgc.chess.architecture.domain.model.*;
+import software.ulpgc.chess.architecture.ports.BoardSerializer;
 import java.util.Map;
 
 public class FenBoardSerializer implements BoardSerializer {

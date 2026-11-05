@@ -1,11 +1,11 @@
-package software.ulpgc.chess.domain.model;
+package software.ulpgc.chess.architecture.domain.model;
 
 
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 import static java.util.Map.*;
-import static software.ulpgc.chess.domain.model.Piece.*;
+import static software.ulpgc.chess.architecture.domain.model.Piece.*;
 
 public class Board {
     private final Map<Square, Piece> pieces;
