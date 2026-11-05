@@ -60,10 +60,10 @@ public class Board {
     }
 
     public Board move(Square from, Square to) {
-        return move(from, to, null);
+        return move(from, to, null, null);
     }
 
-    public Board move(Square from, Square to, PieceType promotionType){
+    public Board move(Square from, Square to, PieceType promotionType, Square enPassantTarget){
         Map<Square, Piece> updatedPieces = new HashMap<>(pieces);
         Piece movedPiece = updatedPieces.remove(from);
         if(movedPiece != null){
@@ -71,7 +71,20 @@ public class Board {
             Piece finalPiece = checkPromotion(movedPiece, to, promotionType);
             updatedPieces.put(to,finalPiece);
         }
+
+        checkEnPassant(to, enPassantTarget, movedPiece, updatedPieces);
+
         return new Board(updatedPieces);
+    }
+
+    private void checkEnPassant(Square to, Square enPassantTarget, Piece movedPiece, Map<Square, Piece> updatedPieces) {
+        if (movedPiece.type() == PieceType.PAWN && to.equals(enPassantTarget) && pieces.get(to) == null) {
+            Rank victimRank = (movedPiece.color() == Color.WHITE)
+                    ? Rank.from((char) (to.rank().value() - 1 + '0'))
+                    : Rank.from((char) (to.rank().value() + 1 + '0'));
+            Square victimSquare = new Square(to.file(), victimRank);
+            updatedPieces.remove(victimSquare);
+        }
     }
 
     private void checkCastling(Piece movedPiece, Square from, Square to, Map<Square, Piece> updatedPieces) {

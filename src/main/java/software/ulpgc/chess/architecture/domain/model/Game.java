@@ -30,7 +30,7 @@ public class Game {
 
         Piece movedPiece = board.pieceAt(move.squareFrom());
         // Aplicar cambio físico al tablero
-        this.board = board.move(move.squareFrom(), move.squareTo(), move.promotionPiece());
+        this.board = board.move(move.squareFrom(), move.squareTo(), move.promotionPiece(), this.state.enPassantSquare());
         this.moveHistory.add(move);
 
         this.state = state.nextStateAfterMove(move, movedPiece);
