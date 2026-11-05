@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import software.ulpgc.chess.architecture.domain.exception.InvalidMoveException;
-import software.ulpgc.chess.architecture.domain.service.ChessRulesEngine;
+import software.ulpgc.chess.architecture.domain.service.rules.ChessRulesEngine;
 
 public class Game {
     private final String id;
@@ -42,4 +42,8 @@ public class Game {
     public Board getBoard() { return board; }
     public Color getCurrentTurn() { return currentTurn; }
     public List<Move> getMoveHistory() { return moveHistory; }
+
+    public State getState() {
+        return state;
+    }
 }
