@@ -1,9 +1,10 @@
-package software.ulpgc.chess.domain.model;
+package software.ulpgc.chess.architecture.domain.model;
 
 import java.util.ArrayList;
 import java.util.List;
-import software.ulpgc.chess.domain.service.ChessRulesEngine;
-import software.ulpgc.chess.exception.*;
+
+import software.ulpgc.chess.architecture.domain.exception.InvalidMoveException;
+import software.ulpgc.chess.architecture.domain.service.ChessRulesEngine;
 
 public class Game {
     private final String id;
@@ -22,14 +23,17 @@ public class Game {
         this.state=state;
     }
 
-    public void makeMove(Move move) throws InvalidMoveException{
+    public void makeMove(Move move) throws InvalidMoveException {
         if (!rulesEngine.isValidMove(this.board, move, this.currentTurn, this.state)) {
             throw new InvalidMoveException("El movimiento no es válido.");
         }
 
+        Piece movedPiece = board.pieceAt(move.squareFrom());
         // Aplicar cambio físico al tablero
         this.board = board.move(move.squareFrom(), move.squareTo(), move.promotionPiece());
         this.moveHistory.add(move);
+
+        this.state = state.nextStateAfterMove(move, movedPiece);
 
         // Cambiar turno
         this.currentTurn = (this.currentTurn == Color.WHITE) ? Color.BLACK : Color.WHITE;
