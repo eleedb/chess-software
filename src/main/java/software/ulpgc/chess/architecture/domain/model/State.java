@@ -7,7 +7,7 @@ public record State(boolean whiteCanCastleKingSide, boolean whiteCanCastleQueenS
         return new State(true, true, true, true, null, 0, 1);
     }
 
-    public State nextStateAfterMove(Move move, Piece movedPiece) {
+    public State nextStateAfterMove(Move move, Piece movedPiece, Piece capturedPiece, Color currentTurn) {
         boolean wKS = whiteCanCastleKingSide;
         boolean wQS = whiteCanCastleQueenSide;
         boolean bKS = blackCanCastleKingSide;
@@ -32,7 +32,25 @@ public record State(boolean whiteCanCastleKingSide, boolean whiteCanCastleQueenS
         
         Square newEnpassant = checkEnPassant(movedPiece, move);
 
-        return new State(wKS, wQS, bKS, bQS, newEnpassant, 0, fullMoveNumber + 1);
+        int newHalfMoveClock = getNewHalfMoveClock(move, movedPiece, capturedPiece);
+
+        int newFullMoveNumber = checkNewFullNumber(currentTurn);
+
+        return new State(wKS, wQS, bKS, bQS, newEnpassant, newHalfMoveClock, fullMoveNumber);
+    }
+
+    private int checkNewFullNumber(Color currentTurn) {
+        if (currentTurn == Color.BLACK) {
+            return fullMoveNumber + 1;
+        }
+        return fullMoveNumber;
+    }
+
+    private int getNewHalfMoveClock(Move move, Piece movedPiece, Piece capturedPiece) {
+        boolean isPawnMove = movedPiece.type() == PieceType.PAWN;
+        boolean isCapture = (capturedPiece != null) || (isPawnMove && move.squareTo().equals(enPassantSquare));
+
+        return (isPawnMove || isCapture) ? 0 : halfMoveClock + 1;
     }
 
     private Square checkEnPassant(Piece movedPiece, Move move) {
