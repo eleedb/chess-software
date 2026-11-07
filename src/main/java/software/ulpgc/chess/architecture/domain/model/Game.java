@@ -29,11 +29,12 @@ public class Game {
         }
 
         Piece movedPiece = board.pieceAt(move.squareFrom());
+        Piece capturedPiece = board.pieceAt(move.squareTo());
         // Aplicar cambio físico al tablero
         this.board = board.move(move.squareFrom(), move.squareTo(), move.promotionPiece(), this.state.enPassantSquare());
         this.moveHistory.add(move);
 
-        this.state = state.nextStateAfterMove(move, movedPiece);
+        this.state = state.nextStateAfterMove(move, movedPiece, capturedPiece , this.currentTurn);
 
         // Cambiar turno
         this.currentTurn = (this.currentTurn == Color.WHITE) ? Color.BLACK : Color.WHITE;
