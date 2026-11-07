@@ -7,17 +7,18 @@ import software.ulpgc.chess.architecture.domain.exception.InvalidMoveException;
 import software.ulpgc.chess.architecture.domain.service.rules.ChessRulesEngine;
 
 public class Game {
-    private final String id;
     private Board board;
     private Color currentTurn;
     private final List<Move> moveHistory;
     private final ChessRulesEngine rulesEngine;
     private State state;
 
-    public Game(String id, Board board, State state) {
-        this.id = id;
+    public Game( Board board, State state) {
+        this(board, state, Color.WHITE);
+    }
+    public Game(Board board, State state, Color currentTurn) {
         this.board = board;
-        this.currentTurn = Color.WHITE;
+        this.currentTurn = currentTurn;
         this.moveHistory = new ArrayList<>();
         this.rulesEngine = new ChessRulesEngine();
         this.state=state;
@@ -39,7 +40,6 @@ public class Game {
         // Cambiar turno
         this.currentTurn = (this.currentTurn == Color.WHITE) ? Color.BLACK : Color.WHITE;
     }
-    public String getId() { return id; }
     public Board getBoard() { return board; }
     public Color getCurrentTurn() { return currentTurn; }
     public List<Move> getMoveHistory() { return moveHistory; }
