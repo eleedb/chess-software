@@ -109,4 +109,9 @@ public class ChessRulesEngine {
         }
         return false;
     }
+
+    public boolean isDraw(Board board, Color color, State state) {
+        DrawRule drawRule = new DrawRule(this);
+        return drawRule.checkRule(board, null, color, state);
+    }
 }
