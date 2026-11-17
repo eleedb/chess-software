@@ -153,7 +153,7 @@ public class Board {
         }
 
         Square next = from.towards(to);
-        return next.equals(to) || pieceAt(next).isEmpty() && isPathClear(next, to);
+        return next.equals(to) || pieceAt(next)==null && isPathClear(next, to);
     }
 
     @Override

@@ -28,16 +28,16 @@ public class PieceMovementRule implements Rule {
 
         switch(piece.type()){
             case ROOK -> {
-                return (move.squareFrom().file() == move.squareTo().file() || move.squareFrom().rank() == move.squareTo().rank()) && isPathClear(board, move.squareFrom(), move.squareTo());
+                return (move.squareFrom().file() == move.squareTo().file() || move.squareFrom().rank() == move.squareTo().rank()) && board.isPathClear(move.squareFrom(), move.squareTo());
             }
             case KNIGHT -> {
                 return (deltaFile == 1 && deltaRank == 2) || (deltaFile == 2 && deltaRank == 1);
             }
             case BISHOP -> {
-                return (deltaFile == deltaRank) && isPathClear(board, move.squareFrom(), move.squareTo());
+                return (deltaFile == deltaRank) && board.isPathClear(move.squareFrom(), move.squareTo());
             }
             case QUEEN -> {
-                return (move.squareFrom().file() == move.squareTo().file() || move.squareFrom().rank() == move.squareTo().rank() || deltaFile == deltaRank) && isPathClear(board, move.squareFrom(), move.squareTo());
+                return (move.squareFrom().file() == move.squareTo().file() || move.squareFrom().rank() == move.squareTo().rank() || deltaFile == deltaRank) && board.isPathClear(move.squareFrom(), move.squareTo());
             }
             case KING -> {
                 return deltaFile <= 1 && deltaRank <= 1 && (deltaFile + deltaRank > 0);
@@ -52,7 +52,7 @@ public class PieceMovementRule implements Rule {
                 if(fileDiff == 0){
                     if(rankDiff == direction) return targetPiece == null;
                     if(move.squareFrom().rank().value() == startRank && rankDiff == 2 * direction) {
-                        return targetPiece == null && isPathClear(board, move.squareFrom(), move.squareTo());
+                        return targetPiece == null && board.isPathClear(move.squareFrom(), move.squareTo());
                     }
                     return false;
                 }
