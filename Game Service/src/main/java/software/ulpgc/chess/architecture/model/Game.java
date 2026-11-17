@@ -1,17 +1,17 @@
-package software.ulpgc.chess.architecture.domain.model;
+package software.ulpgc.chess.architecture.model;
 
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
 import software.ulpgc.chess.architecture.domain.exception.InvalidMoveException;
-import software.ulpgc.chess.architecture.domain.service.rules.ChessRulesEngine;
+import software.ulpgc.chess.architecture.domain.service.rules.MoveValidator;
 
 public class Game implements Iterable<Move>{
     private Board board;
     private Color currentTurn;
     private final List<Move> moveHistory;
-    private final ChessRulesEngine rulesEngine;
+    private final MoveValidator rulesEngine;
     private State state;
 
     public Game( Board board, State state) {
@@ -21,7 +21,7 @@ public class Game implements Iterable<Move>{
         this.board = board;
         this.currentTurn = currentTurn;
         this.moveHistory = new ArrayList<>();
-        this.rulesEngine = new ChessRulesEngine();
+        this.rulesEngine = new MoveValidator();
         this.state=state;
     }
 

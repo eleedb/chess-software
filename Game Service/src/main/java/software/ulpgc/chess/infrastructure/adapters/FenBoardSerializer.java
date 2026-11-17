@@ -1,6 +1,6 @@
 package software.ulpgc.chess.infrastructure.adapters;
 
-import software.ulpgc.chess.architecture.domain.model.*;
+import software.ulpgc.chess.architecture.model.*;
 import software.ulpgc.chess.architecture.ports.BoardSerializer;
 import java.util.Map;
 

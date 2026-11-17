@@ -1,10 +1,10 @@
-package software.ulpgc.chess.architecture.domain.model;
+package software.ulpgc.chess.architecture.model;
 
 import java.util.Map;
 import java.util.HashMap;
 
-import static software.ulpgc.chess.architecture.domain.model.Color.*;
-import static software.ulpgc.chess.architecture.domain.model.PieceType.*;
+import static software.ulpgc.chess.architecture.model.Color.*;
+import static software.ulpgc.chess.architecture.model.PieceType.*;
 
 public enum Piece {
     WhitePawn(WHITE, PAWN), WhiteRook(WHITE, ROOK), WhiteKnight(WHITE, KNIGHT),

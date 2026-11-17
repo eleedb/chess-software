@@ -1,6 +1,6 @@
 package software.ulpgc.chess.architecture.domain.service.rules;
 
-import software.ulpgc.chess.architecture.domain.model.*;
+import software.ulpgc.chess.architecture.model.*;
 
 public class TargetSquareRule implements Rule {
     @Override

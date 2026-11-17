@@ -4,10 +4,10 @@ import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 import com.sun.net.httpserver.HttpServer;
 import software.ulpgc.chess.architecture.domain.exception.InvalidMoveException;
-import software.ulpgc.chess.architecture.domain.model.*;
-import software.ulpgc.chess.architecture.domain.model.File;
-import software.ulpgc.chess.architecture.domain.service.rules.ChessRulesEngine;
+import software.ulpgc.chess.architecture.model.*;
+import software.ulpgc.chess.architecture.domain.service.rules.MoveValidator;
 import software.ulpgc.chess.architecture.domain.service.rules.DrawRule;
+import software.ulpgc.chess.architecture.model.File;
 import software.ulpgc.chess.infrastructure.adapters.FenBoardSerializer;
 
 import java.io.*;
@@ -24,7 +24,7 @@ public class WebChessServer {
 
     private static final int PORT = 8080;
     private static final FenBoardSerializer serializer = new FenBoardSerializer();
-    private static final ChessRulesEngine rulesEngine = new ChessRulesEngine();
+    private static final MoveValidator rulesEngine = new MoveValidator();
     private static final DrawRule drawRule = new DrawRule(rulesEngine);
 
     private static final Map<String, RoomSession> rooms = new ConcurrentHashMap<>();

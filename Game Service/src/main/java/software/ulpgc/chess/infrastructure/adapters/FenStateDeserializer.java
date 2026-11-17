@@ -1,7 +1,7 @@
 package software.ulpgc.chess.infrastructure.adapters;
 
-import software.ulpgc.chess.architecture.domain.model.Square;
-import software.ulpgc.chess.architecture.domain.model.State;
+import software.ulpgc.chess.architecture.model.Square;
+import software.ulpgc.chess.architecture.model.State;
 import software.ulpgc.chess.architecture.ports.StateDeserializer;
 
 public class FenStateDeserializer implements StateDeserializer {

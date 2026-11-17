@@ -1,11 +1,11 @@
 package software.ulpgc.chess.architecture.domain.service.rules;
 
-import software.ulpgc.chess.architecture.domain.model.*;
+import software.ulpgc.chess.architecture.model.*;
 
 public class CastlingRule implements Rule {
-    private final ChessRulesEngine rulesEngine;
+    private final MoveValidator rulesEngine;
 
-    public CastlingRule(ChessRulesEngine rulesEngine) {
+    public CastlingRule(MoveValidator rulesEngine) {
         this.rulesEngine = rulesEngine;
     }
 

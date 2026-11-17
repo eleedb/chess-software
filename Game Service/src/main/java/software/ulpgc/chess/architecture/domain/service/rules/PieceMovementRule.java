@@ -1,6 +1,6 @@
 package software.ulpgc.chess.architecture.domain.service.rules;
 
-import software.ulpgc.chess.architecture.domain.model.*;
+import software.ulpgc.chess.architecture.model.*;
 
 public class PieceMovementRule implements Rule {
 
@@ -85,22 +85,4 @@ public class PieceMovementRule implements Rule {
         return false;
     }
 
-    public boolean isPathClear(Board board, Square squareFrom, Square squareTo){
-        int fileStep = Integer.compare(squareTo.file().value(), squareFrom.file().value());
-        int rankStep = Integer.compare(squareTo.rank().value(), squareFrom.rank().value());
-
-        int currentFile = squareFrom.file().value() + fileStep;
-        int currentRank = squareFrom.rank().value() + rankStep;
-
-        while (currentFile != squareTo.file().value() || currentRank != squareTo.rank().value()) {
-            Square currentSquare = new Square(File.from((char) ('a'+currentFile-1)), Rank.from((char) ('1'+currentRank-1)));
-
-            if (board.pieceAt(currentSquare) != null) {
-                return false;
-            }
-            currentFile += fileStep;
-            currentRank += rankStep;
-        }
-        return true;
-    }
 }

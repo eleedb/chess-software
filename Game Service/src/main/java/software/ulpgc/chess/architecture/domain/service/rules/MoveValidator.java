@@ -1,16 +1,15 @@
 package software.ulpgc.chess.architecture.domain.service.rules;
 
-import software.ulpgc.chess.architecture.domain.model.*;
-import software.ulpgc.chess.architecture.domain.service.rules.*;
+import software.ulpgc.chess.architecture.model.*;
 
 import java.util.List;
 
-public class ChessRulesEngine {
+public class MoveValidator {
 
     private final List<Rule> rules;
     private final PieceMovementRule pieceMovementRule;
 
-    public ChessRulesEngine() {
+    public MoveValidator() {
         this.pieceMovementRule = new PieceMovementRule();
         this.rules = List.of(
                 new OwnershipRule(),

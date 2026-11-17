@@ -1,4 +1,4 @@
-package software.ulpgc.chess.architecture.domain.model;
+package software.ulpgc.chess.architecture.model;
 
 public enum PieceType {
     PAWN, ROOK, KNIGHT, BISHOP, QUEEN, KING

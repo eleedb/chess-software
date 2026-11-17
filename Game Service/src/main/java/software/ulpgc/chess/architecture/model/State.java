@@ -1,4 +1,4 @@
-package software.ulpgc.chess.architecture.domain.model;
+package software.ulpgc.chess.architecture.model;
 
 public record State(boolean whiteCanCastleKingSide, boolean whiteCanCastleQueenSide, boolean blackCanCastleKingSide,
                     boolean blackCanCastleQueenSide, Square enPassantSquare, int halfMoveClock, int fullMoveNumber) {

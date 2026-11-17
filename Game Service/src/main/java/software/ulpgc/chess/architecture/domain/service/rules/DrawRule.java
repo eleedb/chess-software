@@ -1,14 +1,14 @@
 package software.ulpgc.chess.architecture.domain.service.rules;
 
-import software.ulpgc.chess.architecture.domain.model.Board;
-import software.ulpgc.chess.architecture.domain.model.Color;
-import software.ulpgc.chess.architecture.domain.model.Move;
-import software.ulpgc.chess.architecture.domain.model.State;
+import software.ulpgc.chess.architecture.model.Board;
+import software.ulpgc.chess.architecture.model.Color;
+import software.ulpgc.chess.architecture.model.Move;
+import software.ulpgc.chess.architecture.model.State;
 
 public class DrawRule implements Rule {
-    private final ChessRulesEngine rulesEngine;
+    private final MoveValidator rulesEngine;
 
-    public DrawRule(ChessRulesEngine rulesEngine) {
+    public DrawRule(MoveValidator rulesEngine) {
         this.rulesEngine = rulesEngine;
     }
     @Override

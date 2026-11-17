@@ -1,8 +1,8 @@
 package software.ulpgc.chess.infrastructure.adapters;
 
-import software.ulpgc.chess.architecture.domain.model.Board;
-import software.ulpgc.chess.architecture.domain.model.Piece;
-import software.ulpgc.chess.architecture.domain.model.Square;
+import software.ulpgc.chess.architecture.model.Board;
+import software.ulpgc.chess.architecture.model.Piece;
+import software.ulpgc.chess.architecture.model.Square;
 import software.ulpgc.chess.architecture.ports.BoardDeserializer;
 
 import java.util.HashMap;

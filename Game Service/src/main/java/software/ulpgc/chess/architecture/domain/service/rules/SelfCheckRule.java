@@ -1,11 +1,14 @@
 package software.ulpgc.chess.architecture.domain.service.rules;
 
-import software.ulpgc.chess.architecture.domain.model.*;
+import software.ulpgc.chess.architecture.model.Board;
+import software.ulpgc.chess.architecture.model.Color;
+import software.ulpgc.chess.architecture.model.Move;
+import software.ulpgc.chess.architecture.model.State;
 
 public class SelfCheckRule implements Rule {
-    private final ChessRulesEngine rulesEngine;
+    private final MoveValidator rulesEngine;
 
-    public SelfCheckRule(ChessRulesEngine rulesEngine) {
+    public SelfCheckRule(MoveValidator rulesEngine) {
         this.rulesEngine = rulesEngine;
     }
 

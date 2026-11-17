@@ -1,9 +1,9 @@
-package software.ulpgc.chess.architecture.domain.model;
+package software.ulpgc.chess.architecture.model;
 
 import software.ulpgc.chess.architecture.domain.exception.InvalidMoveException;
 
-import static software.ulpgc.chess.architecture.domain.model.File.*;
-import static software.ulpgc.chess.architecture.domain.model.Rank.*;
+import static software.ulpgc.chess.architecture.model.File.*;
+import static software.ulpgc.chess.architecture.model.Rank.*;
 
 import java.util.Scanner;
 
