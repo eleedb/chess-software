@@ -1,5 +1,6 @@
-package software.ulpgc.chess.architecture.domain.service.rules;
+package software.ulpgc.chess.architecture.domain.service;
 
+import software.ulpgc.chess.architecture.domain.service.rules.*;
 import software.ulpgc.chess.architecture.model.*;
 
 import java.util.List;
@@ -8,21 +9,27 @@ public class MoveValidator {
 
     private final List<Rule> rules;
     private final PieceMovementRule pieceMovementRule;
+    private final Color turn;
+    private final Board board;
+    private final State state;
 
-    public MoveValidator() {
-        this.pieceMovementRule = new PieceMovementRule();
+    public MoveValidator(Color turn, Board board, State state) {
+        this.turn = turn;
+        this.board = board;
+        this.state = state;
+        this.pieceMovementRule = new PieceMovementRule(this);
         this.rules = List.of(
-                new OwnershipRule(),
-                new TargetSquareRule(),
+                new OwnershipRule(this),
+                new TargetSquareRule(this),
                 new CastlingRule(this),
                 pieceMovementRule,
                 new SelfCheckRule(this)
         );
     }
 
-    public boolean isValidMove(Board board, Move move, Color turn, State state) {
+    public boolean isValidMove(Move move) {
         for (Rule rule : rules) {
-            if (!rule.checkRule(board, move, turn, state)) {
+            if (!rule.checkRule(move)) {
                 return false;
             }
         }
@@ -65,12 +72,12 @@ public class MoveValidator {
         return isSquareAttacked(board, kingSquare, opponentColor, state);
     }
 
-    public boolean isCheckmate(Board board, Color color, State state) {
-        return isInCheck(board, color, state) && !hasLegalMoves(board, color, state);
+    public boolean isCheckmate(Color color) {
+        return isInCheck(board, color, state) && !hasLegalMoves(color);
     }
 
     public boolean isStalemate(Board board, Color color, State state) {
-        return !isInCheck(board, color, state) && !hasLegalMoves(board, color, state);
+        return !isInCheck(board, color, state) && !hasLegalMoves(color);
     }
 
     public boolean isInsufficientMaterial(Board board) {
@@ -88,7 +95,7 @@ public class MoveValidator {
         return false;
     }
 
-    public boolean hasLegalMoves(Board board, Color color, State state) {
+    public boolean hasLegalMoves(Color color ) {
         for (Rank rank : Rank.values()) {
             for (File file : File.values()) {
                 Square from = new Square(file, rank);
@@ -98,7 +105,7 @@ public class MoveValidator {
                         for (File targetFile : File.values()) {
                             Square to = new Square(targetFile, targetRank);
                             Move move = new Move(from, to, color);
-                            if (isValidMove(board, move, color, state)) {
+                            if (isValidMove(move)) {
                                 return true;
                             }
                         }
@@ -111,6 +118,17 @@ public class MoveValidator {
 
     public boolean isDraw(Board board, Color color, State state) {
         DrawRule drawRule = new DrawRule(this);
-        return drawRule.checkRule(board, null, color, state);
+        return drawRule.checkRule( null);
+    }
+
+    public Board getBoard() {
+        return board;
+    }
+
+    public Color getTurn() {
+        return turn;
+    }
+    public  State getState() {
+        return state;
     }
 }

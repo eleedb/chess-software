@@ -5,13 +5,13 @@ import java.util.Iterator;
 import java.util.List;
 
 import software.ulpgc.chess.architecture.domain.exception.InvalidMoveException;
-import software.ulpgc.chess.architecture.domain.service.rules.MoveValidator;
+import software.ulpgc.chess.architecture.domain.service.MoveValidator;
 
 public class Game implements Iterable<Move>{
     private Board board;
     private Color currentTurn;
     private final List<Move> moveHistory;
-    private final MoveValidator rulesEngine;
+    private MoveValidator rulesEngine;
     private State state;
 
     public Game( Board board, State state) {
@@ -21,12 +21,12 @@ public class Game implements Iterable<Move>{
         this.board = board;
         this.currentTurn = currentTurn;
         this.moveHistory = new ArrayList<>();
-        this.rulesEngine = new MoveValidator();
+        this.rulesEngine = new MoveValidator( currentTurn,board, state);
         this.state=state;
     }
 
     public void makeMove(Move move) throws InvalidMoveException {
-        if (!rulesEngine.isValidMove(this.board, move, this.currentTurn, this.state)) {
+        if (!rulesEngine.isValidMove(move)) {
             throw new InvalidMoveException("El movimiento no es válido.");
         }
 
@@ -40,6 +40,7 @@ public class Game implements Iterable<Move>{
 
         // Cambiar turno
         this.currentTurn = (this.currentTurn == Color.WHITE) ? Color.BLACK : Color.WHITE;
+        this.rulesEngine = new MoveValidator(currentTurn, board, state);
     }
     public Board getBoard() { return board; }
     public Color getCurrentTurn() { return currentTurn; }

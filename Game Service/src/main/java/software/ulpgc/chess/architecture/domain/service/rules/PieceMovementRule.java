@@ -1,11 +1,23 @@
 package software.ulpgc.chess.architecture.domain.service.rules;
 
+import software.ulpgc.chess.architecture.domain.service.MoveValidator;
+import software.ulpgc.chess.architecture.domain.service.Rule;
 import software.ulpgc.chess.architecture.model.*;
 
 public class PieceMovementRule implements Rule {
+    private final MoveValidator rulesEngine;
+    private final Board board;
+    private final Color turn;
+    private final State state;
 
+    public PieceMovementRule(MoveValidator rulesEngine) {
+        this.rulesEngine = rulesEngine;
+        this.board = rulesEngine.getBoard();
+        this.turn = rulesEngine.getTurn();
+        this.state = rulesEngine.getState();
+    }
     @Override
-    public boolean checkRule(Board board, Move move, Color turn, State state) {
+    public boolean checkRule(Move move) {
         Piece sourcePiece = board.pieceAt(move.squareFrom());
         if (sourcePiece == null) return false;
 

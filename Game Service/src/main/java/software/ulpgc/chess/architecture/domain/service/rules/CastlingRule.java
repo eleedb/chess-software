@@ -1,16 +1,22 @@
 package software.ulpgc.chess.architecture.domain.service.rules;
 
+import software.ulpgc.chess.architecture.domain.service.MoveValidator;
+import software.ulpgc.chess.architecture.domain.service.Rule;
 import software.ulpgc.chess.architecture.model.*;
 
 public class CastlingRule implements Rule {
     private final MoveValidator rulesEngine;
+    private final Board board;
+    private final State state;
 
     public CastlingRule(MoveValidator rulesEngine) {
         this.rulesEngine = rulesEngine;
+        this.board = rulesEngine.getBoard();
+        this.state = rulesEngine.getState();
     }
 
     @Override
-    public boolean checkRule(Board board, Move move, Color turn, State state) {
+    public boolean checkRule(Move move) {
         Piece sourcePiece = board.pieceAt(move.squareFrom());
         // Si no es un rey o no es un intento de enroque, esta regla aprueba el paso (deja que otras reglas lo evalúen)
         if (sourcePiece == null || sourcePiece.type() != PieceType.KING || !isCastlingAttempt(move)) {

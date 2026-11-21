@@ -5,7 +5,7 @@ import com.sun.net.httpserver.HttpHandler;
 import com.sun.net.httpserver.HttpServer;
 import software.ulpgc.chess.architecture.domain.exception.InvalidMoveException;
 import software.ulpgc.chess.architecture.model.*;
-import software.ulpgc.chess.architecture.domain.service.rules.MoveValidator;
+import software.ulpgc.chess.architecture.domain.service.MoveValidator;
 import software.ulpgc.chess.architecture.domain.service.rules.DrawRule;
 import software.ulpgc.chess.architecture.model.File;
 import software.ulpgc.chess.infrastructure.adapters.FenBoardSerializer;
@@ -24,7 +24,7 @@ public class WebChessServer {
 
     private static final int PORT = 8080;
     private static final FenBoardSerializer serializer = new FenBoardSerializer();
-    private static final MoveValidator rulesEngine = new MoveValidator();
+    private static MoveValidator rulesEngine = new MoveValidator(null, null, null);
     private static final DrawRule drawRule = new DrawRule(rulesEngine);
 
     private static final Map<String, RoomSession> rooms = new ConcurrentHashMap<>();
@@ -233,12 +233,12 @@ public class WebChessServer {
             try {
                 Square from = Square.from(fromStr);
                 List<String> legalSquares = new ArrayList<>();
-
+                rulesEngine= new MoveValidator(game.getCurrentTurn(), game.getBoard(), game.getState());
                 for (Rank rank : Rank.values()) {
                     for (File file : File.values()) {
                         Square to = new Square(file, rank);
                         Move move = new Move(from, to, game.getCurrentTurn());
-                        if (rulesEngine.isValidMove(game.getBoard(), move, game.getCurrentTurn(), game.getState())) {
+                        if (rulesEngine.isValidMove( move)) {
                             legalSquares.add(file.name().toLowerCase() + rank.value());
                         }
                     }
@@ -301,8 +301,8 @@ public class WebChessServer {
                     Move playerMove = new Move(from, to, game.getCurrentTurn(), promotion);
                     game.makeMove(playerMove);
                     session.moveHistory.add(fromStr + " ➔ " + toStr);
-
-                    if (rulesEngine.isCheckmate(game.getBoard(), game.getCurrentTurn(), game.getState()) ||
+                    rulesEngine= new MoveValidator(game.getCurrentTurn(), game.getBoard(), game.getState());
+                    if (rulesEngine.isCheckmate( game.getCurrentTurn()) ||
                             drawRule.checkRule(game.getBoard(), null, game.getCurrentTurn(), game.getState())) {
                         session.gameOver = true;
                     }

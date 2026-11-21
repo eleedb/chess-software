@@ -26,7 +26,7 @@ public class FenStateSerializer implements StateSerializer {
 
     private static void addEnPassantString(State state, StringBuilder sb) {
         if (state.enPassantSquare() != null) {
-            sb.append(state.enPassantSquare().toString().toLowerCase()).append(" ");
+            sb.append(state.enPassantSquare().file().symbol() + "" + state.enPassantSquare().rank().symbol()).append(" ");
         } else {
             sb.append("- ");
         }

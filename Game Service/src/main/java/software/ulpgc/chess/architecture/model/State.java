@@ -36,7 +36,7 @@ public record State(boolean whiteCanCastleKingSide, boolean whiteCanCastleQueenS
 
         int newFullMoveNumber = checkNewFullNumber(currentTurn);
 
-        return new State(wKS, wQS, bKS, bQS, newEnpassant, newHalfMoveClock, fullMoveNumber);
+        return new State(wKS, wQS, bKS, bQS, newEnpassant, newHalfMoveClock, newFullMoveNumber);
     }
 
     private int checkNewFullNumber(Color currentTurn) {
