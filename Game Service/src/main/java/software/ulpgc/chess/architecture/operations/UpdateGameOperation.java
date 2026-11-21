@@ -21,7 +21,7 @@ public class UpdateGameOperation implements Operation {
     private final ConcurrentHashMap<String, Object> locks = new ConcurrentHashMap<>();
 
 
-    public UpdateGameOperation(GameStore store, Game game, GameCodec codec) {
+    public UpdateGameOperation(GameStore store, GameCodec codec) {
         this.store = store;
         this.codec = codec;
     }
