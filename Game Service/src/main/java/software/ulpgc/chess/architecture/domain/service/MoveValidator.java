@@ -67,8 +67,8 @@ public class MoveValidator {
         return isInCheck(board, color) && !hasLegalMoves(color);
     }
 
-    public boolean isStalemate(Board board, Color color, State state) {
-        return !isInCheck(board, color) && !hasLegalMoves(color);
+    public boolean isStalemate(Color color) {
+        return !isInCheck(color) && !hasLegalMoves(color);
     }
 
     public boolean isInsufficientMaterial(Board board) {
