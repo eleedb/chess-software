@@ -13,10 +13,13 @@ import software.ulpgc.chess.architecture.model.Game.*;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class UpdateGameOperation implements Operation {
     private final GameStore store;
     private final GameCodec codec;
+    private final ConcurrentHashMap<String, Object> locks = new ConcurrentHashMap<>();
+
 
     public UpdateGameOperation(GameStore store, Game game, GameCodec codec) {
         this.store = store;
@@ -35,18 +38,20 @@ public class UpdateGameOperation implements Operation {
         if (from == null || to == null) return Response.error(400, "Missing from/to");
         String uci = (from + to + (promotion == null ? "" : promotion)).toLowerCase();
 
-        try {
-            StoredGame stored = codec.decode(store.load(id));
-            Game game = stored.replay();
-            game.makeMove(Move.fromUci(uci, game.getCurrentTurn()));
-            StoredGame updated = stored.withMove(uci);
-            String json = codec.encode(updated);
-            store.save(id, json);
-            return Response.json(200, json);
-        } catch (GameNotFoundException e) {
-            return Response.error(404, "Game not found");
-        } catch (InvalidMoveException | IllegalArgumentException e) {
-            return Response.error(400, e.getMessage());
+        synchronized (locks.computeIfAbsent(id, k -> new Object())) {
+            try {
+                StoredGame stored = codec.decode(store.load(id));
+                Game game = stored.replay();
+                game.makeMove(Move.fromUci(uci, game.getCurrentTurn()));
+                StoredGame updated = stored.withMove(uci);
+                String json = codec.encode(updated);
+                store.save(id, json);
+                return Response.json(200, json);
+            } catch (GameNotFoundException e) {
+                return Response.error(404, "Game not found");
+            } catch (InvalidMoveException | IllegalArgumentException e) {
+                return Response.error(400, e.getMessage());
+            }
         }
     }
 }
