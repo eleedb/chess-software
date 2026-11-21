@@ -5,9 +5,7 @@ public record Square(File file, Rank rank) {
         return new Square(File.from(square.toLowerCase().charAt(0)), Rank.from(square.charAt(1)));
     }
     public static Square of(int i, int j) {
-        i--;
-        j--;
-        return new Square(File.values()[i], Rank.values()[j]);
+        return new Square(File.values()[i-1], Rank.values()[j-1]);
     }
 
     public Square towards(Square to) {
@@ -16,5 +14,8 @@ public record Square(File file, Rank rank) {
         int rankStep = Integer.compare(to.rank().value(), this.rank().value());
         return Square.of(this.file().value() + fileStep, this.rank().value() + rankStep);
 
+    }
+    public String notation() {
+        return "" + file.symbol() + rank.symbol();
     }
 }
