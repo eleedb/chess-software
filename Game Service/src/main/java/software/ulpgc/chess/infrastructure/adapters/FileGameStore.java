@@ -6,6 +6,8 @@ import software.ulpgc.chess.architecture.ports.GameStore;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.UUID;
 
 public class FileGameStore implements GameStore {
     private final File root;
@@ -16,8 +18,9 @@ public class FileGameStore implements GameStore {
 
     @Override
     public String load(String id) {
+        Path path = toFile(id).toPath();
         try {
-            byte[] data = Files.readAllBytes(toFile(id).toPath());
+            byte[] data = Files.readAllBytes(path);
             return new String(data);
         } catch (IOException e) {
             throw new GameNotFoundException(id);
@@ -27,18 +30,19 @@ public class FileGameStore implements GameStore {
     @Override
     public void save(String id, String game) {
         try {
-            File target = toFile(id);
-            Files.createDirectories(target.getParentFile().toPath());
-            Files.write(target.toPath(), game.getBytes());
+            Path target = toFile(id).toPath();
+            Files.createDirectories(target.getParent());
+            Files.write(target, game.getBytes());
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
     }
 
     private File toFile(String id) {
+        String safe = UUID.fromString(id).toString();
         File current = this.root;
         for (int i = 0; i < 9; i += 3)
             current = new File(current, id.substring(0, i + 3));
-        return new File(current, id + ".json");
+        return new File(current, safe + ".json");
     }
 }
