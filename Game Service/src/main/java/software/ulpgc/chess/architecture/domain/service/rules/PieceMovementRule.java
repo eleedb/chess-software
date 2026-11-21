@@ -97,4 +97,14 @@ public class PieceMovementRule implements Rule {
         return false;
     }
 
+    public boolean attacks(Board board, Piece piece, Square from, Square to) {
+        if (from.equals(to)) return false;
+        if (piece.type() == PieceType.PAWN) {
+            int dir = piece.color() == Color.WHITE ? 1 : -1;
+            return Math.abs(to.file().value() - from.file().value()) == 1
+                    && to.rank().value() - from.rank().value() == dir;
+        }
+        return validatePieceMovement(board, piece, new Move(from, to, piece.color()), state);
+    }
+
 }
