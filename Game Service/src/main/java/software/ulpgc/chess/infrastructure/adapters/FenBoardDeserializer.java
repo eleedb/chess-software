@@ -54,6 +54,7 @@ public class FenBoardDeserializer implements BoardDeserializer {
             } else {
                 Square square = Square.of(fileNumber, rank);
                 Piece piece = fen_pieces.get(character);
+                if (piece == null) { throw new IllegalArgumentException("Carácter FEN inválido: " + character); }
                 map.put(square, piece);
                 fileNumber++;
             }
@@ -61,7 +62,3 @@ public class FenBoardDeserializer implements BoardDeserializer {
         return map;
     }
 }
-/*
-order = num -> avanzas posiciones
-order = letra -> pones fihca y avanzas una posicion
- */
