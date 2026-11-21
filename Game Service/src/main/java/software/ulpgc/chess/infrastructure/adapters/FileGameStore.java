@@ -1,5 +1,6 @@
 package software.ulpgc.chess.infrastructure.adapters;
 
+import software.ulpgc.chess.architecture.domain.exception.GameNotFoundException;
 import software.ulpgc.chess.architecture.ports.GameStore;
 
 import java.io.File;
@@ -19,7 +20,7 @@ public class FileGameStore implements GameStore {
             byte[] data = Files.readAllBytes(toFile(id).toPath());
             return new String(data);
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            throw new GameNotFoundException(id);
         }
     }
 
