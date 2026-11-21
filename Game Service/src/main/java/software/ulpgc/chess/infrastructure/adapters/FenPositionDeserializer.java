@@ -4,13 +4,16 @@ import software.ulpgc.chess.architecture.model.Board;
 import software.ulpgc.chess.architecture.model.Color;
 import software.ulpgc.chess.architecture.model.Game;
 import software.ulpgc.chess.architecture.model.State;
+import software.ulpgc.chess.architecture.ports.BoardDeserializer;
+import software.ulpgc.chess.architecture.ports.PositionDeserializer;
+import software.ulpgc.chess.architecture.ports.StateDeserializer;
 
-public class FenPositionDeserializer {
+public class FenPositionDeserializer implements PositionDeserializer {
 
-    private final FenBoardDeserializer boardDeserializer;
-    private final FenStateDeserializer stateDeserializer;
+    private final BoardDeserializer boardDeserializer;
+    private final StateDeserializer stateDeserializer;
 
-    public FenPositionDeserializer(FenBoardDeserializer boardDeserializer, FenStateDeserializer stateDeserializer) {
+    public FenPositionDeserializer(BoardDeserializer boardDeserializer, StateDeserializer stateDeserializer) {
         this.boardDeserializer = boardDeserializer;
         this.stateDeserializer = stateDeserializer;
     }
