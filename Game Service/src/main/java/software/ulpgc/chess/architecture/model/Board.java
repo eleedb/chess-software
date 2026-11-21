@@ -66,25 +66,20 @@ public class Board {
     public Board move(Square from, Square to, PieceType promotionType, Square enPassantTarget){
         Map<Square, Piece> updatedPieces = new HashMap<>(pieces);
         Piece movedPiece = updatedPieces.remove(from);
-        if(movedPiece != null){
-            checkCastling(movedPiece, from, to, updatedPieces);
-            Piece finalPiece = checkPromotion(movedPiece, to, promotionType);
-            updatedPieces.put(to,finalPiece);
-        }
-
-        checkEnPassant(to, enPassantTarget, movedPiece, updatedPieces);
-
+        removeEnPassantVictim(from, to, enPassantTarget, movedPiece, updatedPieces);
+        checkCastling(movedPiece, from, to, updatedPieces);
+        updatedPieces.put(to,checkPromotion(movedPiece, to, promotionType));
         return new Board(updatedPieces);
     }
 
-    private void checkEnPassant(Square to, Square enPassantTarget, Piece movedPiece, Map<Square, Piece> updatedPieces) {
-        if (movedPiece.type() == PieceType.PAWN && to.equals(enPassantTarget) && pieces.get(to) == null) {
-            Rank victimRank = (movedPiece.color() == Color.WHITE)
-                    ? Rank.from((char) (to.rank().value() - 1 + '0'))
-                    : Rank.from((char) (to.rank().value() + 1 + '0'));
-            Square victimSquare = new Square(to.file(), victimRank);
-            updatedPieces.remove(victimSquare);
-        }
+    private void removeEnPassantVictim(Square from, Square to, Square enPassantTarget, Piece moved, Map<Square, Piece> updatedPieces) {
+        boolean isEnPassant = moved.type() == PieceType.PAWN
+                && to.equals(enPassantTarget)
+                && from.file() != to.file()
+                && pieces.get(to) == null;
+        if (!isEnPassant) return;
+        int victimRank = to.rank().value() + (moved.color() == Color.WHITE ? -1 : 1);
+        updatedPieces.remove(Square.of(to.file().value(), victimRank));
     }
 
     private void checkCastling(Piece movedPiece, Square from, Square to, Map<Square, Piece> updatedPieces) {
