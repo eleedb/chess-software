@@ -23,6 +23,6 @@ public class SelfCheckRule implements Rule {
     @Override
     public boolean checkRule(Move move) {
         Board nextBoard = board.move(move.squareFrom(), move.squareTo(), move.promotionPiece(), state.enPassantSquare());
-        return !rulesEngine.isInCheck(nextBoard, move.playerColor(), state);
+        return !rulesEngine.isInCheck(nextBoard, move.playerColor());
     }
 }
