@@ -14,8 +14,7 @@ public class JavalinContextInput implements Operation.Input {
     @Override
     public String get(String key) {
         if (context.pathParamMap().containsKey(key)) return context.pathParam(key);
-        if (context.queryParam(key) != null) return context.queryParam(key);
-        if (context.formParam(key) != null) return context.formParam(key);
-        return null;
+        String q = context.queryParam(key);
+        return q != null ? q : context.formParam(key);
     }
 }
