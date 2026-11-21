@@ -3,7 +3,9 @@ package software.ulpgc.chess.architecture.domain.service;
 import software.ulpgc.chess.architecture.domain.service.rules.*;
 import software.ulpgc.chess.architecture.model.*;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 public class MoveValidator {
 
@@ -37,89 +39,66 @@ public class MoveValidator {
     }
 
     public Square findKingSquare(Board board, Color kingColor){
-        for (Rank rank : Rank.values()) {
-            for (File file : File.values()) {
-                Square square = new Square(file, rank);
-                Piece piece = board.pieceAt(square);
-                if (piece != null && piece.type() == PieceType.KING && piece.color() == kingColor) {
-                    return square;
-                }
-            }
+        for (Map.Entry<Square, Piece> e : board.pieces().entrySet()) {
+            Piece p = e.getValue();
+            if (p.type() == PieceType.KING && p.color() == kingColor) return e.getKey();
         }
         return null;
     }
 
-    public boolean isSquareAttacked(Board board, Square targetSquare, Color attackerColor, State state){
-        for (Rank rank : Rank.values()) {
-            for (File file : File.values()) {
-                Square attackerSquare = new Square(file, rank);
-                Piece piece = board.pieceAt(attackerSquare);
-
-                if (piece != null && piece.color() == attackerColor) {
-                    if (pieceMovementRule.validatePieceMovement(board, piece, new Move(attackerSquare, targetSquare, attackerColor), state)){
-                        return true;
-                    }
-                }
-            }
+    public boolean isSquareAttacked(Board board, Square targetSquare, Color attackerColor){
+        for (Map.Entry<Square, Piece> e : board.pieces().entrySet()) {
+            Piece p = e.getValue();
+            if (p.color() == attackerColor && pieceMovementRule.attacks(board, p, e.getKey(), targetSquare))
+                return true;
         }
         return false;
     }
 
-    public boolean isInCheck(Board board, Color kingColor, State state) {
+    public boolean isInCheck(Board board, Color kingColor) {
         Square kingSquare = findKingSquare(board, kingColor);
         if (kingSquare == null) return false;
-        Color opponentColor = (kingColor == Color.WHITE) ? Color.BLACK : Color.WHITE;
-        return isSquareAttacked(board, kingSquare, opponentColor, state);
+        return isSquareAttacked(board, kingSquare, opposite(kingColor));
     }
 
+    public boolean isInCheck(Color color) { return isInCheck(board, color); }
+
     public boolean isCheckmate(Color color) {
-        return isInCheck(board, color, state) && !hasLegalMoves(color);
+        return isInCheck(board, color) && !hasLegalMoves(color);
     }
 
     public boolean isStalemate(Board board, Color color, State state) {
-        return !isInCheck(board, color, state) && !hasLegalMoves(color);
+        return !isInCheck(board, color) && !hasLegalMoves(color);
     }
 
     public boolean isInsufficientMaterial(Board board) {
-        var pieces = board.pieces().values();
-        if (pieces.size() > 4) return false;
-        if (pieces.size() == 2) return true;
-        if (pieces.size() == 3) {
-            return pieces.stream().anyMatch(p -> p.type() == PieceType.BISHOP || p.type() == PieceType.KNIGHT);
+        List<Map.Entry<Square, Piece>> minors = new ArrayList<>();
+        for (Map.Entry<Square, Piece> e : board.pieces().entrySet()) {
+            PieceType t = e.getValue().type();
+            if (t == PieceType.KING) continue;
+            if (t == PieceType.BISHOP || t == PieceType.KNIGHT) minors.add(e);
+            else return false; // peón, torre o dama: hay material
         }
-        if (pieces.size() == 4) {
-            long bishops = pieces.stream().filter(p -> p.type() == PieceType.BISHOP).count();
-            long knights = pieces.stream().filter(p -> p.type() == PieceType.KNIGHT).count();
-            return bishops == 2 || knights == 2 || (bishops == 1 && knights == 1);
-        }
-        return false;
+        if (minors.size() <= 1) return true; // R vs R, R+A vs R, R+C vs R
+        boolean onlyBishops = minors.stream().allMatch(e -> e.getValue().type() == PieceType.BISHOP);
+        if (!onlyBishops) return false;
+        int shade = shade(minors.get(0).getKey());
+        return minors.stream().allMatch(e -> shade(e.getKey()) == shade); // alfiles del mismo color
     }
+
+    private int shade(Square s) { return (s.file().value() + s.rank().value()) % 2; }
 
     public boolean hasLegalMoves(Color color ) {
-        for (Rank rank : Rank.values()) {
-            for (File file : File.values()) {
-                Square from = new Square(file, rank);
-                Piece piece = board.pieceAt(from);
-                if (piece != null && piece.color() == color) {
-                    for (Rank targetRank : Rank.values()) {
-                        for (File targetFile : File.values()) {
-                            Square to = new Square(targetFile, targetRank);
-                            Move move = new Move(from, to, color);
-                            if (isValidMove(move)) {
-                                return true;
-                            }
-                        }
-                    }
-                }
-            }
+        for (Map.Entry<Square, Piece> e : board.pieces().entrySet()) {
+            if (e.getValue().color() != color) continue;
+            for (Rank r : Rank.values())
+                for (File f : File.values())
+                    if (isValidMove(new Move(e.getKey(), new Square(f, r), color))) return true;
         }
         return false;
     }
 
-    public boolean isDraw(Board board, Color color, State state) {
-        DrawRule drawRule = new DrawRule(this);
-        return drawRule.checkRule( null);
-    }
+    public static Color opposite(Color c) { return c == Color.WHITE ? Color.BLACK : Color.WHITE; }
 
     public Board getBoard() {
         return board;
