@@ -3,40 +3,36 @@ package software.ulpgc.chess.architecture.model;
 public record State(boolean whiteCanCastleKingSide, boolean whiteCanCastleQueenSide, boolean blackCanCastleKingSide,
                     boolean blackCanCastleQueenSide, Square enPassantSquare, int halfMoveClock, int fullMoveNumber) {
 
+    private static final Square A1 = Square.from("a1"), H1 = Square.from("h1"),
+            A8 = Square.from("a8"), H8 = Square.from("h8");
+
     public static State initial() {
         return new State(true, true, true, true, null, 0, 1);
     }
 
     public State nextStateAfterMove(Move move, Piece movedPiece, Piece capturedPiece, Color currentTurn) {
-        boolean wKS = whiteCanCastleKingSide;
-        boolean wQS = whiteCanCastleQueenSide;
-        boolean bKS = blackCanCastleKingSide;
-        boolean bQS = blackCanCastleQueenSide;
+        boolean wKS = whiteCanCastleKingSide, wQS = whiteCanCastleQueenSide;
+        boolean bKS = blackCanCastleKingSide, bQS = blackCanCastleQueenSide;
 
         if (movedPiece.type() == PieceType.KING) {
             if (movedPiece.color() == Color.WHITE) {
-                wKS = false;
-                wQS = false;
+                wKS = false; wQS = false;
             } else {
-                bKS = false;
-                bQS = false;
+                bKS = false; bQS = false;
             }
         }
 
-        if (movedPiece.type() == PieceType.ROOK) {
-            if (move.squareFrom().equals(new Square(File.H, Rank.R1))) wKS = false;
-            if (move.squareFrom().equals(new Square(File.A, Rank.R1))) wQS = false;
-            if (move.squareFrom().equals(new Square(File.H, Rank.R8))) bKS = false;
-            if (move.squareFrom().equals(new Square(File.A, Rank.R8))) bQS = false;
+        for (Square s : new Square[]{move.squareFrom(), move.squareTo()}) {
+            if (s.equals(H1)) wKS = false;
+            if (s.equals(A1)) wQS = false;
+            if (s.equals(H8)) bKS = false;
+            if (s.equals(A8)) bQS = false;
         }
-        
-        Square newEnpassant = checkEnPassant(movedPiece, move);
 
-        int newHalfMoveClock = getNewHalfMoveClock(move, movedPiece, capturedPiece);
-
-        int newFullMoveNumber = checkNewFullNumber(currentTurn);
-
-        return new State(wKS, wQS, bKS, bQS, newEnpassant, newHalfMoveClock, newFullMoveNumber);
+        return new State(wKS, wQS, bKS, bQS,
+                checkEnPassant(movedPiece, move),
+                getNewHalfMoveClock(move, movedPiece, capturedPiece),
+                checkNewFullNumber(currentTurn));
     }
 
     private int checkNewFullNumber(Color currentTurn) {
