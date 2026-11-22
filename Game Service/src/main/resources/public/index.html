@@ -316,8 +316,11 @@
       } catch (e) { say('auth-msg', e.message); }
     }
 
+    /** Token del enlace de recuperación. Va tras '#' para que el navegador nunca lo envíe al servidor (ni a sus logs). */
+    const resetToken = () => new URLSearchParams(location.hash.slice(1)).get('token');
+
     async function resetPassword() {
-      const token = new URLSearchParams(location.search).get('token');
+      const token = resetToken();
       try {
         await api('POST', '/api/auth/password/reset', { token, password: $('reset-pass').value });
         history.replaceState(null, '', location.pathname);
@@ -678,7 +681,7 @@
 
     // ---------- Arranque ----------
     (async function start() {
-      if (new URLSearchParams(location.search).has('token')) { show('auth'); showTab('reset'); return; }
+      if (resetToken()) { show('auth'); showTab('reset'); return; }
       try { session = JSON.parse(localStorage.getItem('session')); } catch { session = null; }
       if (session) {
         try { await api('GET', '/api/auth/session'); enterLobby(); return; } catch { session = null; }
