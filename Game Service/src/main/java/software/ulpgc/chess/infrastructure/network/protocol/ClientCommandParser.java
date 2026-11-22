@@ -2,6 +2,7 @@ package software.ulpgc.chess.infrastructure.network.protocol;
 
 import software.ulpgc.chess.architecture.model.PieceType;
 import software.ulpgc.chess.architecture.model.Square;
+import software.ulpgc.chess.infrastructure.network.protocol.ClientCommand.AuthCommand;
 import software.ulpgc.chess.infrastructure.network.protocol.ClientCommand.LegalCommand;
 import software.ulpgc.chess.infrastructure.network.protocol.ClientCommand.MoveCommand;
 import software.ulpgc.chess.infrastructure.network.protocol.ClientCommand.ResignCommand;
@@ -14,11 +15,17 @@ public class ClientCommandParser {
     public ClientCommand parse(String message) {
         String[] parts = message.trim().split("\\s+");
         return switch (parts[0].toUpperCase(Locale.ROOT)) {
+            case "AUTH" -> auth(parts);
             case "MOVE" -> move(parts);
             case "LEGAL" -> legal(parts);
             case "RESIGN" -> new ResignCommand();
             default -> throw new IllegalArgumentException("Comando desconocido.");
         };
+    }
+
+    private static AuthCommand auth(String[] parts) {
+        if (parts.length < 2) throw new IllegalArgumentException("Uso: AUTH <token>");
+        return new AuthCommand(parts[1]);
     }
 
     private static MoveCommand move(String[] parts) {
