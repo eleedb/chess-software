@@ -2,28 +2,30 @@ package software.ulpgc.chess.architecture.operations;
 
 import software.ulpgc.chess.architecture.Operation;
 import software.ulpgc.chess.architecture.Response;
+import software.ulpgc.chess.architecture.application.GameLocks;
 import software.ulpgc.chess.architecture.domain.exception.GameNotFoundException;
 import software.ulpgc.chess.architecture.domain.exception.InvalidMoveException;
-import software.ulpgc.chess.architecture.domain.service.MoveValidator;
-import software.ulpgc.chess.architecture.domain.service.Rule;
-import software.ulpgc.chess.architecture.model.*;
+import software.ulpgc.chess.architecture.model.Game;
+import software.ulpgc.chess.architecture.model.Move;
+import software.ulpgc.chess.architecture.model.StoredGame;
 import software.ulpgc.chess.architecture.ports.GameCodec;
 import software.ulpgc.chess.architecture.ports.GameStore;
-import software.ulpgc.chess.architecture.model.Game.*;
+import software.ulpgc.chess.architecture.ports.LiveGameRepository;
 
-import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
+/** POST /api/games/{id}/moves: añade una jugada a una partida guardada (uso por API, sin reloj ni sesión). */
 public class UpdateGameOperation implements Operation {
     private final GameStore store;
     private final GameCodec codec;
-    private final ConcurrentHashMap<String, Object> locks = new ConcurrentHashMap<>();
+    private final GameLocks locks;
+    private final LiveGameRepository liveGames;
 
-
-    public UpdateGameOperation(GameStore store, GameCodec codec) {
+    public UpdateGameOperation(GameStore store, GameCodec codec, GameLocks locks, LiveGameRepository liveGames) {
         this.store = store;
         this.codec = codec;
+        this.locks = locks;
+        this.liveGames = liveGames;
     }
 
     @Override
@@ -38,13 +40,16 @@ public class UpdateGameOperation implements Operation {
         if (from == null || to == null) return Response.error(400, "Missing from/to");
         String uci = (from + to + (promotion == null ? "" : promotion)).toLowerCase();
 
-        synchronized (locks.computeIfAbsent(id, k -> new Object())) {
+        synchronized (locks.of(id)) {
+            // Si se está jugando en vivo, el estado bueno está en memoria (reloj, asientos): no lo pisamos
+            if (liveGames.find(id).isPresent())
+                return Response.error(409, "La partida se está jugando en vivo; mueve desde el tablero");
             try {
                 StoredGame stored = codec.decode(store.load(id));
+                if (stored.endedOffBoard()) return Response.error(400, "La partida ha terminado: " + stored.endReason());
                 Game game = stored.replay();
                 game.makeMove(Move.fromUci(uci, game.getCurrentTurn()));
-                StoredGame updated = stored.withMove(uci);
-                String json = codec.encode(updated);
+                String json = codec.encode(stored.withMove(uci));
                 store.save(id, json);
                 return Response.json(200, json);
             } catch (GameNotFoundException e) {
