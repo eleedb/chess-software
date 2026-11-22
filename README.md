@@ -48,7 +48,7 @@ Cada servicio sigue la misma estructura hexagonal:
    - guarda el Match y pone la sala en `PLAYING`.
 
    El anfitrión, que estaba esperando, lo detecta y los dos abren el tablero.
-4. **Jugar**: cada navegador abre `ws://localhost/ws/{gameId}?token=...`. GameService comprueba el token con AuthenticationService y pregunta a MatchService quién juega esa partida:
+4. **Jugar**: cada navegador abre `ws://localhost/ws/{gameId}` y envía como primer mensaje `AUTH <token>` (el token no va en la URL para que no quede en los logs). GameService comprueba el token con AuthenticationService y pregunta a MatchService quién juega esa partida:
    - los dos jugadores ocupan su color;
    - cualquier otro usuario con sesión entra como **espectador** (botón *Mirar* con el código de la sala).
 
@@ -150,8 +150,8 @@ Las rutas marcadas con 🔒 necesitan la cabecera `Authorization: Bearer <token>
 - `POST /api/games`.
 - `GET /api/games/{id}`.
 - `POST /api/games/{id}/moves?from=e2&to=e4[&promotion=q]` — devuelve 409 si la partida se está jugando en vivo.
-- WebSocket `/ws/{gameId}?token=`:
-  - El cliente envía `MOVE e2 e4 [Q]`, `LEGAL e2` y `RESIGN`.
+- WebSocket `/ws/{gameId}` (el primer mensaje debe ser `AUTH <token>`):
+  - El cliente envía `AUTH <token>`, `MOVE e2 e4 [Q]`, `LEGAL e2` y `RESIGN`.
   - El servidor envía `joined` (`role`: `WHITE`, `BLACK` o `SPECTATOR`), `state`, `legal` y `error`.
 
 ## Limitaciones conocidas

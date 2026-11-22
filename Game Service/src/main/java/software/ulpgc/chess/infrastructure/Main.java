@@ -35,7 +35,7 @@ import java.io.File;
  * Expone la misma partida guardada de dos formas:
  * <ul>
  *   <li>API REST /api/games (crear, consultar, mover) — la usa MatchService para crear partidas.</li>
- *   <li>WebSocket /ws/{gameId}?token=... — juego en tiempo real con reloj, y modo espectador.</li>
+ *   <li>WebSocket /ws/{gameId} (primer mensaje: AUTH &lt;token&gt;) — juego en tiempo real con reloj, y modo espectador.</li>
  * </ul>
  * También sirve la página web (src/main/resources/public).
  */
