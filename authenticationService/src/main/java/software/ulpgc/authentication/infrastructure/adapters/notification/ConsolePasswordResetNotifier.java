@@ -16,9 +16,10 @@ public class ConsolePasswordResetNotifier implements PasswordResetNotifier {
         this.resetPageUrl = resetPageUrl;
     }
 
+    /** El token va tras '#': el navegador no envía esa parte al servidor, así que no queda en los logs de nginx. */
     @Override
     public void sendResetToken(String email, String resetToken) {
         System.out.println("[password-reset] Para " + email + ": " + resetPageUrl
-                + "?token=" + URLEncoder.encode(resetToken, StandardCharsets.UTF_8));
+                + "#token=" + URLEncoder.encode(resetToken, StandardCharsets.UTF_8));
     }
 }
