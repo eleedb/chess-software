@@ -255,14 +255,18 @@
     function copyCode() { navigator.clipboard.writeText($('room-code').textContent); toast('¡Código copiado!'); }
     const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 
-    /** Llama a un servicio a través del balanceador (mismo origen). Lanza Error con el mensaje del servicio. */
-    async function api(method, path, body) {
+    /**
+     * Llama a un servicio a través del balanceador (mismo origen). Lanza Error con el mensaje del servicio.
+     * Un 401 cierra la sesión y lleva al login, salvo en llamadas en segundo plano ({ background: true }):
+     * esas fallan sin más, para no echar al usuario de una partida por una tarea accesoria.
+     */
+    async function api(method, path, body, { background = false } = {}) {
       const headers = { 'Content-Type': 'application/json' };
       if (session) headers.Authorization = 'Bearer ' + session.token;
       const res = await fetch(path, { method, headers, body: body ? JSON.stringify(body) : undefined });
       let data = null;
       try { data = await res.json(); } catch {}
-      if (res.status === 401 && session && !path.startsWith('/api/auth/login')) {
+      if (res.status === 401 && session && !background && !path.startsWith('/api/auth/login')) {
         logout(false);
         throw new Error('Tu sesión ha caducado. Vuelve a entrar.');
       }
@@ -463,7 +467,8 @@
         }
         if (m.over && !spectator && roomCode && !finishSent) {
           finishSent = true;
-          api('POST', `/api/matches/rooms/${roomCode}/finish`).catch(() => {});
+          // Tarea accesoria: si falla (p. ej. la sesión se cerró en otra pestaña) la partida sigue en pantalla
+          api('POST', `/api/matches/rooms/${roomCode}/finish`, null, { background: true }).catch(() => {});
         }
       } else if (m.type === 'legal') {
         legal = m.to; render();
