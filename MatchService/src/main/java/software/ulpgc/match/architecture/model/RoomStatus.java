@@ -1,4 +1,4 @@
-package software.ulpgc.chess.architecture.model;
+package software.ulpgc.match.architecture.model;
 
 public enum RoomStatus {
     WAITING,
