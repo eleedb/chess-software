@@ -36,3 +36,10 @@ build/
 
 ### Mac OS ###
 .DS_Store
+### Datos generados por los servicios ###
+data/
+games/
+
+### Exportaciones del IDE / volcados ###
+*.eml
+project_dump.xml
