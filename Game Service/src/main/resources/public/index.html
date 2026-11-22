@@ -435,7 +435,8 @@
     function connect(gameId) {
       state = null; prevMoves = null; finishSent = false; joinedGame = false; selected = null; legal = [];
       const proto = location.protocol === 'https:' ? 'wss' : 'ws';
-      ws = new WebSocket(`${proto}://${location.host}/ws/${gameId}?token=${encodeURIComponent(session.token)}`);
+      ws = new WebSocket(`${proto}://${location.host}/ws/${gameId}`);
+      ws.onopen = () => ws.send('AUTH ' + session.token); // el token no va en la URL: así no queda en los logs
       ws.onmessage = e => handle(JSON.parse(e.data));
       ws.onclose = () => { if (joinedGame) toast('Conexión perdida'); };
     }
