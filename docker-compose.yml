@@ -1,0 +1,53 @@
+# Arranca todo el proyecto:   docker compose up --build      ->  http://localhost
+#
+# Los servicios Java comparten la red del contenedor de nginx (network_mode: service:nginx), así que
+# se ven entre ellos en 127.0.0.1 igual que cuando se ejecutan en local: misma configuración en ambos casos.
+# Solo nginx publica un puerto hacia fuera (80).
+services:
+  nginx:
+    image: nginx:1.27-alpine
+    ports:
+      - "80:80"
+    volumes:
+      - "./Game Service/nginx.conf:/etc/nginx/nginx.conf:ro"
+
+  game:
+    build: "./Game Service"
+    network_mode: "service:nginx"
+    environment:
+      GAMES_DIR: /data/games
+    volumes:
+      - game-data:/data
+
+  register:
+    build: ./RegisterService
+    network_mode: "service:nginx"
+    volumes:
+      - register-data:/data
+
+  auth:
+    build: ./authenticationService
+    network_mode: "service:nginx"
+    environment:
+      RESET_PAGE_URL: http://localhost/
+    volumes:
+      - auth-data:/data
+
+  player:
+    build: ./PlayerService
+    network_mode: "service:nginx"
+    volumes:
+      - player-data:/data
+
+  match:
+    build: ./MatchService
+    network_mode: "service:nginx"
+    volumes:
+      - match-data:/data
+
+volumes:
+  game-data:
+  register-data:
+  auth-data:
+  player-data:
+  match-data:
