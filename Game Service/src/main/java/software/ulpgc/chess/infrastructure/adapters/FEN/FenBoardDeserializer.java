@@ -1,4 +1,4 @@
-package software.ulpgc.chess.infrastructure.adapters;
+package software.ulpgc.chess.infrastructure.adapters.FEN;
 
 import software.ulpgc.chess.architecture.model.Board;
 import software.ulpgc.chess.architecture.model.Piece;

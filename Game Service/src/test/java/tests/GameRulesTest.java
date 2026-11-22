@@ -3,7 +3,9 @@ package tests;
 import org.junit.jupiter.api.Test;
 import software.ulpgc.chess.architecture.domain.exception.InvalidMoveException;
 import software.ulpgc.chess.architecture.model.*;
-import software.ulpgc.chess.infrastructure.adapters.*;
+import software.ulpgc.chess.infrastructure.adapters.FEN.FenBoardDeserializer;
+import software.ulpgc.chess.infrastructure.adapters.FEN.FenPositionDeserializer;
+import software.ulpgc.chess.infrastructure.adapters.FEN.FenStateDeserializer;
 
 import static org.assertj.core.api.Assertions.*;
 

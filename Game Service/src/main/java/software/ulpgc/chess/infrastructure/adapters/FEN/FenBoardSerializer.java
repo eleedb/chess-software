@@ -1,4 +1,4 @@
-package software.ulpgc.chess.infrastructure.adapters;
+package software.ulpgc.chess.infrastructure.adapters.FEN;
 
 import software.ulpgc.chess.architecture.model.*;
 import software.ulpgc.chess.architecture.ports.BoardSerializer;
