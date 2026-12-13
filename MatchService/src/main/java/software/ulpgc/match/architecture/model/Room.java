@@ -1,43 +1,40 @@
 package software.ulpgc.match.architecture.model;
 
-import software.ulpgc.match.architecture.domain.exception.InvalidMatchException;
-import software.ulpgc.match.architecture.domain.exception.RoomFullException;
-
+import java.security.SecureRandom;
 import java.time.Instant;
 
 /**
- * Sala de espera: un anfitrión la abre y comparte su código (ej: "A7X2"); cuando un invitado se une
- * se crea el {@link Match} entre ambos. El anfitrión juega con blancas y el invitado con negras.
- * La partida en sí (tablero, jugadas) vive en GameService; aquí solo guardamos el id del Match.
- * Es inmutable: cada transición devuelve una sala nueva.
+ * Sala de espera. El anfitrión la abre y comparte su código; cuando un invitado se une empieza el Match
+ * (anfitrión con blancas, invitado con negras). Es inmutable: cada cambio de estado devuelve una sala nueva.
  */
 public record Room(String code, String hostPlayerId, String guestPlayerId,
                    RoomStatus status, String matchId, Instant createdAt) {
+    private static final String CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // sin 0/O ni 1/I, que se confunden
+    private static final SecureRandom RANDOM = new SecureRandom();
 
-    public static Room open(String code, String hostPlayerId, Instant now) {
-        if (hostPlayerId == null || hostPlayerId.isBlank())
-            throw new InvalidMatchException("Falta el anfitrión de la sala");
-        return new Room(code, hostPlayerId, null, RoomStatus.WAITING, null, now);
+    public static Room open(String hostPlayerId) {
+        return new Room(randomCode(), hostPlayerId, null, RoomStatus.WAITING, null, Instant.now());
     }
 
-    /** Comprueba, sin cambiar nada, que el invitado puede unirse. */
-    public void checkCanBeJoinedBy(String guestPlayerId) {
-        if (status != RoomStatus.WAITING)
-            throw new RoomFullException("La sala " + code + " ya está llena o ha finalizado.");
-        Match.checkPlayers(hostPlayerId, guestPlayerId);
-    }
-
-    /** Un segundo jugador se une a la sala y empieza la partida {@code matchId}. */
-    public Room joinPlayer(String guestPlayerId, String matchId) {
-        checkCanBeJoinedBy(guestPlayerId);
-        return new Room(code, hostPlayerId, guestPlayerId, RoomStatus.PLAYING, matchId, createdAt);
-    }
-
-    public Room finishGame() {
-        return new Room(code, hostPlayerId, guestPlayerId, RoomStatus.FINISHED, matchId, createdAt);
+    public boolean isWaiting() {
+        return status == RoomStatus.WAITING;
     }
 
     public boolean hasPlayer(String playerId) {
-        return hostPlayerId.equals(playerId) || (guestPlayerId != null && guestPlayerId.equals(playerId));
+        return hostPlayerId.equals(playerId) || playerId.equals(guestPlayerId);
+    }
+
+    public Room join(String guestPlayerId, String matchId) {
+        return new Room(code, hostPlayerId, guestPlayerId, RoomStatus.PLAYING, matchId, createdAt);
+    }
+
+    public Room finish() {
+        return new Room(code, hostPlayerId, guestPlayerId, RoomStatus.FINISHED, matchId, createdAt);
+    }
+
+    private static String randomCode() {
+        StringBuilder code = new StringBuilder();
+        for (int i = 0; i < 4; i++) code.append(CODE_CHARS.charAt(RANDOM.nextInt(CODE_CHARS.length())));
+        return code.toString();
     }
 }
