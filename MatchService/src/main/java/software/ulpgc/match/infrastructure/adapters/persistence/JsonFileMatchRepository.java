@@ -2,7 +2,6 @@ package software.ulpgc.match.infrastructure.adapters.persistence;
 
 import software.ulpgc.match.architecture.model.Match;
 import software.ulpgc.match.architecture.ports.MatchRepository;
-import software.ulpgc.match.infrastructure.adapters.json.JsonFileStore;
 
 import java.util.List;
 import java.util.Optional;
@@ -26,11 +25,11 @@ public class JsonFileMatchRepository implements MatchRepository {
 
     @Override
     public List<Match> findByPlayer(String playerId) {
-        return store.findAll(m -> m.involves(playerId));
+        return store.findAll(match -> match.involves(playerId));
     }
 
     @Override
     public Optional<Match> findByGame(String gameId) {
-        return store.findFirst(m -> m.gameId().equalsIgnoreCase(gameId));
+        return store.findFirst(match -> match.gameId().equals(gameId));
     }
 }

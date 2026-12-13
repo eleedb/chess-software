@@ -2,7 +2,6 @@ package software.ulpgc.match.infrastructure.adapters.persistence;
 
 import software.ulpgc.match.architecture.model.Room;
 import software.ulpgc.match.architecture.ports.RoomRepository;
-import software.ulpgc.match.infrastructure.adapters.json.JsonFileStore;
 
 import java.util.Optional;
 
@@ -19,16 +18,12 @@ public class JsonFileRoomRepository implements RoomRepository {
     }
 
     @Override
-    public boolean addIfAbsent(Room room) {
+    public boolean add(Room room) {
         return store.putIfAbsent(room.code(), room);
     }
 
     @Override
-    public boolean replace(Room expected, Room updated) {
-        synchronized (store) {
-            if (!store.get(expected.code()).map(expected::equals).orElse(false)) return false;
-            store.put(updated.code(), updated);
-            return true;
-        }
+    public void save(Room room) {
+        store.put(room.code(), room);
     }
 }
