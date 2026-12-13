@@ -7,13 +7,12 @@ import java.util.Optional;
 public interface CredentialRepository {
     Optional<Credential> findByUserId(String userId);
 
-    /** Busca por nombre de usuario o por email (sin distinguir mayúsculas). */
+    /** Busca por nombre de usuario o por email. */
     Optional<Credential> findByLogin(String login);
 
-    /** Añade la credencial si no hay otra con el mismo userId, username o email. */
-    boolean add(Credential credential);
+    Optional<Credential> findByEmail(String email);
 
-    void update(Credential credential);
+    void save(Credential credential);
 
-    boolean remove(String userId);
+    void remove(String userId);
 }

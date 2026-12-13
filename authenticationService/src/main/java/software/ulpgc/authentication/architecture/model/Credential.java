@@ -1,9 +1,5 @@
 package software.ulpgc.authentication.architecture.model;
 
-/**
- * Credenciales de un usuario. El AuthenticationService es el único dueño de las contraseñas:
- * el RegisterService guarda el perfil y delega aquí el secreto.
- */
 public record Credential(String userId, String username, String email, String passwordHash) {
 
     public boolean identifiedBy(String login) {
