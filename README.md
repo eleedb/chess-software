@@ -9,7 +9,7 @@ y consultar el histórico de partidas. El servidor comprueba todas las reglas.
 **Contenido:** [Capturas](#capturas) · [Idea propia](#idea-propia) · [Arquitectura](#arquitectura) · [Frontend](#frontend) ·
 [Modelo de datos](#modelo-de-datos) · [Reglas de ajedrez](#reglas-de-ajedrez-implementadas) ·
 [Cómo funciona](#cómo-funciona-una-partida) · [Requisitos](#requisitos-y-versión-de-jdk) · [Cómo ejecutarlo](#cómo-ejecutarlo) ·
-[API](#api) · [Verificación](#verificación) · [Limitaciones](#limitaciones-conocidas)
+[Contrato de comunicación](#contrato-de-comunicación-api) · [Verificación](#verificación) · [Limitaciones](#limitaciones-conocidas)
 
 ## Capturas
 
@@ -58,21 +58,31 @@ Cinco servicios Java (Javalin) y un frontend en JavaScript, todos con arquitectu
 El navegador solo habla con nginx (`http://localhost`), que reparte cada ruta a su servicio.
 
 ```
-                         ┌──────────────── nginx :80 ────────────────┐
-  navegador ───────────► │ /                       → Frontend         │
-                         │ /ws/, /api/games        → Game             │
-                         │ /api/users              → Register         │
-                         │ /api/auth               → Authentication   │
-                         │ /api/players (solo GET) → Player           │
-                         │ /api/matches            → Match            │
-                         └────────────────────────────────────────────┘
-
-  Register ──(crear/borrar credenciales, verificar sesión)──► Authentication
-  Match    ──(registrar jugadores)──► Player ──(¿existe el usuario?)──► Register
-  Match    ──(crear partida)──► Game
-  Game     ──(¿quién juega esta partida?)──► Match
-  Game, Match ──(¿de quién es este token?)──► Authentication
+  CLIENTE                ENTRADA                             SERVICIOS                   PERSISTENCIA (JSON, un volumen por servicio)
+                         ┌──── nginx :80 ────┐
+                         │ /                 │── HTTP ─────► Frontend :7075              — (solo sirve la página)
+  navegador ─HTTP/JSON─► │ /api/games        │── HTTP/JSON ► Game :7070 ───────────────► games/{id}.json
+            ─WebSocket─► │ /ws/{gameId}      │── WebSocket ► Game :7070
+                         │ /api/users        │── HTTP/JSON ► Register :7071 ───────────► users.json
+                         │ /api/auth         │── HTTP/JSON ► Authentication :7072 ─────► credentials.json
+                         │ /api/players (GET)│── HTTP/JSON ► Player :7073 ─────────────► players.json
+                         │ /api/matches      │── HTTP/JSON ► Match :7074 ──────────────► rooms.json, matches.json
+                         └───────────────────┘
 ```
+
+No hay un servidor de base de datos: cada servicio guarda sus datos en sus propios ficheros y ningún otro los lee.
+Los servicios se llaman entre ellos directamente, sin pasar por nginx, siempre con HTTP/JSON:
+
+```
+  Register    ──(crear/borrar credenciales, verificar sesión)──► Authentication
+  Match       ──(registrar jugadores)──────────────────────────► Player
+  Player      ──(¿existe el usuario?)──────────────────────────► Register
+  Match       ──(crear partida)────────────────────────────────► Game
+  Game        ──(¿quién juega esta partida?)───────────────────► Match
+  Game, Match ──(¿de quién es este token?)─────────────────────► Authentication
+```
+
+El detalle de las rutas y los mensajes está en [Contrato de comunicación](#contrato-de-comunicación-api).
 
 ### Servicios
 
@@ -274,10 +284,12 @@ Si el puerto 80 está ocupado, cambia `"80:80"` por `"8080:80"` en `docker-compo
    ```
 4. Instala nginx ([nginx.org/en/download.html](https://nginx.org/en/download.html), versión para Windows). Desde su carpeta, arráncalo con la configuración del proyecto (ruta absoluta):
    ```
-   nginx -c "C:\ruta\al\proyecto\Game Service\nginx.conf"
+   nginx -c "C:\ruta\al\proyecto\nginx\nginx.conf"
    ```
    Para pararlo: `nginx -s stop`.
 5. Abre **http://localhost**.
+
+Sustituye `C:\ruta\al\proyecto` por la ruta donde hayas clonado el repositorio; `jwebserver` y `nginx -c` exigen una ruta absoluta.
 
 Cada servicio guarda sus datos en `data/` (o `games/` en GameService), dentro del directorio de trabajo con el que lo arranques.
 
@@ -301,7 +313,7 @@ Para jugar contra ti mismo, abre una ventana normal y otra de incógnito con dos
 `mvn test` desde la raíz (o *Run tests* sobre `src/test/java` en IntelliJ).
 Los del frontend se abren en el navegador: ver [Frontend](#frontend).
 
-## API
+## Contrato de comunicación (API)
 
 Las rutas marcadas con 🔒 necesitan la cabecera `Authorization: Bearer <token>`.
 
@@ -341,7 +353,7 @@ Las rutas marcadas con 🔒 necesitan la cabecera `Authorization: Bearer <token>
 
 ## Verificación
 
-Comprobaciones hechas el 13/12/2026 sobre un clon limpio de la rama `updating` (`git clone` + `docker compose up --build`), en Windows 11
+Comprobaciones hechas el 13/12/2026 sobre un clon limpio de la rama `master` (`git clone` + `docker compose up --build`), en Windows 11
 con Docker 29.9 y Chrome. Los pasos en la web se ejecutaron con un script que controla el navegador, con tres sesiones de incógnito
 independientes: **ana** (anfitriona), **bea** (rival) y **eva** (espectadora).
 
@@ -350,13 +362,16 @@ independientes: **ana** (anfitriona), **bea** (rival) y **eva** (espectadora).
 | Qué | Resultado |
 |---|---|
 | `mvn test`, GameService | 32 tests, 0 fallos |
+| `mvn test`, RegisterService | 7 tests, 0 fallos |
+| `mvn test`, AuthenticationService | 8 tests, 0 fallos |
+| `mvn test`, PlayerService | 3 tests, 0 fallos |
 | `mvn test`, MatchService | 4 tests, 0 fallos |
 | Página de tests del frontend (`/tests/`) | 9 correctos, 0 fallidos |
 
-RegisterService, AuthenticationService y PlayerService no tienen tests automáticos; se han probado con los pasos de abajo.
-
 **Dobles de prueba.** Los puertos permiten probar los casos de uso sin red ni ficheros:
 - Backend: `LiveGameServiceTest` sustituye `GameRepository`, `LiveGameNotifier`, `MatchDirectory` y `SessionVerifier` por versiones en memoria.
+- Backend: `RegisterUserOperationTest` usa un `CredentialsGateway` que falla a propósito y comprueba que el alta se deshace.
+  `LoginOperationTest` y `RegisterPlayerOperationTest` también usan repositorios en memoria.
 - Frontend: `Frontend/src/tests/` prueba los casos de uso con `MockBackend`, el mismo adaptador que se usa con `?mock`.
 
 ### Funcionamiento normal
