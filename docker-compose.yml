@@ -1,6 +1,6 @@
 # Arranca todo el proyecto:   docker compose up --build      ->  http://localhost
 #
-# Los servicios Java comparten la red del contenedor de nginx (network_mode: service:nginx), así que
+# El frontend y los servicios Java comparten la red del contenedor de nginx (network_mode: service:nginx), así que
 # se ven entre ellos en 127.0.0.1 igual que cuando se ejecutan en local: misma configuración en ambos casos.
 # Solo nginx publica un puerto hacia fuera (80).
 services:
@@ -10,6 +10,10 @@ services:
       - "80:80"
     volumes:
       - "./Game Service/nginx.conf:/etc/nginx/nginx.conf:ro"
+
+  frontend:
+    build: ./Frontend
+    network_mode: "service:nginx"
 
   game:
     build: "./Game Service"
