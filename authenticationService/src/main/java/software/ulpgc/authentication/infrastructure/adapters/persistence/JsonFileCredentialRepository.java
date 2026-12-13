@@ -2,7 +2,6 @@ package software.ulpgc.authentication.infrastructure.adapters.persistence;
 
 import software.ulpgc.authentication.architecture.model.Credential;
 import software.ulpgc.authentication.architecture.ports.CredentialRepository;
-import software.ulpgc.authentication.infrastructure.adapters.json.JsonFileStore;
 
 import java.util.Optional;
 
@@ -24,23 +23,17 @@ public class JsonFileCredentialRepository implements CredentialRepository {
     }
 
     @Override
-    public boolean add(Credential credential) {
-        synchronized (store) {
-            boolean taken = store.findFirst(c -> c.userId().equals(credential.userId())
-                    || c.identifiedBy(credential.username()) || c.identifiedBy(credential.email())).isPresent();
-            if (taken) return false;
-            store.put(credential.userId(), credential);
-            return true;
-        }
+    public Optional<Credential> findByEmail(String email) {
+        return store.findFirst(c -> c.email().equalsIgnoreCase(email));
     }
 
     @Override
-    public void update(Credential credential) {
+    public void save(Credential credential) {
         store.put(credential.userId(), credential);
     }
 
     @Override
-    public boolean remove(String userId) {
-        return store.remove(userId);
+    public void remove(String userId) {
+        store.remove(userId);
     }
 }
