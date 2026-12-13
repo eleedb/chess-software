@@ -2,67 +2,58 @@ package software.ulpgc.match.architecture.operations;
 
 import software.ulpgc.match.architecture.Operation;
 import software.ulpgc.match.architecture.Response;
-import software.ulpgc.match.architecture.domain.exception.InvalidMatchException;
-import software.ulpgc.match.architecture.domain.exception.PlayerNotEligibleException;
-import software.ulpgc.match.architecture.domain.exception.RoomFullException;
-import software.ulpgc.match.architecture.domain.exception.ServiceUnavailableException;
-import software.ulpgc.match.architecture.domain.service.MatchMaker;
 import software.ulpgc.match.architecture.model.Match;
 import software.ulpgc.match.architecture.model.Room;
-import software.ulpgc.match.architecture.ports.RoomRepository;
-import software.ulpgc.match.architecture.ports.SessionVerifier;
+import software.ulpgc.match.architecture.ports.*;
 
-import java.util.Locale;
+import java.time.Instant;
 import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.UUID;
 
 /**
- * El usuario con sesión se une a una sala como invitado: se crea el Match (anfitrión blancas, invitado negras),
- * con su partida en GameService, y la sala pasa a PLAYING.
+ * El usuario se une a una sala como invitado: los dos pasan a ser jugadores (PlayerService),
+ * se crea la partida (GameService), se guarda el Match y la sala pasa a PLAYING.
  */
 public class JoinRoomOperation implements Operation {
     private final RoomRepository rooms;
-    private final MatchMaker matchMaker;
+    private final MatchRepository matches;
+    private final PlayerGateway players;
+    private final GameGateway games;
     private final SessionVerifier sessions;
-    // Evita que dos invitados que se unen a la vez creen dos partidas para la misma sala
-    private final Map<String, Object> locks = new ConcurrentHashMap<>();
 
-    public JoinRoomOperation(RoomRepository rooms, MatchMaker matchMaker, SessionVerifier sessions) {
+    public JoinRoomOperation(RoomRepository rooms, MatchRepository matches, PlayerGateway players,
+                             GameGateway games, SessionVerifier sessions) {
         this.rooms = rooms;
-        this.matchMaker = matchMaker;
+        this.matches = matches;
+        this.players = players;
+        this.games = games;
         this.sessions = sessions;
     }
 
     @Override
     public Output execute(Input input) {
-        String code = input.get("code");
-        if (code == null) return Response.error(400, "Falta code");
-        code = code.toUpperCase(Locale.ROOT);
+        Optional<String> guest = sessions.userIdOf(input.get(Input.SESSION_TOKEN));
+        if (guest.isEmpty()) return Response.error(401, "Necesitas iniciar sesión");
 
-        try {
-            Optional<String> guest = SessionUser.of(input, sessions);
-            if (guest.isEmpty()) return Response.error(401, "Necesitas iniciar sesión");
+        synchronized (rooms) { // si dos invitados se unen a la vez, solo uno lo consigue
+            Optional<Room> room = rooms.findByCode(input.get("code"));
+            if (room.isEmpty()) return Response.error(404, "Sala no encontrada");
+            if (!room.get().isWaiting()) return Response.error(409, "La sala ya está llena o ha finalizado");
+            if (room.get().hasPlayer(guest.get())) return Response.error(400, "No puedes unirte a tu propia sala");
 
-            synchronized (locks.computeIfAbsent(code, k -> new Object())) {
-                Optional<Room> found = rooms.findByCode(code);
-                if (found.isEmpty()) return Response.error(404, "Sala no encontrada");
-                Room room = found.get();
-                room.checkCanBeJoinedBy(guest.get());
-
-                Match match = matchMaker.create(room.hostPlayerId(), guest.get());
-                Room playing = room.joinPlayer(guest.get(), match.id());
-                if (!rooms.replace(room, playing)) return Response.error(409, "La sala ha cambiado, vuelve a intentarlo");
-                return Response.ok(Map.of("room", RoomView.of(playing), "match", MatchView.of(match)));
-            }
-        } catch (RoomFullException e) {
-            return Response.error(409, e.getMessage());
-        } catch (InvalidMatchException e) {
-            return Response.error(400, e.getMessage());
-        } catch (PlayerNotEligibleException e) {
-            return Response.error(404, e.getMessage());
-        } catch (ServiceUnavailableException e) {
-            return Response.error(503, "No se pudo crear la partida, inténtalo más tarde");
+            Match match = startMatch(room.get().hostPlayerId(), guest.get());
+            Room playing = room.get().join(guest.get(), match.id());
+            rooms.save(playing);
+            return Response.ok(Map.of("room", playing, "match", match));
         }
+    }
+
+    private Match startMatch(String whitePlayerId, String blackPlayerId) {
+        players.ensurePlayer(whitePlayerId);
+        players.ensurePlayer(blackPlayerId);
+        Match match = new Match(UUID.randomUUID().toString(), whitePlayerId, blackPlayerId, games.createGame(), Instant.now());
+        matches.save(match);
+        return match;
     }
 }

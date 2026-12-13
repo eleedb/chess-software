@@ -8,8 +8,7 @@ public interface RoomRepository {
     Optional<Room> findByCode(String code);
 
     /** Devuelve false si ya existe una sala con ese código. */
-    boolean addIfAbsent(Room room);
+    boolean add(Room room);
 
-    /** Sustituye la sala solo si sigue siendo {@code expected} (evita pisar cambios concurrentes). */
-    boolean replace(Room expected, Room updated);
+    void save(Room room);
 }
