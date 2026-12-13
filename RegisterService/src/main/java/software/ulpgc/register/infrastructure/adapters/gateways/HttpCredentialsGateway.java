@@ -5,11 +5,9 @@ import software.ulpgc.register.architecture.domain.exception.ServiceUnavailableE
 import software.ulpgc.register.architecture.ports.CredentialsGateway;
 import software.ulpgc.register.infrastructure.adapters.http.HttpJsonClient;
 
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
-/** Implementa el puerto llamando a las rutas internas del AuthenticationService. */
+/** Llama a las rutas internas de AuthenticationService. */
 public class HttpCredentialsGateway implements CredentialsGateway {
     private final HttpJsonClient auth;
 
@@ -21,16 +19,12 @@ public class HttpCredentialsGateway implements CredentialsGateway {
     public void register(String userId, String username, String email, String password) {
         HttpJsonClient.Reply reply = auth.post("/internal/credentials", Map.of(
                 "userId", userId, "username", username, "email", email, "password", password));
-        if (reply.ok()) return;
-        if (reply.status() == 400 || reply.status() == 409)
-            throw new CredentialsRejectedException(reply.field("error"));
-        throw new ServiceUnavailableException("authentication (HTTP " + reply.status() + ")");
+        if (reply.status() == 400) throw new CredentialsRejectedException(reply.field("error"));
+        if (!reply.ok()) throw new ServiceUnavailableException("authentication");
     }
 
     @Override
     public void remove(String userId) {
-        HttpJsonClient.Reply reply = auth.delete("/internal/credentials/" + URLEncoder.encode(userId, StandardCharsets.UTF_8));
-        if (reply.ok() || reply.status() == 404) return;
-        throw new ServiceUnavailableException("authentication (HTTP " + reply.status() + ")");
+        if (!auth.delete("/internal/credentials/" + userId).ok()) throw new ServiceUnavailableException("authentication");
     }
 }
