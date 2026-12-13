@@ -13,10 +13,8 @@ public class RetrieveMatchOperation implements Operation {
 
     @Override
     public Output execute(Input input) {
-        String id = input.get("id");
-        if (id == null) return Response.error(400, "Falta id");
-        return matches.findById(id)
-                .<Output>map(m -> Response.ok(MatchView.of(m)))
-                .orElseGet(() -> Response.error(404, "Partida no encontrada"));
+        return matches.findById(input.get("id"))
+                .<Output>map(Response::ok)
+                .orElse(Response.error(404, "Partida no encontrada"));
     }
 }

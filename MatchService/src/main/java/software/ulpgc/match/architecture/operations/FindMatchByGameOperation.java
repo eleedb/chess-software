@@ -4,7 +4,7 @@ import software.ulpgc.match.architecture.Operation;
 import software.ulpgc.match.architecture.Response;
 import software.ulpgc.match.architecture.ports.MatchRepository;
 
-/** GET /api/matches/by-game/{gameId}: qué Match (y por tanto qué jugadores) corresponde a una partida. */
+/** Qué jugadores juegan una partida de GameService. La usa GameService para sentar a cada uno en su color. */
 public class FindMatchByGameOperation implements Operation {
     private final MatchRepository matches;
 
@@ -14,10 +14,8 @@ public class FindMatchByGameOperation implements Operation {
 
     @Override
     public Output execute(Input input) {
-        String gameId = input.get("gameId");
-        if (gameId == null) return Response.error(400, "Falta gameId");
-        return matches.findByGame(gameId)
-                .<Output>map(m -> Response.ok(MatchView.of(m)))
-                .orElseGet(() -> Response.error(404, "No hay ninguna partida con ese gameId"));
+        return matches.findByGame(input.get("gameId"))
+                .<Output>map(Response::ok)
+                .orElse(Response.error(404, "No hay ninguna partida con ese gameId"));
     }
 }
