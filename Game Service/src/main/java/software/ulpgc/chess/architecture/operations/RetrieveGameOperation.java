@@ -2,27 +2,19 @@ package software.ulpgc.chess.architecture.operations;
 
 import software.ulpgc.chess.architecture.Operation;
 import software.ulpgc.chess.architecture.Response;
-import software.ulpgc.chess.architecture.domain.exception.GameNotFoundException;
-import software.ulpgc.chess.architecture.ports.GameStore;
-
-import java.util.UUID;
+import software.ulpgc.chess.architecture.ports.GameRepository;
 
 public class RetrieveGameOperation implements Operation {
-    private final GameStore store;
+    private final GameRepository games;
 
-    public RetrieveGameOperation(GameStore store) {
-        this.store = store;
+    public RetrieveGameOperation(GameRepository games) {
+        this.games = games;
     }
 
     @Override
     public Output execute(Input input) {
-        try {
-            String id = UUID.fromString(input.get("id")).toString();
-            return Response.json(200, store.load(id));
-        } catch (GameNotFoundException e) {
-            return Response.error(404, "Game not found");
-        } catch (IllegalArgumentException | NullPointerException e) {
-            return Response.error(400, "Invalid id");
-        }
+        return games.load(input.get("id"))
+                .<Output>map(Response::ok)
+                .orElse(Response.error(404, "Partida no encontrada"));
     }
 }

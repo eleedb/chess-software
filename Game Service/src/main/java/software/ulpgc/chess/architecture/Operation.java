@@ -9,6 +9,7 @@ public interface Operation {
 
     interface Output {
         int status();
-        byte[] result();
+
+        Object body();
     }
 }

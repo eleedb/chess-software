@@ -1,13 +1,10 @@
 package software.ulpgc.chess.architecture.ports;
 
-import software.ulpgc.chess.architecture.model.live.Players;
+import software.ulpgc.chess.architecture.domain.live.Players;
 
 import java.util.Optional;
 
-/**
- * Puerto hacia MatchService, dueño de la relación "quién juega qué partida".
- * GameService no guarda los jugadores: se los pregunta a MatchService.
- */
+/** Puerto hacia MatchService, que es quien sabe qué usuarios juegan cada partida. */
 public interface MatchDirectory {
     Optional<Players> playersOf(String gameId);
 }
