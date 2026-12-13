@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ULPGC Chess</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <script type="module" src="js/main.js"></script>
+</head>
+<body class="t-green">
+
+<!-- ============ Acceso: AuthenticationService + RegisterService ============ -->
+<div id="auth" class="card screen">
+    <h1>♞ ULPGC Chess</h1>
+    <p class="sub">Ajedrez multijugador en tiempo real</p>
+    <div class="tabs" id="auth-tabs">
+        <button data-tab="login">Entrar</button>
+        <button data-tab="register">Crear cuenta</button>
+    </div>
+
+    <form id="tab-login" class="stack">
+        <input id="login-user" placeholder="Usuario o email" autocomplete="username" required>
+        <input id="login-pass" type="password" placeholder="Contraseña" autocomplete="current-password" required>
+        <button>Entrar</button>
+        <button type="button" class="link" data-tab="forgot">¿Has olvidado tu contraseña?</button>
+    </form>
+
+    <form id="tab-register" class="stack">
+        <input id="reg-user" placeholder="Nombre de usuario (3-20 letras, números o _)" autocomplete="username" required>
+        <input id="reg-email" type="email" placeholder="Email" autocomplete="email" required>
+        <input id="reg-pass" type="password" placeholder="Contraseña (8+ caracteres, letras y números)" autocomplete="new-password" required>
+        <button>Crear cuenta</button>
+        <small style="color:var(--muted)">Con tu cuenta puedes ver partidas como espectador. Te conviertes en jugador al jugar tu primera partida.</small>
+    </form>
+
+    <form id="tab-forgot" class="stack">
+        <p class="sub" style="margin:0">Te enviaremos un enlace para elegir una contraseña nueva.</p>
+        <input id="forgot-email" type="email" placeholder="Email de tu cuenta" required>
+        <button>Enviar enlace</button>
+        <button type="button" class="link" data-tab="login">Volver</button>
+    </form>
+
+    <form id="tab-reset" class="stack">
+        <p class="sub" style="margin:0">Elige tu nueva contraseña.</p>
+        <input id="reset-pass" type="password" placeholder="Nueva contraseña" autocomplete="new-password" required>
+        <button>Cambiar contraseña</button>
+    </form>
+    <div id="auth-msg" class="msg"></div>
+</div>
+
+<!-- ============ Lobby: MatchService (salas y partidas) ============ -->
+<div id="lobby" class="card screen">
+    <div class="who"><span>Hola, <b id="me-name"></b></span>
+        <span><button class="link" id="logout">Cerrar sesión</button></span></div>
+
+    <div id="lobby-main">
+        <button style="width:100%" id="open-room">Crear sala</button>
+        <div class="or">ÚNETE O MIRA CON UN CÓDIGO</div>
+        <div class="row">
+            <input id="code-input" class="code" maxlength="4" placeholder="CÓDIGO">
+            <button id="join-room">Jugar</button>
+            <button class="ghost" id="watch-room">Mirar</button>
+        </div>
+        <div class="or">MIS PARTIDAS</div>
+        <div id="my-games"><small style="color:var(--muted)">Cargando…</small></div>
+        <div style="margin-top:18px"><button class="danger" id="delete-account">Darme de baja</button></div>
+    </div>
+
+    <div id="waiting">
+        <p class="sub" style="margin:0">Comparte este código con tu rival:</p>
+        <div class="bigcode" id="waiting-code">----</div>
+        <p class="sub">⏳ Esperando a que se una…</p>
+        <button class="ghost" id="cancel-room">Cancelar sala</button>
+    </div>
+    <div id="lobby-msg" class="msg"></div>
+</div>
+
+<!-- ============ Partida en vivo: GameService (WebSocket) ============ -->
+<div id="game" class="screen">
+    <div class="col">
+        <div class="player">
+            <div><div class="name" id="top-name">Rival</div><div class="caps" id="top-caps"></div></div>
+            <div class="clock" id="top-clock">05:00</div>
+        </div>
+        <div id="board"></div>
+        <div class="player">
+            <div><div class="name" id="bottom-name">Tú</div><div class="caps" id="bottom-caps"></div></div>
+            <div class="clock" id="bottom-clock">05:00</div>
+        </div>
+    </div>
+
+    <div class="side">
+        <div class="code-box"><div><small style="color:var(--muted)" id="code-label">SALA</small><br><b id="room-code">----</b></div>
+            <button class="ghost" id="copy-btn">Copiar</button></div>
+        <div id="banner">Conectando…</div>
+        <div id="history"></div>
+        <div id="toast"></div>
+        <button id="resign" class="ghost">Rendirse</button>
+        <button class="ghost" id="leave-game">Salir al lobby</button>
+        <div class="themes">
+            <button class="ghost" data-theme="">Clásico</button>
+            <button class="ghost" data-theme="t-green">Verde</button>
+            <button class="ghost" data-theme="t-blue">Azul</button>
+            <button class="ghost" data-theme="t-night">Noche</button>
+        </div>
+    </div>
+</div>
+
+<div id="promo"><div class="box"><div>Elige la coronación</div>
+    <div class="opts">
+        <button data-piece="Q">♛</button><button data-piece="R">♜</button>
+        <button data-piece="B">♝</button><button data-piece="N">♞</button>
+    </div></div></div>
+
+</body>
+</html>
