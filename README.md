@@ -1,11 +1,12 @@
 # ULPGC Chess — ajedrez multijugador con microservicios
 
-Cinco servicios Java (Javalin) con arquitectura hexagonal detrás de un balanceador nginx.
+Cinco servicios Java (Javalin) y un frontend en JavaScript, todos con arquitectura hexagonal, detrás de un balanceador nginx.
 El navegador solo habla con nginx (`http://localhost`), que reparte cada ruta a su servicio.
 
 ```
                          ┌──────────────── nginx :80 ────────────────┐
-  navegador ───────────► │ /            /ws/   /api/games  → Game     │
+  navegador ───────────► │ /                       → Frontend         │
+                         │ /ws/, /api/games        → Game             │
                          │ /api/users              → Register         │
                          │ /api/auth               → Authentication   │
                          │ /api/players (solo GET) → Player           │
@@ -23,7 +24,7 @@ El navegador solo habla con nginx (`http://localhost`), que reparte cada ruta a 
 
 | Servicio | Puerto | Responsabilidad | Datos |
 |---|---|---|---|
-| **GameService** (`Game Service/`) | 7070 | Reglas del ajedrez y almacenamiento de partidas. API REST, WebSocket para jugar en vivo (con reloj y espectadores) y la página web. | `games/` (un JSON por partida: jugadas y, si terminó por rendición/abandono/tiempo, el motivo) |
+| **GameService** (`Game Service/`) | 7070 | Reglas del ajedrez y almacenamiento de partidas. API REST y WebSocket para jugar en vivo (con reloj y espectadores). | `games/` (un JSON por partida: jugadas y, si terminó por rendición/abandono/tiempo, el motivo) |
 | **RegisterService** | 7071 | Alta y baja de cuentas. Una cuenta permite ver partidas como espectador. | `data/users.json` |
 | **AuthenticationService** | 7072 | Contraseñas (PBKDF2), login/logout, verificación de sesiones y recuperación de contraseña. | `data/credentials.json` (las sesiones van en memoria) |
 | **PlayerService** | 7073 | Usuarios que han jugado al menos una partida. Nunca se borran, aunque el usuario se dé de baja. | `data/players.json` |
@@ -40,6 +41,37 @@ Cada servicio sigue la misma estructura hexagonal:
 
 GameService tiene además `architecture/application/LiveGameService` (casos de uso de la partida en vivo)
 e `infrastructure/websocket` (el protocolo WebSocket).
+
+## Frontend
+
+El frontend (`Frontend/`) es una aplicación independiente en JavaScript, sin framework ni compilación: módulos nativos del navegador.
+Sigue una arquitectura hexagonal ligera:
+
+```
+  ui ──────► application ──────► ports/ChessBackend
+                                    ▲          ▲
+                       adapters/HttpWsBackend  adapters/MockBackend
+```
+
+| Carpeta (`Frontend/src/js/`) | Módulos | Responsabilidad |
+|---|---|---|
+| `ui/` | `AuthView`, `LobbyView`, `GameView`, `BoardView` (y `dom`, `pieces`, `effects`) | Pintar las pantallas y recoger lo que pulsa el usuario. No conoce la red. |
+| `application/` | `SessionService`, `RoomService`, `LiveGame` (y `PlayerNames`, `Position`) | Casos de uso: entrar, crear sala, unirse, mirar, ver el histórico, mover, coronar, rendirse. |
+| `ports/` | `ChessBackend` | Puerto: todo lo que la aplicación necesita del servidor. |
+| `adapters/` | `HttpWsBackend` | Adaptador real. Es el único módulo que usa `fetch` y `WebSocket`. |
+| `adapters/` | `MockBackend` | Adaptador de prueba: todo en memoria, con un rival automático. No aplica las reglas del ajedrez. |
+| `main.js` | — | Elige el adaptador y conecta las piezas. Es el único sitio que conoce los adaptadores. |
+
+**Cambiar de adaptador.** Añadiendo `?mock` a la URL se usa `MockBackend`, y la web funciona sin ningún servicio arrancado.
+Basta con el frontend (necesita el JDK; la ruta debe ser absoluta):
+
+```
+jwebserver -d "C:\ruta\al\proyecto\Frontend\src" -p 7075
+```
+
+Abre **http://localhost:7075/?mock** y entra con cualquier usuario y contraseña.
+
+**Tests.** Con el frontend arrancado, abre **http://localhost:7075/tests/**. Prueban los casos de uso con `MockBackend`, sin red.
 
 ## Cómo funciona una partida
 
@@ -87,12 +119,16 @@ Si el puerto 80 está ocupado, cambia `"80:80"` por `"8080:80"` en `docker-compo
    - `software.ulpgc.authentication.infrastructure.Main`
    - `software.ulpgc.player.infrastructure.Main`
    - `software.ulpgc.match.infrastructure.Main`
-3. Instala nginx ([nginx.org/en/download.html](https://nginx.org/en/download.html), versión para Windows). Desde su carpeta, arráncalo con la configuración del proyecto (ruta absoluta):
+3. Arranca el frontend con el servidor web del JDK (ruta absoluta):
+   ```
+   jwebserver -d "C:\ruta\al\proyecto\Frontend\src" -p 7075
+   ```
+4. Instala nginx ([nginx.org/en/download.html](https://nginx.org/en/download.html), versión para Windows). Desde su carpeta, arráncalo con la configuración del proyecto (ruta absoluta):
    ```
    nginx -c "C:\ruta\al\proyecto\Game Service\nginx.conf"
    ```
    Para pararlo: `nginx -s stop`.
-4. Abre **http://localhost**.
+5. Abre **http://localhost**.
 
 Cada servicio guarda sus datos en `data/` (o `games/` en GameService), dentro del directorio de trabajo con el que lo arranques.
 
@@ -114,6 +150,7 @@ Para jugar contra ti mismo, abre una ventana normal y otra de incógnito con dos
 ### Tests
 
 `mvn test` desde la raíz (o *Run tests* sobre `src/test/java` en IntelliJ).
+Los del frontend se abren en el navegador: ver [Frontend](#frontend).
 
 ## API
 
