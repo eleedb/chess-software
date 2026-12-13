@@ -31,12 +31,15 @@ El navegador solo habla con nginx (`http://localhost`), que reparte cada ruta a 
 
 Cada servicio sigue la misma estructura hexagonal:
 
-- `architecture/model` — entidades del dominio.
-- `architecture/domain` — reglas y excepciones del dominio.
+- `architecture/model` — entidades del dominio y sus reglas.
+- `architecture/domain` — excepciones del dominio. En GameService contiene todo el dominio: `model` (tablero y piezas), `rules` (reglas del ajedrez), `game` (la partida) y `live` (la partida en vivo).
 - `architecture/ports` — interfaces hacia fuera (repositorios, otros servicios).
 - `architecture/operations` — un caso de uso por clase (`Operation`).
 - `infrastructure/adapters` — implementaciones de los puertos (ficheros JSON, HTTP, PBKDF2...).
 - `infrastructure/Main` — monta las piezas y registra las rutas.
+
+GameService tiene además `architecture/application/LiveGameService` (casos de uso de la partida en vivo)
+e `infrastructure/websocket` (el protocolo WebSocket).
 
 ## Cómo funciona una partida
 
@@ -112,8 +115,6 @@ Para jugar contra ti mismo, abre una ventana normal y otra de incógnito con dos
 
 `mvn test` desde la raíz (o *Run tests* sobre `src/test/java` en IntelliJ).
 
-`Game Service/src/test/java/tests/ConsoleGameMain.java` es una partida por consola para probar las reglas a mano.
-
 ## API
 
 Las rutas marcadas con 🔒 necesitan la cabecera `Authorization: Bearer <token>`.
@@ -137,7 +138,6 @@ Las rutas marcadas con 🔒 necesitan la cabecera `Authorization: Bearer <token>
 - `PUT /api/players/{id}` — idempotente; solo lo usa MatchService.
 
 **MatchService**
-- `POST /api/matches` `{whitePlayerId, blackPlayerId}` — emparejamiento directo.
 - `GET /api/matches/{id}`.
 - `GET /api/matches?playerId=`.
 - `GET /api/matches/by-game/{gameId}`.
@@ -147,9 +147,8 @@ Las rutas marcadas con 🔒 necesitan la cabecera `Authorization: Bearer <token>
 - 🔒 `POST /api/matches/rooms/{code}/finish`.
 
 **GameService**
-- `POST /api/games`.
-- `GET /api/games/{id}`.
-- `POST /api/games/{id}/moves?from=e2&to=e4[&promotion=q]` — devuelve 409 si la partida se está jugando en vivo.
+- `POST /api/games` — crear partida; solo lo usa MatchService.
+- `GET /api/games/{id}` — jugadas guardadas de una partida.
 - WebSocket `/ws/{gameId}` (el primer mensaje debe ser `AUTH <token>`):
   - El cliente envía `AUTH <token>`, `MOVE e2 e4 [Q]`, `LEGAL e2` y `RESIGN`.
   - El servidor envía `joined` (`role`: `WHITE`, `BLACK` o `SPECTATOR`), `state`, `legal` y `error`.
@@ -158,4 +157,4 @@ Las rutas marcadas con 🔒 necesitan la cabecera `Authorization: Bearer <token>
 
 - Las sesiones y el reloj viven en memoria. Si se reinicia AuthenticationService hay que volver a entrar; si se reinicia GameService, las partidas en curso se reanudan desde disco con el reloj de nuevo a 5:00.
 - Recargar la página durante una partida cuenta como desconexión, y por tanto como abandono.
-- `POST /api/matches` y `POST /api/games` no exigen sesión. Están pensadas para uso entre servicios y no deberían publicarse sin autenticación en producción.
+- `POST /api/games` no exige sesión. Está pensada para uso entre servicios y no debería publicarse sin autenticación en producción.
