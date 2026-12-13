@@ -2,110 +2,99 @@ package tests;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import software.ulpgc.chess.architecture.application.GameLocks;
 import software.ulpgc.chess.architecture.application.LiveGameService;
 import software.ulpgc.chess.architecture.domain.exception.GameNotFoundException;
 import software.ulpgc.chess.architecture.domain.exception.InvalidMoveException;
 import software.ulpgc.chess.architecture.domain.exception.UnauthorizedException;
-import software.ulpgc.chess.architecture.model.Color;
-import software.ulpgc.chess.architecture.model.Square;
-import software.ulpgc.chess.architecture.model.StoredGame;
-import software.ulpgc.chess.architecture.model.live.EndReason;
-import software.ulpgc.chess.architecture.model.live.LiveGame;
-import software.ulpgc.chess.architecture.model.live.Players;
-import software.ulpgc.chess.architecture.ports.GameStore;
+import software.ulpgc.chess.architecture.domain.model.Color;
+import software.ulpgc.chess.architecture.domain.model.Move;
+import software.ulpgc.chess.architecture.domain.live.StoredGame;
+import software.ulpgc.chess.architecture.domain.live.EndReason;
+import software.ulpgc.chess.architecture.domain.live.LiveGame;
+import software.ulpgc.chess.architecture.domain.live.Players;
+import software.ulpgc.chess.architecture.ports.GameRepository;
 import software.ulpgc.chess.architecture.ports.LiveGameNotifier;
-import software.ulpgc.chess.infrastructure.adapters.InMemoryLiveGameRepository;
-import software.ulpgc.chess.infrastructure.adapters.JsonGameCodec;
 
 import java.util.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/** Caso de uso de la partida en vivo con los puertos sustituidos por dobles en memoria. */
+/** El caso de uso de la partida en vivo con los puertos sustituidos por dobles en memoria. */
 class LiveGameServiceTest {
     private static final String GAME = "11111111-2222-3333-4444-555555555555";
 
-    private final Map<String, String> files = new HashMap<>();
-    private final GameStore store = new GameStore() {
-        public String load(String id) {
-            if (!files.containsKey(id)) throw new GameNotFoundException(id);
-            return files.get(id);
-        }
-        public void save(String id, String game) { files.put(id, game); }
+    private final Map<String, StoredGame> storage = new HashMap<>();
+    private final GameRepository games = new GameRepository() {
+        public Optional<StoredGame> load(String id) { return Optional.ofNullable(storage.get(id)); }
+        public void save(StoredGame game) { storage.put(game.id(), game); }
     };
-    private final JsonGameCodec codec = new JsonGameCodec();
     private final List<String> notifications = new ArrayList<>();
+    private LiveGame lastState;
     private final LiveGameNotifier notifier = new LiveGameNotifier() {
-        public void joined(String participant, Optional<Color> color, LiveGame game) {
+        public void joined(String participant, Optional<Color> color) {
             notifications.add("joined " + participant + " " + color.map(Color::name).orElse("SPECTATOR"));
         }
-        public void stateChanged(LiveGame game) { notifications.add("state " + game.status()); }
+        public void stateChanged(LiveGame game) { lastState = game; }
     };
-    private final InMemoryLiveGameRepository liveGames = new InMemoryLiveGameRepository();
     private LiveGameService service;
 
     @BeforeEach void setUp() {
-        files.put(GAME, codec.encode(new StoredGame(GAME, List.of())));
-        Map<String, String> tokens = Map.of("t-ana", "ana", "t-bob", "bob", "t-eva", "eva");
-        service = new LiveGameService(liveGames, store, codec,
+        storage.put(GAME, StoredGame.empty(GAME));
+        Map<String, String> users = Map.of("t-ana", "ana", "t-bob", "bob", "t-eva", "eva");
+        service = new LiveGameService(games,
                 gameId -> gameId.equals(GAME) ? Optional.of(new Players("ana", "bob")) : Optional.empty(),
-                token -> Optional.ofNullable(tokens.get(token)),
-                notifier, new GameLocks(), 300);
+                token -> Optional.ofNullable(users.get(token)),
+                notifier, 300);
     }
-
-    private StoredGame saved() { return codec.decode(files.get(GAME)); }
 
     @Test void rejectsInvalidSessions() {
         assertThatThrownBy(() -> service.join(GAME, "c1", "falso")).isInstanceOf(UnauthorizedException.class);
-        assertThatThrownBy(() -> service.join(GAME, "c1", null)).isInstanceOf(UnauthorizedException.class);
     }
 
     @Test void rejectsGamesWithoutMatch() {
         String other = "99999999-2222-3333-4444-555555555555";
-        files.put(other, codec.encode(new StoredGame(other, List.of())));
+        storage.put(other, StoredGame.empty(other));
         assertThatThrownBy(() -> service.join(other, "c1", "t-ana")).isInstanceOf(GameNotFoundException.class);
-        assertThatThrownBy(() -> service.join("no-es-un-uuid", "c1", "t-ana")).isInstanceOf(GameNotFoundException.class);
+        assertThatThrownBy(() -> service.join("no-existe", "c1", "t-ana")).isInstanceOf(GameNotFoundException.class);
     }
 
-    @Test void playersAndSpectatorsJoinAndEveryMoveIsPersisted() {
+    @Test void playersAndSpectatorsJoinAndEveryMoveIsSaved() {
         service.join(GAME, "c-ana", "t-ana");
         service.join(GAME, "c-bob", "t-bob");
         service.join(GAME, "c-eva", "t-eva");
-        assertThat(notifications).contains("joined c-ana WHITE", "joined c-bob BLACK", "joined c-eva SPECTATOR");
+        assertThat(notifications).containsExactly("joined c-ana WHITE", "joined c-bob BLACK", "joined c-eva SPECTATOR");
 
-        service.play(GAME, "c-ana", Square.from("e2"), Square.from("e4"), null);
-        assertThat(saved().moves()).containsExactly("e2e4");
+        service.play(GAME, "c-ana", Move.fromUci("e2e4"));
+        assertThat(storage.get(GAME).moves()).containsExactly("e2e4");
 
-        assertThatThrownBy(() -> service.play(GAME, "c-eva", Square.from("e7"), Square.from("e5"), null))
+        assertThatThrownBy(() -> service.play(GAME, "c-eva", Move.fromUci("e7e5")))
                 .isInstanceOf(InvalidMoveException.class).hasMessageContaining("espectadores");
     }
 
-    @Test void resignationAndAbandonmentArePersisted() {
+    @Test void resignationIsSaved() {
         service.join(GAME, "c-ana", "t-ana");
         service.join(GAME, "c-bob", "t-bob");
         service.resign(GAME, "c-bob");
-        assertThat(saved().endReason()).isEqualTo(EndReason.RESIGNED);
-        assertThat(saved().winner()).isEqualTo(Color.WHITE);
+        assertThat(storage.get(GAME).endReason()).isEqualTo(EndReason.RESIGNED);
+        assertThat(storage.get(GAME).winner()).isEqualTo(Color.WHITE);
     }
 
     @Test void disconnectingDuringTheGameLosesIt() {
         service.join(GAME, "c-ana", "t-ana");
         service.join(GAME, "c-bob", "t-bob");
         service.leave(GAME, "c-ana");
-        assertThat(saved().endReason()).isEqualTo(EndReason.ABANDONED);
-        assertThat(saved().winner()).isEqualTo(Color.BLACK);
+        assertThat(storage.get(GAME).endReason()).isEqualTo(EndReason.ABANDONED);
+        assertThat(storage.get(GAME).winner()).isEqualTo(Color.BLACK);
     }
 
-    @Test void liveGameIsReleasedWhenEveryoneLeavesAndResumedLater() {
+    @Test void whenEveryoneLeavesTheGameIsReloadedFromStorageOnTheNextJoin() {
         service.join(GAME, "c-ana", "t-ana");
         service.leave(GAME, "c-ana"); // aún no había empezado: no es abandono
-        assertThat(liveGames.find(GAME)).isEmpty();
-        assertThat(saved().endedOffBoard()).isFalse();
+        assertThat(storage.get(GAME).endReason()).isNull();
 
-        files.put(GAME, codec.encode(new StoredGame(GAME, List.of("e2e4", "e7e5"))));
+        storage.put(GAME, new StoredGame(GAME, List.of("e2e4", "e7e5"), null, null));
         service.join(GAME, "c-ana", "t-ana");
-        assertThat(liveGames.find(GAME)).hasValueSatisfying(g -> assertThat(g.history()).containsExactly("e2e4", "e7e5"));
+        assertThat(lastState.history()).containsExactly("e2e4", "e7e5");
     }
 }

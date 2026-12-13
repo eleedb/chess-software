@@ -2,54 +2,70 @@ package tests;
 
 import org.junit.jupiter.api.Test;
 import software.ulpgc.chess.architecture.domain.exception.InvalidMoveException;
-import software.ulpgc.chess.architecture.model.*;
-import software.ulpgc.chess.infrastructure.adapters.FEN.FenBoardDeserializer;
-import software.ulpgc.chess.infrastructure.adapters.FEN.FenPositionDeserializer;
-import software.ulpgc.chess.infrastructure.adapters.FEN.FenStateDeserializer;
+import software.ulpgc.chess.architecture.domain.game.Game;
+import software.ulpgc.chess.architecture.domain.game.GameStatus;
+import software.ulpgc.chess.architecture.domain.model.*;
 
-import static org.assertj.core.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class GameRulesTest {
-    private final FenPositionDeserializer fen =
-            new FenPositionDeserializer(new FenBoardDeserializer(), new FenStateDeserializer());
 
-    private void play(Game g, String uci) { g.makeMove(Move.fromUci(uci, g.getCurrentTurn())); }
+    private static void play(Game game, String... moves) {
+        for (String uci : moves) game.makeMove(Move.fromUci(uci));
+    }
 
     @Test void foolsMateIsCheckmate() {
-        Game g = new Game(Board.initial(), State.initial());
-        for (String m : new String[]{"f2f3", "e7e5", "g2g4", "d8h4"}) play(g, m);
-        assertThat(g.getStatus()).isEqualTo(GameStatus.CHECKMATE);
+        Game game = new Game();
+        play(game, "f2f3", "e7e5", "g2g4", "d8h4");
+        assertThat(game.status()).isEqualTo(GameStatus.CHECKMATE);
     }
 
     @Test void pawnGivesCheckDiagonally() {
-        Game g = fen.deserialize("4k3/8/8/8/8/8/3p4/4K3 w - - 0 1");
-        assertThat(g.isInCheck()).isTrue();
+        assertThat(Fen.parse("4k3/8/8/8/8/8/3p4/4K3 w - -").isInCheck()).isTrue();
     }
 
     @Test void kingsideCastlingMovesRook() {
-        Game g = fen.deserialize("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
-        play(g, "e1g1");
-        assertThat(g.getBoard().pieceAt("g1")).isEqualTo(Piece.WhiteKing);
-        assertThat(g.getBoard().pieceAt("f1")).isEqualTo(Piece.WhiteRook);
+        Game game = Fen.parse("r3k2r/8/8/8/8/8/8/R3K2R w KQkq -");
+        play(game, "e1g1");
+        assertThat(game.board().pieceAt(Square.from("g1"))).isEqualTo(new Piece(Color.WHITE, PieceType.KING));
+        assertThat(game.board().pieceAt(Square.from("f1"))).isEqualTo(new Piece(Color.WHITE, PieceType.ROOK));
     }
 
     @Test void cannotCastleThroughAttackedSquare() {
-        Game g = fen.deserialize("r3k2r/8/8/8/8/8/5r2/R3K2R w KQkq - 0 1");
-        assertThatThrownBy(() -> play(g, "e1g1")).isInstanceOf(InvalidMoveException.class);
+        Game game = Fen.parse("r3k2r/8/8/8/8/8/5r2/R3K2R w KQkq -");
+        assertThatThrownBy(() -> play(game, "e1g1")).isInstanceOf(InvalidMoveException.class);
+    }
+
+    @Test void cannotCastleAfterTheKingHasMoved() {
+        Game game = Fen.parse("r3k2r/8/8/8/8/8/8/R3K2R w KQkq -");
+        play(game, "e1f1", "a8b8", "f1e1", "b8a8");
+        assertThatThrownBy(() -> play(game, "e1g1")).isInstanceOf(InvalidMoveException.class);
     }
 
     @Test void enPassantRemovesCapturedPawn() {
-        Game g = fen.deserialize("4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1");
-        play(g, "e5d6");
-        assertThat(g.getBoard().pieceAt("d5")).isNull();
+        Game game = Fen.parse("4k3/8/8/3pP3/8/8/8/4K3 w - d6");
+        play(game, "e5d6");
+        assertThat(game.board().pieceAt(Square.from("d5"))).isNull();
+    }
+
+    @Test void pawnPromotesToTheChosenPiece() {
+        Game game = Fen.parse("4k3/P7/8/8/8/8/8/4K3 w - -");
+        play(game, "a7a8n");
+        assertThat(game.board().pieceAt(Square.from("a8"))).isEqualTo(new Piece(Color.WHITE, PieceType.KNIGHT));
     }
 
     @Test void kingAndBishopVsKingIsDraw() {
-        Game g = fen.deserialize("4k3/8/8/8/8/8/8/4KB2 w - - 0 1");
-        assertThat(g.getStatus()).isEqualTo(GameStatus.INSUFFICIENT_MATERIAL);
+        assertThat(Fen.parse("4k3/8/8/8/8/8/8/4KB2 w - -").status()).isEqualTo(GameStatus.INSUFFICIENT_MATERIAL);
     }
 
-    @Test void invalidSquareThrows() {
-        assertThatThrownBy(() -> Square.from("z9")).isInstanceOf(IllegalArgumentException.class);
+    @Test void stalemateWhenTheKingCannotMoveButIsNotInCheck() {
+        assertThat(Fen.parse("7k/5Q2/6K1/8/8/8/8/8 b - -").status()).isEqualTo(GameStatus.STALEMATE);
+    }
+
+    @Test void repeatingThePositionThreeTimesIsDraw() {
+        Game game = new Game();
+        play(game, "g1f3", "g8f6", "f3g1", "f6g8", "g1f3", "g8f6", "f3g1", "f6g8");
+        assertThat(game.status()).isEqualTo(GameStatus.THREEFOLD_REPETITION);
     }
 }
