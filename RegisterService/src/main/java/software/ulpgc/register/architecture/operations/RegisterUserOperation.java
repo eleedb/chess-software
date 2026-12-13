@@ -3,49 +3,35 @@ package software.ulpgc.register.architecture.operations;
 import software.ulpgc.register.architecture.Operation;
 import software.ulpgc.register.architecture.Response;
 import software.ulpgc.register.architecture.domain.exception.CredentialsRejectedException;
-import software.ulpgc.register.architecture.domain.exception.InvalidAccountDataException;
 import software.ulpgc.register.architecture.domain.exception.ServiceUnavailableException;
-import software.ulpgc.register.architecture.domain.service.AccountDataValidator;
 import software.ulpgc.register.architecture.model.User;
 import software.ulpgc.register.architecture.ports.CredentialsGateway;
 import software.ulpgc.register.architecture.ports.UserRepository;
 
-import java.time.Clock;
-import java.util.Locale;
-import java.util.Map;
+import java.time.Instant;
 import java.util.UUID;
 
 /**
- * Alta de una cuenta. Guarda el perfil y pide al AuthenticationService que guarde la contraseña;
- * si eso falla, deshace el alta (compensación) para no dejar cuentas sin credenciales.
+ * Alta de una cuenta: guarda el perfil y pide a AuthenticationService que guarde la contraseña.
+ * Si eso falla, deshace el alta para no dejar cuentas sin contraseña.
  */
 public class RegisterUserOperation implements Operation {
     private final UserRepository users;
     private final CredentialsGateway credentials;
-    private final AccountDataValidator validator;
-    private final Clock clock;
 
-    public RegisterUserOperation(UserRepository users, CredentialsGateway credentials,
-                                 AccountDataValidator validator, Clock clock) {
+    public RegisterUserOperation(UserRepository users, CredentialsGateway credentials) {
         this.users = users;
         this.credentials = credentials;
-        this.validator = validator;
-        this.clock = clock;
     }
 
     @Override
     public Output execute(Input input) {
-        String username = trim(input.get("username"));
-        String email = trim(input.get("email"));
-        String password = input.get("password");
-        if (password == null || password.isEmpty()) return Response.error(400, "Falta password");
-        try {
-            validator.check(username, email);
-        } catch (InvalidAccountDataException e) {
-            return Response.error(400, e.getMessage());
-        }
+        String username = input.get("username"), email = input.get("email"), password = input.get("password");
+        if (!User.isValidUsername(username))
+            return Response.error(400, "El nombre de usuario debe tener 3-20 letras, números o '_'");
+        if (!User.isValidEmail(email)) return Response.error(400, "Email no válido");
 
-        User user = new User(UUID.randomUUID().toString(), username, email.toLowerCase(Locale.ROOT), clock.instant());
+        User user = new User(UUID.randomUUID().toString(), username, email.toLowerCase(), Instant.now());
         if (!users.add(user)) return Response.error(409, "El nombre de usuario o el email ya están registrados");
 
         try {
@@ -55,16 +41,8 @@ public class RegisterUserOperation implements Operation {
             return Response.error(400, e.getMessage());
         } catch (ServiceUnavailableException e) {
             users.remove(user.id());
-            return Response.error(503, "No se pudo completar el registro, inténtalo más tarde");
+            throw e;
         }
-        return Response.created(Map.of(
-                "id", user.id(),
-                "username", user.username(),
-                "email", user.email(),
-                "registeredAt", user.registeredAt().toString()));
-    }
-
-    private static String trim(String value) {
-        return value == null ? null : value.trim();
+        return Response.created(user);
     }
 }

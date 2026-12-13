@@ -2,7 +2,6 @@ package software.ulpgc.register.infrastructure.adapters.persistence;
 
 import software.ulpgc.register.architecture.model.User;
 import software.ulpgc.register.architecture.ports.UserRepository;
-import software.ulpgc.register.infrastructure.adapters.json.JsonFileStore;
 
 import java.util.Optional;
 
@@ -28,7 +27,7 @@ public class JsonFileUserRepository implements UserRepository {
     }
 
     @Override
-    public boolean remove(String id) {
-        return store.remove(id);
+    public void remove(String id) {
+        store.remove(id);
     }
 }

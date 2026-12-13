@@ -6,7 +6,7 @@ import software.ulpgc.register.architecture.ports.UserRepository;
 
 import java.util.Map;
 
-/** Perfil público de un usuario (sin email). Lo usa también PlayerService para comprobar que existe. */
+/** Perfil público de un usuario (sin el email). */
 public class RetrieveUserOperation implements Operation {
     private final UserRepository users;
 
@@ -16,13 +16,11 @@ public class RetrieveUserOperation implements Operation {
 
     @Override
     public Output execute(Input input) {
-        String id = input.get("id");
-        if (id == null) return Response.error(400, "Falta id");
-        return users.findById(id)
-                .<Output>map(u -> Response.ok(Map.of(
-                        "id", u.id(),
-                        "username", u.username(),
-                        "registeredAt", u.registeredAt().toString())))
-                .orElseGet(() -> Response.error(404, "Usuario no encontrado"));
+        return users.findById(input.get("id"))
+                .<Output>map(user -> Response.ok(Map.of(
+                        "id", user.id(),
+                        "username", user.username(),
+                        "registeredAt", user.registeredAt().toString())))
+                .orElse(Response.error(404, "Usuario no encontrado"));
     }
 }

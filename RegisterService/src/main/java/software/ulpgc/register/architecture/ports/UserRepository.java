@@ -7,8 +7,8 @@ import java.util.Optional;
 public interface UserRepository {
     Optional<User> findById(String id);
 
-    /** Añade el usuario si no existe otro con el mismo id, username o email. */
+    /** Devuelve false si ya existe otro usuario con el mismo nombre o email. */
     boolean add(User user);
 
-    boolean remove(String id);
+    void remove(String id);
 }
