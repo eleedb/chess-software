@@ -2,7 +2,6 @@ package software.ulpgc.chess.infrastructure;
 
 import com.google.gson.Gson;
 import io.javalin.Javalin;
-import io.javalin.http.staticfiles.Location;
 import software.ulpgc.chess.architecture.application.LiveGameService;
 import software.ulpgc.chess.architecture.operations.CreateGameOperation;
 import software.ulpgc.chess.architecture.operations.RetrieveGameOperation;
@@ -20,7 +19,7 @@ import java.nio.file.Path;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
-/** GameService: reglas del ajedrez, partidas en vivo por WebSocket y la página web. */
+/** GameService: reglas del ajedrez y partidas en vivo por WebSocket. */
 public class Main {
     private static final int SECONDS_PER_PLAYER = 5 * 60;
 
@@ -41,7 +40,6 @@ public class Main {
         WebChessServer webChess = new WebChessServer(liveGames, broadcaster, messages);
 
         Javalin.create(config -> {
-            config.staticFiles.add("/public", Location.CLASSPATH);
             config.routes.post("/api/games", new OperationHandler(new CreateGameOperation(games), gson));
             config.routes.get("/api/games/{id}", new OperationHandler(new RetrieveGameOperation(games), gson));
             config.routes.ws("/ws/{gameId}", webChess::configure);
