@@ -8,16 +8,14 @@ import software.ulpgc.player.architecture.operations.ListPlayersOperation;
 import software.ulpgc.player.architecture.operations.RegisterPlayerOperation;
 import software.ulpgc.player.architecture.operations.RetrievePlayerOperation;
 import software.ulpgc.player.architecture.ports.PlayerRepository;
-import software.ulpgc.player.architecture.ports.UserDirectory;
 import software.ulpgc.player.infrastructure.adapters.gateways.HttpUserDirectory;
 import software.ulpgc.player.infrastructure.adapters.http.HttpJsonClient;
 import software.ulpgc.player.infrastructure.adapters.http.OperationHandler;
 import software.ulpgc.player.infrastructure.adapters.json.GsonFactory;
-import software.ulpgc.player.infrastructure.adapters.json.JsonFileStore;
 import software.ulpgc.player.infrastructure.adapters.persistence.JsonFilePlayerRepository;
+import software.ulpgc.player.infrastructure.adapters.persistence.JsonFileStore;
 
 import java.nio.file.Path;
-import java.time.Clock;
 
 /** PlayerService: registro permanente de los usuarios que han jugado alguna partida. */
 public class Main {
@@ -29,9 +27,8 @@ public class Main {
         Gson gson = GsonFactory.create();
         PlayerRepository players = new JsonFilePlayerRepository(
                 new JsonFileStore<>(data.resolve("players.json"), Player.class, gson));
-        UserDirectory users = new HttpUserDirectory(new HttpJsonClient(registerUrl, gson));
 
-        Operation register = new RegisterPlayerOperation(players, users, Clock.systemUTC());
+        Operation register = new RegisterPlayerOperation(players, new HttpUserDirectory(new HttpJsonClient(registerUrl, gson)));
         Operation retrieve = new RetrievePlayerOperation(players);
         Operation list = new ListPlayersOperation(players);
 

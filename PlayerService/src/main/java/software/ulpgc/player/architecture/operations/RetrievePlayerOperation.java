@@ -13,10 +13,8 @@ public class RetrievePlayerOperation implements Operation {
 
     @Override
     public Output execute(Input input) {
-        String id = input.get("id");
-        if (id == null) return Response.error(400, "Falta id");
-        return players.findById(id)
-                .<Output>map(p -> Response.ok(PlayerView.of(p)))
-                .orElseGet(() -> Response.error(404, "Jugador no encontrado"));
+        return players.findById(input.get("id"))
+                .<Output>map(Response::ok)
+                .orElse(Response.error(404, "Jugador no encontrado"));
     }
 }

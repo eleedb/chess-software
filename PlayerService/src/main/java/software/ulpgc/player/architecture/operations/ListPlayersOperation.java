@@ -13,6 +13,6 @@ public class ListPlayersOperation implements Operation {
 
     @Override
     public Output execute(Input input) {
-        return Response.ok(players.findAll().stream().map(PlayerView::of).toList());
+        return Response.ok(players.findAll());
     }
 }

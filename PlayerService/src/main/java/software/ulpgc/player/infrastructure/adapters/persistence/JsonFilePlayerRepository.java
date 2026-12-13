@@ -2,7 +2,6 @@ package software.ulpgc.player.infrastructure.adapters.persistence;
 
 import software.ulpgc.player.architecture.model.Player;
 import software.ulpgc.player.architecture.ports.PlayerRepository;
-import software.ulpgc.player.infrastructure.adapters.json.JsonFileStore;
 
 import java.util.List;
 import java.util.Optional;
@@ -21,11 +20,11 @@ public class JsonFilePlayerRepository implements PlayerRepository {
 
     @Override
     public List<Player> findAll() {
-        return store.values();
+        return store.findAll(player -> true);
     }
 
     @Override
-    public boolean addIfAbsent(Player player) {
-        return store.putIfAbsent(player.id(), player);
+    public void save(Player player) {
+        store.put(player.id(), player);
     }
 }
