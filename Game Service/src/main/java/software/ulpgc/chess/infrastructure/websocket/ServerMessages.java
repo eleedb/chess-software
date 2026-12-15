@@ -2,20 +2,24 @@ package software.ulpgc.chess.infrastructure.websocket;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import software.ulpgc.chess.architecture.domain.model.Board;
 import software.ulpgc.chess.architecture.domain.model.Color;
-import software.ulpgc.chess.architecture.domain.model.Piece;
 import software.ulpgc.chess.architecture.domain.model.Square;
 import software.ulpgc.chess.architecture.domain.live.LiveGame;
+import software.ulpgc.chess.architecture.ports.BoardSerializer;
 
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** Mensajes JSON que el servidor envía al navegador: "joined", "state", "legal" y "error". */
+/** Mensajes JSON que el servidor envía al frontend: "joined", "state", "legal" y "error". */
 public class ServerMessages {
     private final Gson gson = new GsonBuilder().serializeNulls().create();
+    private final BoardSerializer boardSerializer;
+
+    public ServerMessages(BoardSerializer boardSerializer) {
+        this.boardSerializer = boardSerializer;
+    }
 
     public String joined(Optional<Color> color) {
         return gson.toJson(Map.of("type", "joined", "role", color.map(Color::name).orElse("SPECTATOR")));
@@ -38,7 +42,7 @@ public class ServerMessages {
         state.put("gameId", game.gameId());
         state.put("whitePlayerId", game.players().whiteUserId());
         state.put("blackPlayerId", game.players().blackUserId());
-        state.put("fen", fen(game.board()));
+        state.put("fen", boardSerializer.serialize(game.board()));
         state.put("turn", game.turn().name());
         state.put("started", game.isStarted());
         state.put("over", game.isOver());
@@ -58,26 +62,5 @@ public class ServerMessages {
                 "from", move.from().notation(),
                 "to", move.to().notation())));
         return gson.toJson(state);
-    }
-
-    /** Las piezas en notación FEN, de la fila 8 a la 1. Ej. posición inicial: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR". */
-    private static String fen(Board board) {
-        StringBuilder fen = new StringBuilder();
-        for (int rank = 8; rank >= 1; rank--) {
-            int emptySquares = 0;
-            for (int file = 1; file <= 8; file++) {
-                Piece piece = board.pieceAt(new Square(file, rank));
-                if (piece == null) {
-                    emptySquares++;
-                    continue;
-                }
-                if (emptySquares > 0) fen.append(emptySquares);
-                emptySquares = 0;
-                fen.append(piece.symbol());
-            }
-            if (emptySquares > 0) fen.append(emptySquares);
-            if (rank > 1) fen.append('/');
-        }
-        return fen.toString();
     }
 }

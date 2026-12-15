@@ -1,9 +1,8 @@
 package software.ulpgc.chess.architecture.domain.rules;
 
-import software.ulpgc.chess.architecture.domain.model.Board;
 import software.ulpgc.chess.architecture.domain.model.Move;
-import software.ulpgc.chess.architecture.domain.model.State;
 
+/** Una regla del ajedrez. Cada implementación recibe en su constructor la posición sobre la que decide. */
 public interface Rule {
-    boolean allows(Move move, Board board, State state);
+    boolean isLegal(Move move);
 }

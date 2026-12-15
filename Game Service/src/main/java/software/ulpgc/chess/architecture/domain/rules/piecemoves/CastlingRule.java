@@ -1,0 +1,43 @@
+package software.ulpgc.chess.architecture.domain.rules.piecemoves;
+
+import software.ulpgc.chess.architecture.domain.model.*;
+import software.ulpgc.chess.architecture.domain.rules.PieceMovementRule;
+import software.ulpgc.chess.architecture.domain.rules.Rule;
+
+/**
+ * Enroque: el rey va dos casillas hacia una torre que no se ha movido, sin piezas entre medias,
+ * sin estar en jaque y sin pasar ni caer en una casilla atacada.
+ */
+public class CastlingRule implements Rule {
+    private final Board board;
+    private final State state;
+    private final Color turn;
+
+    public CastlingRule(Position position) {
+        this.board = position.board();
+        this.state = position.state();
+        this.turn = position.turn();
+    }
+
+    @Override
+    public boolean isLegal(Move move) {
+        if (!board.isCastling(move)) return false;
+
+        Rank home = turn == Color.WHITE ? Rank.R1 : Rank.R8;
+        boolean kingside = move.to().file() == File.G;
+        Square rook = new Square(kingside ? File.H : File.A, home);
+        Square passing = new Square(kingside ? File.F : File.D, home);
+        return move.from().equals(new Square(File.E, home)) && move.to().rank() == home
+                && hasCastlingRight(kingside)
+                && board.pieceAt(rook) == Piece.of(turn, PieceType.ROOK)
+                && board.isPathClear(move.from(), rook)
+                && !PieceMovementRule.isInCheck(board, turn)
+                && !PieceMovementRule.isAttacked(board, passing, turn.opposite())
+                && !PieceMovementRule.isAttacked(board, move.to(), turn.opposite());
+    }
+
+    private boolean hasCastlingRight(boolean kingside) {
+        if (turn == Color.WHITE) return kingside ? state.whiteCanCastleKingSide() : state.whiteCanCastleQueenSide();
+        return kingside ? state.blackCanCastleKingSide() : state.blackCanCastleQueenSide();
+    }
+}

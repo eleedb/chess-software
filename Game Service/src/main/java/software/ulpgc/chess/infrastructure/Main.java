@@ -6,6 +6,7 @@ import software.ulpgc.chess.architecture.application.LiveGameService;
 import software.ulpgc.chess.architecture.operations.CreateGameOperation;
 import software.ulpgc.chess.architecture.operations.RetrieveGameOperation;
 import software.ulpgc.chess.architecture.ports.GameRepository;
+import software.ulpgc.chess.infrastructure.adapters.FEN.FenBoardSerializer;
 import software.ulpgc.chess.infrastructure.adapters.gateways.HttpMatchDirectory;
 import software.ulpgc.chess.infrastructure.adapters.gateways.HttpSessionVerifier;
 import software.ulpgc.chess.infrastructure.adapters.http.HttpJsonClient;
@@ -31,7 +32,7 @@ public class Main {
 
         Gson gson = new Gson();
         GameRepository games = new FileGameRepository(gamesDir);
-        ServerMessages messages = new ServerMessages();
+        ServerMessages messages = new ServerMessages(new FenBoardSerializer());
         LiveGameBroadcaster broadcaster = new LiveGameBroadcaster(messages);
         LiveGameService liveGames = new LiveGameService(games,
                 new HttpMatchDirectory(new HttpJsonClient(matchUrl, gson)),

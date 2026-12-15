@@ -18,6 +18,6 @@ public enum PieceType {
     public static PieceType fromSymbol(char symbol) {
         return Arrays.stream(values())
                 .filter(type -> type.symbol == Character.toLowerCase(symbol))
-                .findFirst().orElseThrow();
+                .findFirst().orElseThrow(() -> new IllegalArgumentException("Pieza inválida: " + symbol));
     }
 }

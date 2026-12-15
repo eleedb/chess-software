@@ -1,6 +1,5 @@
 package tests;
 
-import software.ulpgc.chess.architecture.domain.game.Game;
 import software.ulpgc.chess.architecture.domain.model.*;
 
 import java.util.HashMap;
@@ -18,14 +17,15 @@ final class Fen {
             int file = 1;
             for (char c : ranks[i].toCharArray()) {
                 if (Character.isDigit(c)) file += c - '0';
-                else pieces.put(new Square(file++, 8 - i),
-                        new Piece(Character.isUpperCase(c) ? Color.WHITE : Color.BLACK, PieceType.fromSymbol(c)));
+                else pieces.put(Square.of(file++, 8 - i),
+                        Piece.of(Character.isUpperCase(c) ? Color.WHITE : Color.BLACK, PieceType.fromSymbol(c)));
             }
         }
         String castling = parts[2];
-        State state = new State(parts[1].equals("w") ? Color.WHITE : Color.BLACK,
+        Color turn = parts[1].equals("w") ? Color.WHITE : Color.BLACK;
+        State state = new State(
                 castling.contains("K"), castling.contains("Q"), castling.contains("k"), castling.contains("q"),
-                parts[3].equals("-") ? null : Square.from(parts[3]));
-        return new Game(new Board(pieces), state);
+                parts[3].equals("-") ? null : Square.from(parts[3]), 0, 1);
+        return new Game(new Position(new Board(pieces), state, turn));
     }
 }

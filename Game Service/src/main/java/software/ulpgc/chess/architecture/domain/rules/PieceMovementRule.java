@@ -1,27 +1,56 @@
 package software.ulpgc.chess.architecture.domain.rules;
 
 import software.ulpgc.chess.architecture.domain.model.*;
+import software.ulpgc.chess.architecture.domain.rules.piecemoves.*;
 
-/** Cada pieza se mueve según su tipo. Los peones avanzan recto y capturan en diagonal (también al paso). */
+import java.util.List;
+import java.util.stream.Stream;
+
+/**
+ * Cada pieza se mueve según su tipo: la jugada es legal si la permite alguna de las reglas de {@code piecemoves}.
+ * Para añadir un movimiento basta con crear su regla y ponerla en la lista que le corresponda.
+ */
 public class PieceMovementRule implements Rule {
+    private final List<Rule> rules;
 
-    @Override
-    public boolean allows(Move move, Board board, State state) {
-        if (board.isCastling(move)) return true; // lo comprueba CastlingRule
-        Piece piece = board.pieceAt(move.from());
-        if (piece.type() != PieceType.PAWN) return board.attacks(move.from(), move.to());
-        return isPawnMove(move, board, state, piece.color());
+    public PieceMovementRule(Position position) {
+        this.rules = Stream.concat(standardRules(position).stream(), specialRules(position).stream()).toList();
     }
 
-    private static boolean isPawnMove(Move move, Board board, State state, Color color) {
-        int files = Math.abs(move.to().file() - move.from().file());
-        int forward = (move.to().rank() - move.from().rank()) * color.pawnDirection();
-        boolean targetEmpty = board.pieceAt(move.to()) == null;
-        boolean onStartingRank = move.from().rank() == (color == Color.WHITE ? 2 : 7);
+    @Override
+    public boolean isLegal(Move move) {
+        return rules.stream().anyMatch(rule -> rule.isLegal(move));
+    }
 
-        if (files == 0 && forward == 1) return targetEmpty;
-        if (files == 0 && forward == 2) return onStartingRank && targetEmpty && board.isPathClear(move.from(), move.to());
-        if (files == 1 && forward == 1) return !targetEmpty || move.to().equals(state.enPassant());
-        return false;
+    /** Si alguna pieza de {@code attacker} podría capturar en esa casilla (sin mirar si deja a su rey en jaque). */
+    public static boolean isAttacked(Board board, Square square, Color attacker) {
+        // Con una pieza rival en la casilla, los peones cuentan por su captura en diagonal y no por su avance
+        Board target = board.with(square, Piece.of(attacker.opposite(), PieceType.PAWN));
+        List<Rule> rules = standardRules(new Position(target, State.initial(), attacker));
+        return target.pieces().entrySet().stream()
+                .filter(entry -> entry.getValue().color() == attacker)
+                .map(entry -> new Move(entry.getKey(), square, null))
+                .anyMatch(move -> rules.stream().anyMatch(rule -> rule.isLegal(move)));
+    }
+
+    public static boolean isInCheck(Board board, Color color) {
+        return isAttacked(board, board.kingSquare(color), color.opposite());
+    }
+
+    private static List<Rule> standardRules(Position position) {
+        return List.of(
+                new PawnMovementRule(position),
+                new KnightMovementRule(position),
+                new BishopMovementRule(position),
+                new RookMovementRule(position),
+                new QueenMovementRule(position),
+                new KingMovementRule(position));
+    }
+
+    /** Las que no sirven para atacar una casilla. */
+    private static List<Rule> specialRules(Position position) {
+        return List.of(
+                new CastlingRule(position),
+                new EnPassantRule(position));
     }
 }

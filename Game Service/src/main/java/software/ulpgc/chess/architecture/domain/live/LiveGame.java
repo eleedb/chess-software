@@ -2,24 +2,24 @@ package software.ulpgc.chess.architecture.domain.live;
 
 import software.ulpgc.chess.architecture.domain.exception.InvalidMoveException;
 import software.ulpgc.chess.architecture.domain.exception.SeatTakenException;
-import software.ulpgc.chess.architecture.domain.game.Game;
-import software.ulpgc.chess.architecture.domain.game.GameStatus;
 import software.ulpgc.chess.architecture.domain.model.*;
+import software.ulpgc.chess.architecture.domain.MoveAction;
+import software.ulpgc.chess.architecture.domain.rules.GameReferee;
 
 import java.util.*;
 
 /**
- * Partida que se está jugando en tiempo real. Las reglas del ajedrez las aplica {@link Game}; esta clase añade
+ * Partida que se está jugando en tiempo real. Las reglas del ajedrez las aplican {@link MoveAction} y {@link GameReferee}; esta clase añade
  * lo propio de una sesión en vivo: quién está conectado en cada color, el reloj, la rendición y el abandono.
  * La partida empieza cuando los dos jugadores están conectados a la vez.
  */
 public class LiveGame {
     private final String gameId;
     private final Players players;
-    private final Game game = new Game();
+    private Game game = new Game();
+    private GameReferee referee = new GameReferee(game);
     private final Seats seats = new Seats();
     private final ChessClock clock;
-    private final List<String> history = new ArrayList<>();
     private final Map<Color, List<PieceType>> captured = new EnumMap<>(Color.class);
 
     private boolean started;
@@ -90,26 +90,26 @@ public class LiveGame {
 
     public List<Square> legalTargets(Color color, Square from) {
         if (!started || isOver() || game.turn() != color) return List.of();
-        return game.legalTargets(from);
+        return referee.legalTargets(from);
     }
 
     public boolean isOver() {
-        return endReason != null || game.status() != GameStatus.ONGOING;
+        return endReason != null || referee.status() != GameStatus.ONGOING;
     }
 
     /** RESIGNED, ABANDONED o TIMEOUT si terminó por la sesión; si no, el estado del tablero (ONGOING, CHECKMATE...). */
     public String status() {
-        return endReason != null ? endReason.name() : game.status().name();
+        return endReason != null ? endReason.name() : referee.status().name();
     }
 
     public Optional<Color> winner() {
         if (endReason != null) return Optional.ofNullable(endWinner);
-        if (game.status() == GameStatus.CHECKMATE) return Optional.of(game.turn().opposite());
+        if (referee.status() == GameStatus.CHECKMATE) return Optional.of(game.turn().opposite());
         return Optional.empty();
     }
 
     public StoredGame snapshot() {
-        return new StoredGame(gameId, List.copyOf(history), endReason, endWinner);
+        return new StoredGame(gameId, history(), endReason, endWinner);
     }
 
     public String gameId() { return gameId; }
@@ -117,9 +117,8 @@ public class LiveGame {
     public boolean isStarted() { return started; }
     public Board board() { return game.board(); }
     public Color turn() { return game.turn(); }
-    public boolean isInCheck() { return game.isInCheck(); }
+    public boolean isInCheck() { return referee.isInCheck(); }
     public int secondsLeft(Color color) { return clock.secondsLeft(color); }
-    public List<String> history() { return List.copyOf(history); }
     public List<PieceType> capturedBy(Color color) { return List.copyOf(captured.get(color)); }
     public Optional<Capture> lastCapture() { return Optional.ofNullable(lastCapture); }
     public Optional<Move> lastMove() { return Optional.ofNullable(lastMove); }
@@ -127,13 +126,20 @@ public class LiveGame {
     public List<String> participants() { return seats.participants(); }
     public boolean isEmpty() { return seats.isEmpty(); }
 
+    /** Las jugadas de la partida, en orden y en notación UCI. */
+    public List<String> history() {
+        List<String> history = new ArrayList<>();
+        for (Move move : game) history.add(move.toUci());
+        return List.copyOf(history);
+    }
+
     private void apply(Move move) {
         Color mover = game.turn();
         Board before = game.board();
-        game.makeMove(move);
+        game = new MoveAction(game).execute(move);
+        referee = new GameReferee(game);
         lastCapture = capturedPiece(before, game.board(), mover.opposite()).orElse(null);
         if (lastCapture != null) captured.get(mover).add(lastCapture.piece().type());
-        history.add(move.toUci());
         lastMove = move;
     }
 

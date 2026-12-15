@@ -19,11 +19,11 @@ public record Board(Map<Square, Piece> pieces) {
 
     public static Board initial() {
         Map<Square, Piece> pieces = new HashMap<>();
-        for (int file = 1; file <= 8; file++) {
-            pieces.put(new Square(file, 1), new Piece(WHITE, BACK_RANK[file - 1]));
-            pieces.put(new Square(file, 2), new Piece(WHITE, PAWN));
-            pieces.put(new Square(file, 7), new Piece(BLACK, PAWN));
-            pieces.put(new Square(file, 8), new Piece(BLACK, BACK_RANK[file - 1]));
+        for (File file : File.values()) {
+            pieces.put(new Square(file, Rank.R1), Piece.of(WHITE, BACK_RANK[file.ordinal()]));
+            pieces.put(new Square(file, Rank.R2), Piece.WhitePawn);
+            pieces.put(new Square(file, Rank.R7), Piece.BlackPawn);
+            pieces.put(new Square(file, Rank.R8), Piece.of(BLACK, BACK_RANK[file.ordinal()]));
         }
         return new Board(pieces);
     }
@@ -34,7 +34,7 @@ public record Board(Map<Square, Piece> pieces) {
 
     /** El rey se mueve dos columnas: es un enroque. */
     public boolean isCastling(Move move) {
-        return pieceAt(move.from()).type() == KING && Math.abs(move.to().file() - move.from().file()) == 2;
+        return pieceAt(move.from()).type() == KING && move.fileDifference() == 2;
     }
 
     /** Aplica la jugada, incluidos los casos especiales: captura al paso, torre del enroque y coronación. */
@@ -44,9 +44,9 @@ public record Board(Map<Square, Piece> pieces) {
         if (piece.type() == PAWN && move.to().equals(enPassant))
             next.remove(new Square(move.to().file(), move.from().rank()));
         if (isCastling(move)) {
-            boolean kingside = move.to().file() > move.from().file();
-            int rank = move.from().rank();
-            next.put(new Square(kingside ? 6 : 4, rank), next.remove(new Square(kingside ? 8 : 1, rank)));
+            boolean kingside = move.to().file() == File.G;
+            Rank rank = move.from().rank();
+            next.put(new Square(kingside ? File.F : File.D, rank), next.remove(new Square(kingside ? File.H : File.A, rank)));
         }
         next.put(move.to(), isPromotion(piece, move.to()) ? promoted(piece.color(), move.promotion()) : piece);
         return new Board(next);
@@ -58,33 +58,18 @@ public record Board(Map<Square, Piece> pieces) {
         return true;
     }
 
-    /** Si la pieza de {@code from} amenaza la casilla {@code to} según su forma de moverse (sin mirar jaques). */
-    public boolean attacks(Square from, Square to) {
-        Piece piece = pieceAt(from);
-        int files = Math.abs(to.file() - from.file()), ranks = Math.abs(to.rank() - from.rank());
-        if (files == 0 && ranks == 0) return false;
-        boolean straight = files == 0 || ranks == 0, diagonal = files == ranks;
-        return switch (piece.type()) {
-            case PAWN -> files == 1 && to.rank() - from.rank() == piece.color().pawnDirection();
-            case KNIGHT -> files * ranks == 2;
-            case KING -> files <= 1 && ranks <= 1;
-            case ROOK -> straight && isPathClear(from, to);
-            case BISHOP -> diagonal && isPathClear(from, to);
-            case QUEEN -> (straight || diagonal) && isPathClear(from, to);
-        };
-    }
-
-    public boolean isAttacked(Square square, Color attacker) {
+    public Square kingSquare(Color color) {
         return pieces.entrySet().stream()
-                .anyMatch(entry -> entry.getValue().color() == attacker && attacks(entry.getKey(), square));
-    }
-
-    public boolean isInCheck(Color color) {
-        Square king = pieces.entrySet().stream()
-                .filter(entry -> entry.getValue().equals(new Piece(color, KING)))
+                .filter(entry -> entry.getValue() == Piece.of(color, KING))
                 .map(Map.Entry::getKey)
                 .findFirst().orElseThrow();
-        return isAttacked(king, color.opposite());
+    }
+
+    /** El mismo tablero con una pieza puesta en esa casilla. */
+    public Board with(Square square, Piece piece) {
+        Map<Square, Piece> next = new HashMap<>(pieces);
+        next.put(square, piece);
+        return new Board(next);
     }
 
     /** Nadie puede dar mate: solo quedan los reyes y un caballo, o alfiles que van todos por el mismo color. */
@@ -102,14 +87,14 @@ public record Board(Map<Square, Piece> pieces) {
     }
 
     private static boolean isPromotion(Piece piece, Square to) {
-        return piece.type() == PAWN && (to.rank() == 1 || to.rank() == 8);
+        return piece.type() == PAWN && (to.rank() == Rank.R1 || to.rank() == Rank.R8);
     }
 
     private static Piece promoted(Color color, PieceType promotion) {
-        return new Piece(color, promotion == null ? QUEEN : promotion);
+        return Piece.of(color, promotion == null ? QUEEN : promotion);
     }
 
     private static int shadeOf(Square square) {
-        return (square.file() + square.rank()) % 2;
+        return (square.file().value() + square.rank().value()) % 2;
     }
 }
