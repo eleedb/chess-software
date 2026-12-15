@@ -68,6 +68,15 @@ class WebServerTest {
         }
     }
 
+    @Test void thePgnIsShownAsTextWithoutInterpretingHtml() throws Exception {
+        login("<b>ana</b>");
+        post("/rooms", "");
+        post("/game/exit", "");
+        assertThat(get("/")).contains("Ver PGN", "value=\"partida-1\"");
+        assertThat(get("/pgn?gameId=partida-1")).contains("<pre class=\"pgn\">", "&lt;b&gt;ana").doesNotContain("<b>ana");
+        assertThat(get("/pgn?gameId=otra")).contains("Partida no encontrada.");
+    }
+
     private String login(String username) throws Exception {
         return post("/login", "username=" + URLEncoder.encode(username, StandardCharsets.UTF_8) + "&password=clave1234");
     }

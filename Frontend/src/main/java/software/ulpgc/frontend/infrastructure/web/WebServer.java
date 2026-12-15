@@ -132,6 +132,11 @@ public class WebServer {
         routes.post("/join", withUser(ctx -> enterWithCode(ctx, session(ctx).lobby()::join)));
         routes.post("/watch", withUser(ctx -> enterWithCode(ctx, session(ctx).lobby()::watch)));
         routes.post("/open", withUser(ctx -> enterGame(ctx, field(ctx, "gameId"), null)));
+        routes.get("/pgn", withUser(ctx -> {
+            UserSession session = session(ctx);
+            String gameId = Optional.ofNullable(ctx.queryParam("gameId")).orElse("");
+            ctx.html(LobbyPage.pgn(session.theme(), session.lobby().pgnOf(session.user().userId(), gameId)));
+        }));
     }
 
     /** La página de espera se recarga sola: cuando el rival ya ha entrado, se pasa a la partida. */

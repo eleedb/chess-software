@@ -11,6 +11,7 @@ import software.ulpgc.frontend.architecture.ports.LiveGames;
 import software.ulpgc.frontend.architecture.ports.Rooms;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -94,6 +95,13 @@ public class MockBackend implements Accounts, Rooms, LiveGames {
         MockGame game = new MockGame(match, match.sideOf(ME), rivalDelay, listener);
         game.start();
         return game;
+    }
+
+    /** Las partidas de prueba no se guardan: el PGN lleva los datos, pero ninguna jugada. */
+    @Override
+    public String pgnOf(String gameId, String white, String black, LocalDate date) {
+        return "[Date \"%s\"]\n[White \"%s\"]\n[Black \"%s\"]\n[Result \"*\"]\n\n*\n"
+                .formatted(date.toString().replace('-', '.'), white, black);
     }
 
     private Room play(String code, Match match) {

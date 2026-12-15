@@ -47,6 +47,8 @@ details { margin-top: 18px; font-size: .9rem; } summary { cursor: pointer; }
 #my-games { text-align: left; max-height: 200px; overflow-y: auto; }
 #my-games div { display: flex; justify-content: space-between; align-items: center; padding: 6px 0;
                 border-bottom: 1px solid var(--line); font-size: .88rem; }
+.pgn { text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--panel-2); border-radius: 8px;
+       padding: 12px; font-family: ui-monospace, monospace; font-size: .85rem; user-select: all; }
 
 /* Partida */
 #game { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; justify-content: center; }

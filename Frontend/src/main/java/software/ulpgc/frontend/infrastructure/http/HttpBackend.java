@@ -12,6 +12,7 @@ import software.ulpgc.frontend.architecture.ports.Rooms;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
@@ -25,6 +26,9 @@ public class HttpBackend implements Accounts, Rooms, LiveGames {
     }
 
     private record Profile(String username) {
+    }
+
+    private record Pgn(String pgn) {
     }
 
     private record Joined(Match match) {
@@ -123,6 +127,12 @@ public class HttpBackend implements Accounts, Rooms, LiveGames {
     @Override
     public List<Match> matchesOf(String userId) {
         return List.of(client.get("/api/matches?playerId=" + encode(userId), Match[].class));
+    }
+
+    @Override
+    public String pgnOf(String gameId, String white, String black, LocalDate date) {
+        return client.get("/api/games/" + encode(gameId) + "?format=pgn&white=" + encode(white)
+                + "&black=" + encode(black) + "&date=" + date, Pgn.class).pgn();
     }
 
     // ---------- LiveGames ----------

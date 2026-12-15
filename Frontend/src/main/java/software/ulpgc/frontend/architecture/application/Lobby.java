@@ -1,12 +1,15 @@
 package software.ulpgc.frontend.architecture.application;
 
 import software.ulpgc.frontend.architecture.exception.BackendException;
+import software.ulpgc.frontend.architecture.exception.NotFoundException;
 import software.ulpgc.frontend.architecture.model.Match;
 import software.ulpgc.frontend.architecture.model.PlayedGame;
 import software.ulpgc.frontend.architecture.model.Room;
 import software.ulpgc.frontend.architecture.ports.Rooms;
 
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -54,6 +57,15 @@ public class Lobby {
                 .map(match -> playedGame(match, userId))
                 .sorted(Comparator.comparing(PlayedGame::createdAt).reversed())
                 .toList();
+    }
+
+    /** El PGN de una de las partidas del usuario. */
+    public String pgnOf(String userId, String gameId) {
+        Match match = rooms.matchesOf(userId).stream()
+                .filter(m -> m.gameId().equals(gameId))
+                .findFirst().orElseThrow(() -> new NotFoundException("Partida no encontrada."));
+        LocalDate date = LocalDate.ofInstant(Instant.parse(match.createdAt()), ZoneId.systemDefault());
+        return rooms.pgnOf(gameId, names.of(match.whitePlayerId()), names.of(match.blackPlayerId()), date);
     }
 
     private PlayedGame playedGame(Match match, String userId) {

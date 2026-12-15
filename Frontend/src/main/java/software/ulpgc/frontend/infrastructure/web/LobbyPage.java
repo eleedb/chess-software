@@ -49,8 +49,19 @@ final class LobbyPage {
     private static String row(PlayedGame game) {
         return """
                 <div><span>vs <b>%1$s</b> · %2$s · %3$s</span>
-                    <span><button class="link" name="gameId" value="%4$s">Abrir</button></span></div>""".formatted(
+                    <span><button class="link" name="gameId" value="%4$s">Abrir</button>
+                    <button class="link" name="gameId" value="%4$s" formaction="/pgn" formmethod="get">Ver PGN</button></span></div>""".formatted(
                 Html.escape(game.rival()), game.side().label(), DATE.format(game.createdAt()), Html.escape(game.gameId()));
+    }
+
+    /** El texto de una partida en PGN, para leerlo o copiarlo. */
+    static String pgn(String theme, String pgn) {
+        return Html.page(theme, """
+                <main class="card">
+                    <p class="sub">Movimientos de la partida (PGN)</p>
+                    <pre class="pgn">%s</pre>
+                    <form action="/"><button class="ghost">Volver</button></form>
+                </main>""".formatted(Html.escape(pgn)));
     }
 
     /** Sala de espera. La página se recarga sola cada 2 segundos para ver si ya ha entrado el rival. */

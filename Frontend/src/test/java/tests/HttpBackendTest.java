@@ -14,6 +14,7 @@ import java.io.IOException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -22,7 +23,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class HttpBackendTest {
     private HttpServer server;
     private HttpBackend backend;
-    private String authorization, userIp;
+    private String authorization, userIp, query;
 
     @BeforeEach void start() throws IOException {
         server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
@@ -31,6 +32,7 @@ class HttpBackendTest {
         answer("/api/matches/rooms/ZZZZ", 404, "{\"error\":\"Sala no encontrada\"}");
         answer("/api/matches/rooms/AAAA", 401, "{\"error\":\"Necesitas iniciar sesión\"}");
         answer("/api/matches/rooms/BBBB", 503, "<html>nginx</html>");
+        answer("/api/games/g-1", 200, "{\"pgn\":\"1. e4 *\"}");
         server.start();
         backend = new HttpBackend("http://127.0.0.1:" + server.getAddress().getPort(), "10.0.0.7");
     }
@@ -52,6 +54,11 @@ class HttpBackendTest {
         assertThatThrownBy(() -> backend.find("BBBB")).isInstanceOf(BackendException.class).hasMessage("Error HTTP 503");
     }
 
+    @Test void asksForThePgnWithNamesAndDate() {
+        assertThat(backend.pgnOf("g-1", "ana & eva", "bea", LocalDate.of(2026, 12, 15))).isEqualTo("1. e4 *");
+        assertThat(query).isEqualTo("format=pgn&white=ana%20%26%20eva&black=bea&date=2026-12-15");
+    }
+
     @Test void explainsThatTheServerIsDown() {
         stop();
         assertThatThrownBy(() -> backend.find("AB12")).isInstanceOf(BackendException.class)
@@ -60,6 +67,7 @@ class HttpBackendTest {
 
     private void answer(String path, int status, String body) {
         server.createContext(path, exchange -> {
+            query = exchange.getRequestURI().getRawQuery();
             authorization = exchange.getRequestHeaders().getFirst("Authorization");
             userIp = exchange.getRequestHeaders().getFirst("X-Real-IP");
             byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
