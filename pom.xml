@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Agrupa los cinco servicios para abrirlos juntos en el IDE y compilarlos/probarlos de una vez (mvn test).
-     Cada servicio sigue siendo un proyecto independiente con su propio pom.xml. -->
+<!-- Agrupa los cinco servicios y el frontend para abrirlos juntos en el IDE y compilarlos/probarlos de una vez (mvn test).
+     Cada uno sigue siendo un proyecto independiente con su propio pom.xml. -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
@@ -17,5 +17,6 @@
         <module>authenticationService</module>
         <module>PlayerService</module>
         <module>MatchService</module>
+        <module>Frontend</module>
     </modules>
 </project>

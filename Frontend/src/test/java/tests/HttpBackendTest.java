@@ -1,0 +1,71 @@
+package tests;
+
+import com.sun.net.httpserver.HttpServer;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import software.ulpgc.frontend.architecture.exception.BackendException;
+import software.ulpgc.frontend.architecture.exception.NotFoundException;
+import software.ulpgc.frontend.architecture.exception.UnauthorizedException;
+import software.ulpgc.frontend.architecture.model.Room;
+import software.ulpgc.frontend.infrastructure.http.HttpBackend;
+
+import java.io.IOException;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+/** El adaptador HTTP contra un servidor local que contesta lo mismo que los servicios. */
+class HttpBackendTest {
+    private HttpServer server;
+    private HttpBackend backend;
+    private String authorization, userIp;
+
+    @BeforeEach void start() throws IOException {
+        server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+        answer("/api/auth/login", 200, "{\"token\":\"t-1\",\"userId\":\"id-ana\",\"username\":\"ana\"}");
+        answer("/api/matches/rooms", 201, "{\"code\":\"AB12\",\"status\":\"WAITING\"}");
+        answer("/api/matches/rooms/ZZZZ", 404, "{\"error\":\"Sala no encontrada\"}");
+        answer("/api/matches/rooms/AAAA", 401, "{\"error\":\"Necesitas iniciar sesión\"}");
+        answer("/api/matches/rooms/BBBB", 503, "<html>nginx</html>");
+        server.start();
+        backend = new HttpBackend("http://127.0.0.1:" + server.getAddress().getPort(), "10.0.0.7");
+    }
+
+    @AfterEach void stop() {
+        server.stop(0);
+    }
+
+    @Test void afterLoginTheRequestsCarryTheToken() {
+        assertThat(backend.login("ana", "clave1234").userId()).isEqualTo("id-ana");
+        assertThat(backend.open()).isEqualTo(new Room("AB12", Room.Status.WAITING, null));
+        assertThat(authorization).isEqualTo("Bearer t-1");
+        assertThat(userIp).isEqualTo("10.0.0.7");
+    }
+
+    @Test void errorsBecomeExceptionsWithTheMessageOfTheServer() {
+        assertThatThrownBy(() -> backend.find("ZZZZ")).isInstanceOf(NotFoundException.class).hasMessage("Sala no encontrada");
+        assertThatThrownBy(() -> backend.find("AAAA")).isInstanceOf(UnauthorizedException.class);
+        assertThatThrownBy(() -> backend.find("BBBB")).isInstanceOf(BackendException.class).hasMessage("Error HTTP 503");
+    }
+
+    @Test void explainsThatTheServerIsDown() {
+        stop();
+        assertThatThrownBy(() -> backend.find("AB12")).isInstanceOf(BackendException.class)
+                .hasMessageContaining("No se puede conectar");
+    }
+
+    private void answer(String path, int status, String body) {
+        server.createContext(path, exchange -> {
+            authorization = exchange.getRequestHeaders().getFirst("Authorization");
+            userIp = exchange.getRequestHeaders().getFirst("X-Real-IP");
+            byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
+            exchange.sendResponseHeaders(status, bytes.length);
+            exchange.getResponseBody().write(bytes);
+            exchange.close();
+        });
+    }
+}

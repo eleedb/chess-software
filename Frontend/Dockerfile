@@ -1,5 +1,13 @@
-# Son ficheros estáticos: basta el servidor web que trae el JDK. Se construye desde docker-compose.yml.
-FROM eclipse-temurin:25
+# Compila con Maven y ejecuta con un JRE ligero. Se construye desde docker-compose.yml.
+FROM maven:3.9-eclipse-temurin-25 AS build
+WORKDIR /build
+COPY pom.xml .
+RUN mvn -B -q dependency:go-offline
+COPY src ./src
+RUN mvn -B -q -DskipTests package dependency:copy-dependencies -DoutputDirectory=target/lib -DincludeScope=runtime
+
+FROM eclipse-temurin:25-jre
 WORKDIR /app
-COPY src .
-CMD ["jwebserver", "-d", "/app", "-p", "7075"]
+COPY --from=build /build/target/lib ./lib
+COPY --from=build /build/target/*.jar ./app.jar
+CMD ["java", "-cp", "app.jar:lib/*", "software.ulpgc.frontend.infrastructure.Main"]
