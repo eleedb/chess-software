@@ -38,7 +38,7 @@ y consultar el histórico de partidas. El servidor comprueba todas las reglas.
 ### 1. Modo espectador con el mismo código de sala
 
 - **Qué es:** cualquier usuario con cuenta puede ver una partida en directo con el código de la sala, sin ocupar un color.
-- **Dónde se ve:** botón *Mirar* del lobby. En el frontend, `RoomService.watch`. En GameService, `LiveGame.join` sienta como
+- **Dónde se ve:** botón *Mirar* del lobby. En el frontend, `Lobby.watch`. En GameService, `LiveGame.join` sienta como
   jugador a quien aparece en el Match y deja a los demás como espectadores (`Seats.watch`).
 - **Por qué encaja:** el ajedrez también se mira, y así una partida se comparte con el mismo código que ya existe.
   Reutiliza la conexión WebSocket y los mensajes `state` de los jugadores, y las reglas del ajedrez no saben que hay espectadores.
@@ -46,28 +46,30 @@ y consultar el histórico de partidas. El servidor comprueba todas las reglas.
 ### 2. Reloj y abandono por desconexión
 
 - **Qué es:** cada jugador tiene 5 minutos. El reloj no empieza hasta que los dos están conectados,
-  y quien se desconecta con la partida empezada la pierde.
+  y quien se desconecta con la partida empezada la pierde (al cerrar la página hay 10 segundos para volver).
 - **Dónde se ve:** relojes junto al tablero y avisos de *Tiempo agotado* y *Un jugador se desconectó*. En GameService,
   `ChessClock`, `LiveGame.tick`, `LiveGame.leave` y `EndReason` (`TIMEOUT`, `ABANDONED`, `RESIGNED`).
 - **Por qué encaja:** en una partida en línea el rival puede dejar de jugar o irse. Con esto toda partida empezada termina y
-  ninguno se queda esperando. Está en `domain/live`, separado de las reglas del ajedrez, que siguen en `domain/rules` y `domain/game`.
+  ninguno se queda esperando. Está en `domain/live`, separado de las reglas del ajedrez, que siguen en `domain/rules` y `domain/model`.
 
 ## Arquitectura
 
-Cinco servicios Java (Javalin) y un frontend en JavaScript, todos con arquitectura hexagonal, detrás de un balanceador nginx.
-El navegador solo habla con nginx (`http://localhost`), que reparte cada ruta a su servicio.
+Cinco servicios y un frontend web, todos en Java (Javalin) y con arquitectura hexagonal, detrás de un balanceador nginx.
+El navegador solo habla con nginx (`http://localhost`). Las páginas las genera el frontend, que a su vez llama a los servicios a través de nginx.
 
 ```
-  CLIENTE                ENTRADA                             SERVICIOS                   PERSISTENCIA (JSON, un volumen por servicio)
-                         ┌──── nginx :80 ────┐
-                         │ /                 │── HTTP ─────► Frontend :7075              — (solo sirve la página)
-  navegador ─HTTP/JSON─► │ /api/games        │── HTTP/JSON ► Game :7070 ───────────────► games/{id}.json
-            ─WebSocket─► │ /ws/{gameId}      │── WebSocket ► Game :7070
-                         │ /api/users        │── HTTP/JSON ► Register :7071 ───────────► users.json
-                         │ /api/auth         │── HTTP/JSON ► Authentication :7072 ─────► credentials.json
-                         │ /api/players (GET)│── HTTP/JSON ► Player :7073 ─────────────► players.json
-                         │ /api/matches      │── HTTP/JSON ► Match :7074 ──────────────► rooms.json, matches.json
-                         └───────────────────┘
+  navegador ──HTML y SSE──► nginx :80 ──► Frontend :7075
+                                              │
+               ┌──────── HTTP/JSON y WebSocket ┘
+               ▼
+  ┌──── nginx :80 ────┐             SERVICIOS                   PERSISTENCIA (JSON, un volumen por servicio)
+  │ /api/games        │── HTTP/JSON ► Game :7070 ───────────────► games/{id}.json
+  │ /ws/{gameId}      │── WebSocket ► Game :7070
+  │ /api/users        │── HTTP/JSON ► Register :7071 ───────────► users.json
+  │ /api/auth         │── HTTP/JSON ► Authentication :7072 ─────► credentials.json
+  │ /api/players (GET)│── HTTP/JSON ► Player :7073 ─────────────► players.json
+  │ /api/matches      │── HTTP/JSON ► Match :7074 ──────────────► rooms.json, matches.json
+  └───────────────────┘
 ```
 
 No hay un servidor de base de datos: cada servicio guarda sus datos en sus propios ficheros y ningún otro los lee.
@@ -100,7 +102,7 @@ Todos los servicios siguen la misma estructura. Las dependencias van siempre de 
 el dominio y los casos de uso no conocen Javalin, Gson ni los ficheros.
 
 - `architecture/model` — entidades del dominio y sus reglas.
-- `architecture/domain` — excepciones del dominio. En GameService contiene todo el dominio: `model` (tablero y piezas), `rules` (reglas del ajedrez), `game` (la partida) y `live` (la partida en vivo).
+- `architecture/domain` — excepciones del dominio. En GameService contiene todo el dominio: `model` (tablero, piezas y partida), `rules` (reglas del ajedrez) y `live` (la partida en vivo).
 - `architecture/ports` — interfaces hacia fuera (repositorios, otros servicios).
 - `architecture/operations` — un caso de uso por clase (`Operation`).
 - `infrastructure/adapters` — implementaciones de los puertos (ficheros JSON, HTTP, PBKDF2...).
@@ -124,44 +126,54 @@ e `infrastructure/websocket` (el protocolo WebSocket).
 
 | Capa | Paquete | Clases |
 |---|---|---|
-| Dominio: tablero | `architecture/domain/model` | `Board`, `Piece`, `Square`, `Move`, `State`... |
-| Dominio: reglas | `architecture/domain/rules` | `MoveValidator`, `Rule` y sus cinco reglas: `OwnershipRule`, `TargetSquareRule`, `CastlingRule`, `PieceMovementRule`, `SelfCheckRule` |
-| Dominio: partida | `architecture/domain/game`, `architecture/domain/live` | `Game`, `GameStatus`, `LiveGame`, `ChessClock`, `Seats`, `StoredGame`... |
-| Casos de uso | `architecture/application`, `architecture/operations` | `LiveGameService`, `CreateGameOperation`, `RetrieveGameOperation` |
-| Puertos de salida | `architecture/ports` | `GameRepository`, `LiveGameNotifier`, `MatchDirectory`, `SessionVerifier` |
-| Adaptadores de entrada | `infrastructure/websocket`, `infrastructure/adapters/http` | `WebChessServer`, `OperationHandler` |
-| Adaptadores de salida | `infrastructure/adapters`, `infrastructure/websocket` | `GameRepository` → `FileGameRepository`, `LiveGameNotifier` → `LiveGameBroadcaster`, `MatchDirectory` → `HttpMatchDirectory`, `SessionVerifier` → `HttpSessionVerifier` |
+| Dominio: modelo | `architecture/domain/model` | `Board`, `Piece`, `Square`, `File`, `Rank`, `Move`, `State`, `Position`, `Game`, `GameStatus`... |
+| Dominio: mover | `architecture/domain` | `MoveAction`: valida la jugada y, si es legal, la añade a la partida |
+| Dominio: reglas | `architecture/domain/rules` | `MoveValidator`, `GameReferee` (estado de la partida), `Rule` y sus cinco reglas: `DifferentSquareRule`, `OwnershipRule`, `TargetSquareRule`, `PieceMovementRule`, `SelfCheckRule`. En `rules/piecemoves`, una regla por tipo de pieza más `CastlingRule` y `EnPassantRule` |
+| Dominio: partida en vivo | `architecture/domain/live` | `LiveGame`, `ChessClock`, `Seats`, `StoredGame`... |
+| Casos de uso | `architecture/application`, `architecture/operations` | `LiveGameService`, `CreateGameOperation`, `RetrieveGameOperation`, `CheckMoveOperation`, `AddMoveOperation` |
+| Puertos de salida | `architecture/ports` | `GameRepository`, `LiveGameNotifier`, `MatchDirectory`, `SessionVerifier`, `BoardSerializer`, `StateSerializer`, `PositionSerializer`, `PositionDeserializer`, `GameSerializer`... |
+| Adaptadores de entrada | `infrastructure/websocket`, `infrastructure/adapters/http` | `WebChessServer`, `OperationHandler`, `JavalinContextInput` |
+| Adaptadores de salida | `infrastructure/adapters`, `infrastructure/websocket` | `GameRepository` → `FileGameRepository`, `LiveGameNotifier` → `LiveGameBroadcaster`, `MatchDirectory` → `HttpMatchDirectory`, `SessionVerifier` → `HttpSessionVerifier`, notación FEN en `infrastructure/adapters/FEN`, PGN en `infrastructure/adapters/PGN` |
 
 ## Frontend
 
-El frontend (`Frontend/`) es una aplicación independiente en JavaScript, sin framework ni compilación: módulos nativos del navegador.
+El frontend (`Frontend/`) es una aplicación independiente en Java: un pequeño servidor web (Javalin, puerto 7075) que genera las páginas HTML.
 Sigue una arquitectura hexagonal ligera:
 
 ```
-  ui ──────► application ──────► ports/ChessBackend
-                                    ▲          ▲
-                       adapters/HttpWsBackend  adapters/MockBackend
+  web (páginas) ──► application (casos de uso) ──► ports: Accounts, Rooms, LiveGames
+                                                            ▲              ▲
+                                                     http/HttpBackend  mock/MockBackend
 ```
 
-| Carpeta (`Frontend/src/js/`) | Módulos | Responsabilidad |
+| Capa | Paquete (`software.ulpgc.frontend`) | Clases |
 |---|---|---|
-| `ui/` | `AuthView`, `LobbyView`, `GameView`, `BoardView` (y `dom`, `pieces`, `effects`) | Pintar las pantallas y recoger lo que pulsa el usuario. No conoce la red. |
-| `application/` | `SessionService`, `RoomService`, `LiveGame` (y `PlayerNames`, `Position`) | Casos de uso: entrar, crear sala, unirse, mirar, ver el histórico, mover, coronar, rendirse. |
-| `ports/` | `ChessBackend` | Puerto: todo lo que la aplicación necesita del servidor. |
-| `adapters/` | `HttpWsBackend` | Adaptador real. Es el único módulo que usa `fetch` y `WebSocket`. |
-| `adapters/` | `MockBackend` | Adaptador de prueba: todo en memoria, con un rival automático. No aplica las reglas del ajedrez. |
-| `main.js` | — | Elige el adaptador y conecta las piezas. Es el único sitio que conoce los adaptadores. |
+| Modelo | `architecture/model` | `User`, `Room`, `Match`, `PlayedGame`, `GameState`, `Position`, `PieceType`, `Side` |
+| Casos de uso | `architecture/application` | `Lobby` (crear sala, unirse, mirar, histórico), `LiveGame` (elegir casilla, mover, coronar, rendirse), `PlayerNames` |
+| Puertos de servicio | `architecture/ports` | `Accounts`, `Rooms`, `LiveGames` (con `GameConnection` y `GameListener`) |
+| Adaptador de entrada: UI | `infrastructure/web` | `WebServer` (rutas), `UserSession` (lo que se recuerda de cada navegador), `AccountPages`, `LobbyPage`, `GamePage`, `BoardHtml`, `GameScreen` |
+| Adaptador de comunicación | `infrastructure/http` | `HttpBackend`, `RestClient`, `WebSocketGameConnection`. Es el único paquete que llama a los servicios. |
+| Adaptador de prueba | `infrastructure/mock` | `MockBackend`, `MockGame`: todo en memoria, con un rival automático. No aplica las reglas del ajedrez. |
+| Arranque | `infrastructure` | `Main`: elige el adaptador. Es el único sitio que lo conoce. |
 
-**Cambiar de adaptador.** Añadiendo `?mock` a la URL se usa `MockBackend`, y la web funciona sin ningún servicio arrancado.
-Basta con el frontend (necesita el JDK; la ruta debe ser absoluta):
+**Cómo se actualiza el tablero**
+
+1. Cada casilla es un botón de un formulario: al pulsarla, el navegador envía `square=e2` a `WebServer`, que llama a `LiveGame.select`.
+2. GameService valida la jugada y avisa por WebSocket al frontend de cada jugador.
+3. `GameScreen` envía al navegador solo los trozos de página que cambian (tablero, reloj, aviso...) por **SSE**
+   (*Server-Sent Events*: una conexión por la que el servidor escribe al navegador cuando quiere).
+4. `live.js`, el único JavaScript del proyecto, pone cada trozo en el sitio del antiguo.
+
+El aspecto, los temas y las animaciones están en `styles.css`. Los sonidos son dos ficheros `.wav` que `GamePage` añade a la página tras cada jugada.
+
+**Cambiar de adaptador.** Con el argumento `--mock` se usa `MockBackend` y la web funciona sin ningún servicio arrancado,
+con cualquier usuario y contraseña. Desde la raíz:
 
 ```
-jwebserver -d "C:\ruta\al\proyecto\Frontend\src" -p 7075
+mvn -pl Frontend compile exec:java "-Dexec.args=--mock"
 ```
 
-Abre **http://localhost:7075/?mock** y entra con cualquier usuario y contraseña.
-
-**Tests.** Con el frontend arrancado, abre **http://localhost:7075/tests/**. Prueban los casos de uso con `MockBackend`, sin red.
+Abre **http://localhost:7075**.
 
 ## Modelo de datos
 
@@ -215,7 +227,7 @@ La triple repetición y los 50 movimientos terminan la partida automáticamente,
 
 ## Cómo funciona una partida
 
-1. **Cuenta**: en la web, *Crear cuenta*. RegisterService guarda el perfil y pide a AuthenticationService que guarde la contraseña; si eso falla, deshace el alta. Después se hace login automáticamente y el navegador guarda el token de sesión.
+1. **Cuenta**: en la web, *Crear cuenta*. RegisterService guarda el perfil y pide a AuthenticationService que guarde la contraseña; si eso falla, deshace el alta. Después se hace login automáticamente. El token de sesión lo guarda el frontend, no el navegador, que solo recibe una cookie.
 2. **Sala**: el anfitrión pulsa *Crear sala* (`POST /api/matches/rooms`) y comparte el código de 4 letras. Juega con blancas.
 3. **Unirse**: el rival escribe el código y pulsa *Jugar* (`POST /api/matches/rooms/{code}/join`). MatchService:
    - registra a ambos como jugadores en PlayerService;
@@ -223,13 +235,13 @@ La triple repetición y los 50 movimientos terminan la partida automáticamente,
    - guarda el Match y pone la sala en `PLAYING`.
 
    El anfitrión, que estaba esperando, lo detecta y los dos abren el tablero.
-4. **Jugar**: cada navegador abre `ws://localhost/ws/{gameId}` y envía como primer mensaje `AUTH <token>` (el token no va en la URL para que no quede en los logs). GameService comprueba el token con AuthenticationService y pregunta a MatchService quién juega esa partida:
+4. **Jugar**: el frontend abre, para cada usuario, `ws://localhost/ws/{gameId}` y envía como primer mensaje `AUTH <token>` (el token no va en la URL para que no quede en los logs). GameService comprueba el token con AuthenticationService y pregunta a MatchService quién juega esa partida:
    - los dos jugadores ocupan su color;
    - cualquier otro usuario con sesión entra como **espectador** (botón *Mirar* con el código de la sala).
 
    Cada jugada se valida, se guarda en disco y se envía a todos los conectados. El reloj (5 min por jugador) solo corre con los dos conectados.
-5. **Fin**: jaque mate, tablas, rendición, tiempo agotado o desconexión (abandono). El resultado queda guardado en la partida y la web cierra la sala (`/finish`). Desde *Mis partidas* se puede volver a abrir cualquier partida para verla.
-6. **Contraseña olvidada**: *¿Has olvidado tu contraseña?* genera un enlace de un solo uso (30 min). En desarrollo no se envían emails: el enlace aparece en la **consola de AuthenticationService**. Al abrirlo, la web muestra el formulario para la nueva contraseña.
+5. **Fin**: jaque mate, tablas, rendición, tiempo agotado o desconexión (abandono). El resultado queda guardado en la partida y el frontend cierra la sala (`/finish`). Desde *Mis partidas* se puede volver a abrir cualquier partida para verla, y *Ver PGN* enseña sus movimientos en texto, con jugadores, fecha y resultado.
+6. **Contraseña olvidada**: *He olvidado mi contraseña* genera un código de un solo uso (30 min). En desarrollo no se envían emails: el código aparece en la **consola de AuthenticationService**. Se escribe en la web junto con la contraseña nueva.
 7. **Baja**: *Darme de baja* borra la cuenta y las credenciales. El registro como jugador y sus partidas se conservan.
 
 ## Requisitos y versión de JDK
@@ -241,15 +253,15 @@ La triple repetición y los 50 movimientos terminan la partida automáticamente,
 - **Opción B:** nginx, además del JDK y Maven.
 - Un navegador actual.
 
-| Dependencia (backend) | Versión | Uso |
+| Dependencia | Versión | Uso |
 |---|---|---|
-| Javalin | 7.2.4 | Servidor HTTP y WebSocket |
+| Javalin | 7.2.4 | Servidor HTTP, WebSocket y SSE |
 | Gson | 2.13.1 | JSON |
 | slf4j-simple | 2.0.16 | Logs |
 | JUnit 5 | 5.11.4 | Tests |
 | AssertJ | 3.27.7 | Comprobaciones de los tests |
 
-El frontend no tiene dependencias: usa los módulos nativos del navegador.
+El cliente HTTP y WebSocket del frontend viene con el JDK.
 
 ## Cómo ejecutarlo
 
@@ -263,33 +275,30 @@ docker compose up --build
 
 Abre **http://localhost**. La primera vez tarda unos minutos, porque descarga las imágenes y las dependencias de Maven.
 
-- Ver el enlace de recuperación de contraseña: `docker compose logs auth`
+- Ver el código de recuperación de contraseña: `docker compose logs auth`
 - Parar: `Ctrl+C` o `docker compose down`
 - Borrar también los datos: `docker compose down -v`
 
-Si el puerto 80 está ocupado, cambia `"80:80"` por `"8080:80"` en `docker-compose.yml`. También tendrás que cambiar `RESET_PAGE_URL` a `http://localhost:8080/` y entrar por `http://localhost:8080`.
+Si el puerto 80 está ocupado, cambia `"80:80"` por `"8080:80"` en `docker-compose.yml` y entra por `http://localhost:8080`.
 
 ### Opción B — IntelliJ + nginx
 
-1. Abre el `pom.xml` de la raíz como proyecto. IntelliJ carga los cinco módulos.
-2. Ejecuta estas cinco clases `Main` (botón ▶ junto a `main`). El orden no importa:
+1. Abre el `pom.xml` de la raíz como proyecto. IntelliJ carga los seis módulos.
+2. Ejecuta estas seis clases `Main` (botón ▶ junto a `main`). El orden no importa:
    - `software.ulpgc.chess.infrastructure.Main` (GameService)
    - `software.ulpgc.register.infrastructure.Main`
    - `software.ulpgc.authentication.infrastructure.Main`
    - `software.ulpgc.player.infrastructure.Main`
    - `software.ulpgc.match.infrastructure.Main`
-3. Arranca el frontend con el servidor web del JDK (ruta absoluta):
-   ```
-   jwebserver -d "C:\ruta\al\proyecto\Frontend\src" -p 7075
-   ```
-4. Instala nginx ([nginx.org/en/download.html](https://nginx.org/en/download.html), versión para Windows). Desde su carpeta, arráncalo con la configuración del proyecto (ruta absoluta):
+   - `software.ulpgc.frontend.infrastructure.Main`
+3. Instala nginx ([nginx.org/en/download.html](https://nginx.org/en/download.html), versión para Windows). Desde su carpeta, arráncalo con la configuración del proyecto:
    ```
    nginx -c "C:\ruta\al\proyecto\nginx\nginx.conf"
    ```
    Para pararlo: `nginx -s stop`.
-5. Abre **http://localhost**.
+4. Abre **http://localhost**.
 
-Sustituye `C:\ruta\al\proyecto` por la ruta donde hayas clonado el repositorio; `jwebserver` y `nginx -c` exigen una ruta absoluta.
+Sustituye `C:\ruta\al\proyecto` por la ruta donde hayas clonado el repositorio; `nginx -c` exige una ruta absoluta.
 
 Cada servicio guarda sus datos en `data/` (o `games/` en GameService), dentro del directorio de trabajo con el que lo arranques.
 
@@ -299,19 +308,18 @@ Para jugar contra ti mismo, abre una ventana normal y otra de incógnito con dos
 
 | Variable | Servicio | Por defecto |
 |---|---|---|
-| `PORT` | todos | 7070 … 7074 |
+| `PORT` | todos | 7070 … 7075 |
 | `DATA_DIR` | Register, Auth, Player, Match | `data` |
 | `GAMES_DIR` | Game | `games` |
 | `AUTH_URL` | Register, Game, Match | `http://127.0.0.1:7072` |
 | `REGISTER_URL` | Player | `http://127.0.0.1:7071` |
 | `PLAYER_URL` / `GAME_URL` | Match | `http://127.0.0.1:7073` / `:7070` |
 | `MATCH_URL` | Game | `http://127.0.0.1:7074` |
-| `RESET_PAGE_URL` | Auth | `http://localhost/` |
+| `BACKEND_URL` | Frontend | `http://localhost` |
 
 ### Tests
 
-`mvn test` desde la raíz (o *Run tests* sobre `src/test/java` en IntelliJ).
-Los del frontend se abren en el navegador: ver [Frontend](#frontend).
+`mvn test` desde la raíz (o *Run tests* sobre `src/test/java` en IntelliJ). Incluye los del frontend.
 
 ## Contrato de comunicación (API)
 
@@ -347,15 +355,19 @@ Las rutas marcadas con 🔒 necesitan la cabecera `Authorization: Bearer <token>
 **GameService**
 - `POST /api/games` — crear partida; solo lo usa MatchService.
 - `GET /api/games/{id}` — jugadas guardadas de una partida.
+- `GET /api/games/{id}?format=pgn&white=ana&black=bea&date=2026-12-15` — la misma partida en PGN (`{"pgn":"..."}`). Los nombres y la fecha son opcionales.
+- `GET /api/games/{id}/moves/check?from=e2&to=e4[&promotion=q]` — dice si la jugada es legal (`{"legal":true}`), sin guardarla.
+- `POST /api/games/{id}/moves?from=e2&to=e4[&promotion=q]` — mover en una partida guardada que no se esté jugando en vivo (`409` si lo está).
 - WebSocket `/ws/{gameId}` (el primer mensaje debe ser `AUTH <token>`):
   - El cliente envía `AUTH <token>`, `MOVE e2 e4 [Q]`, `LEGAL e2` y `RESIGN`.
   - El servidor envía `joined` (`role`: `WHITE`, `BLACK` o `SPECTATOR`), `state`, `legal` y `error`.
 
 ## Verificación
 
-Comprobaciones hechas el 13/12/2026 sobre un clon limpio de la rama `master` (`git clone` + `docker compose up --build`), en Windows 11
-con Docker 29.9 y Chrome. Los pasos en la web se ejecutaron con un script que controla el navegador, con tres sesiones de incógnito
-independientes: **ana** (anfitriona), **bea** (rival) y **eva** (espectadora).
+Comprobaciones hechas el 13/12/2026 sobre una copia limpia del repositorio (`git clone` + `docker compose up --build`), en Windows 11
+con Docker y Chrome. Los pasos en la web se ejecutaron con un script que controla el navegador, con tres sesiones de incógnito
+independientes: **ana** (anfitriona), **bea** (rival) y **eva** (espectadora). Los errores que la web no deja provocar (mover una pieza
+a una casilla ilegal, token falso...) se probaron enviando los mensajes directamente.
 
 ### Tests automáticos
 
@@ -366,26 +378,28 @@ independientes: **ana** (anfitriona), **bea** (rival) y **eva** (espectadora).
 | `mvn test`, AuthenticationService | 8 tests, 0 fallos |
 | `mvn test`, PlayerService | 3 tests, 0 fallos |
 | `mvn test`, MatchService | 4 tests, 0 fallos |
-| Página de tests del frontend (`/tests/`) | 9 correctos, 0 fallidos |
+| `mvn test`, Frontend | 22 tests, 0 fallos |
 
 **Dobles de prueba.** Los puertos permiten probar los casos de uso sin red ni ficheros:
 - Backend: `LiveGameServiceTest` sustituye `GameRepository`, `LiveGameNotifier`, `MatchDirectory` y `SessionVerifier` por versiones en memoria.
 - Backend: `RegisterUserOperationTest` usa un `CredentialsGateway` que falla a propósito y comprueba que el alta se deshace.
   `LoginOperationTest` y `RegisterPlayerOperationTest` también usan repositorios en memoria.
-- Frontend: `Frontend/src/tests/` prueba los casos de uso con `MockBackend`, el mismo adaptador que se usa con `?mock`.
+- Frontend: `LiveGameTest`, `LobbyTest` y `WebServerTest` prueban los casos de uso y las páginas con `MockBackend`, el mismo adaptador que se usa con `--mock`.
 
 ### Funcionamiento normal
 
 | Prueba | Resultado |
 |---|---|
-| Arrancar desde el clon limpio | Los siete contenedores arrancan y la web responde en `http://localhost` |
+| Arrancar desde la copia limpia | Los siete contenedores arrancan y la web responde en `http://localhost` |
 | Ana crea una sala y Bea se une con el código | Los dos tableros se abren, Ana con blancas y Bea con negras |
 | Partida completa de 15 jugadas | Ana: *¡Ganas! · Jaque mate*. Bea: *Pierdes · Jaque mate*. La sala pasa a `FINISHED` |
 | Eva entra con *Mirar* | Ve cada jugada en directo como *Espectador* y, al final, *Ganan las Blancas · Jaque mate* |
 | Histórico en *Mis partidas* | Aparece la partida y se puede volver a abrir con su resultado |
 | Persistencia: `docker compose restart game match` | `GET /api/games/{id}` devuelve lo mismo que antes y la partida se abre desde el histórico |
-| Recuperar la contraseña | El enlace sale en `docker compose logs auth` y se puede entrar con la contraseña nueva |
-| Darse de baja | Se cierra la sesión y `GET /api/users/{id}` pasa a devolver 404 |
+| Recuperar la contraseña | El código sale en `docker compose logs auth` y se puede entrar con la contraseña nueva |
+| Darse de baja | La cuenta se borra y se vuelve a la página de acceso |
+| Recargar la página a mitad de partida | La partida sigue donde estaba |
+| Captura | Animación en los tres navegadores y sonido |
 
 ### Casos de error
 
@@ -398,7 +412,7 @@ independientes: **ana** (anfitriona), **bea** (rival) y **eva** (espectadora).
 | Movimiento ilegal | WebSocket: `MOVE e2 e5` | `{"type":"error","message":"El movimiento no es válido."}` |
 | Mover sin tener el turno | WebSocket: `MOVE e7 e5` (negras) | `{"type":"error","message":"No es tu turno."}` |
 | Token falso | WebSocket: `AUTH falso` | `{"type":"error","message":"Sesión no válida o caducada. Vuelve a iniciar sesión."}` |
-| Cerrar la pestaña a mitad de partida | — | El rival ve *¡Ganas! · Un jugador se desconectó* y se guarda `"endReason":"ABANDONED"` |
+| Cerrar la pestaña a mitad de partida | — | A los 10 segundos, el rival ve *¡Ganas! · Un jugador se desconectó* y se guarda `"endReason":"ABANDONED"` |
 
 ### Ejemplos con curl
 
@@ -421,5 +435,6 @@ $ curl http://localhost/api/games/e0865d4a-2871-4df3-ae27-24f4c7081ebd
 - **Los casos de uso devuelven códigos de estado HTTP** en `Response` (por ejemplo, `Response.error(404, ...)`). Es un acoplamiento leve
   con el transporte, aunque no dependen de Javalin: la traducción la hace `OperationHandler`.
 - Las sesiones y el reloj viven en memoria. Si se reinicia AuthenticationService hay que volver a entrar; si se reinicia GameService, las partidas en curso se reanudan desde disco con el reloj de nuevo a 5:00.
-- Recargar la página durante una partida cuenta como desconexión, y por tanto como abandono.
-- `POST /api/games` no exige sesión. Está pensada para uso entre servicios y no debería publicarse sin autenticación en producción.
+- Cerrar la página durante una partida cuenta como abandono si no se vuelve a abrir en 10 segundos.
+- El frontend guarda en memoria quién ha entrado y sus partidas abiertas. Si se reinicia, hay que volver a entrar y las partidas en curso se pierden por abandono.
+- `POST /api/games` y `POST /api/games/{id}/moves` no exigen sesión: quien conozca el id de una partida puede mover en ella. Están pensadas para uso entre servicios o pruebas y no deberían publicarse sin autenticación en producción.
