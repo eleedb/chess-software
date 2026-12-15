@@ -40,6 +40,10 @@ class RestClient {
         this.token = token;
     }
 
+    String token() {
+        return token;
+    }
+
     <T> T get(String path, Class<T> type) {
         return request("GET", path, BodyPublishers.noBody(), type);
     }

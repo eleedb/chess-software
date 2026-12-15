@@ -42,26 +42,26 @@ class HttpBackendTest {
     }
 
     @Test void afterLoginTheRequestsCarryTheToken() {
-        assertThat(backend.login("ana", "secret1234").userId()).isEqualTo("id-ana");
-        assertThat(backend.open()).isEqualTo(new Room("AB12", Room.Status.WAITING, null));
+        assertThat(backend.accounts().login("ana", "secret1234").userId()).isEqualTo("id-ana");
+        assertThat(backend.rooms().open()).isEqualTo(new Room("AB12", Room.Status.WAITING, null));
         assertThat(authorization).isEqualTo("Bearer t-1");
         assertThat(userIp).isEqualTo("10.0.0.7");
     }
 
     @Test void errorsBecomeExceptionsWithTheMessageOfTheServer() {
-        assertThatThrownBy(() -> backend.find("ZZZZ")).isInstanceOf(NotFoundException.class).hasMessage("Room not found");
-        assertThatThrownBy(() -> backend.find("AAAA")).isInstanceOf(UnauthorizedException.class);
-        assertThatThrownBy(() -> backend.find("BBBB")).isInstanceOf(BackendException.class).hasMessage("HTTP error 503");
+        assertThatThrownBy(() -> backend.rooms().find("ZZZZ")).isInstanceOf(NotFoundException.class).hasMessage("Room not found");
+        assertThatThrownBy(() -> backend.rooms().find("AAAA")).isInstanceOf(UnauthorizedException.class);
+        assertThatThrownBy(() -> backend.rooms().find("BBBB")).isInstanceOf(BackendException.class).hasMessage("HTTP error 503");
     }
 
     @Test void asksForThePgnWithNamesAndDate() {
-        assertThat(backend.pgnOf("g-1", "ana & eva", "bea", LocalDate.of(2026, 12, 15))).isEqualTo("1. e4 *");
+        assertThat(backend.rooms().pgnOf("g-1", "ana & eva", "bea", LocalDate.of(2026, 12, 15))).isEqualTo("1. e4 *");
         assertThat(query).isEqualTo("format=pgn&white=ana%20%26%20eva&black=bea&date=2026-12-15");
     }
 
     @Test void explainsThatTheServerIsDown() {
         stop();
-        assertThatThrownBy(() -> backend.find("AB12")).isInstanceOf(BackendException.class)
+        assertThatThrownBy(() -> backend.rooms().find("AB12")).isInstanceOf(BackendException.class)
                 .hasMessageContaining("Cannot connect");
     }
 

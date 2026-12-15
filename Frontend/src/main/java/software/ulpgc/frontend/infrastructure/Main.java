@@ -24,7 +24,7 @@ public class Main {
     private static Function<String, UserSession> httpSession(String backendUrl) {
         return browserIp -> {
             HttpBackend backend = new HttpBackend(backendUrl, browserIp);
-            return new UserSession(backend, backend, backend);
+            return new UserSession(backend.accounts(), backend.rooms(), backend);
         };
     }
 

@@ -152,7 +152,7 @@ Sigue una arquitectura hexagonal ligera:
 | Casos de uso | `architecture/application` | `Lobby` (crear sala, unirse, mirar, histórico), `LiveGame` (elegir casilla, mover, coronar, rendirse; se apoya en `Selection` y `ReceivedState`), `PlayerNames` |
 | Puertos de servicio | `architecture/ports` | `Accounts`, `Rooms`, `LiveGames` (con `GameConnection` y `GameListener`) |
 | Adaptador de entrada: UI | `infrastructure/web` | `WebServer` (rutas), `UserSession` (lo que se recuerda de cada navegador), `AccountPages`, `LobbyPage`, `GamePage`, `BoardHtml`, `GameScreen` |
-| Adaptador de comunicación | `infrastructure/http` | `HttpBackend`, `RestClient`, `WebSocketGameConnection`. Es el único paquete que llama a los servicios. |
+| Adaptador de comunicación | `infrastructure/http` | `HttpBackend` (reúne `HttpAccounts`, `HttpRooms` y la partida en vivo), `RestClient`, `WebSocketGameConnection`. Es el único paquete que llama a los servicios. |
 | Adaptador de prueba | `infrastructure/mock` | `MockBackend`, `MockGame`: todo en memoria, con un rival automático. No aplica las reglas del ajedrez. |
 | Arranque | `infrastructure` | `Main`: elige el adaptador. Es el único sitio que lo conoce. |
 
