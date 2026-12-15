@@ -14,6 +14,8 @@ import software.ulpgc.chess.architecture.operations.AddMoveOperation;
 import software.ulpgc.chess.architecture.operations.CheckMoveOperation;
 import software.ulpgc.chess.architecture.operations.RetrieveGameOperation;
 import software.ulpgc.chess.architecture.ports.LiveGameNotifier;
+import software.ulpgc.chess.infrastructure.adapters.FEN.*;
+import software.ulpgc.chess.infrastructure.adapters.PGN.PgnGameSerializer;
 import software.ulpgc.chess.infrastructure.adapters.persistence.FileGameRepository;
 
 import java.io.IOException;
@@ -119,6 +121,33 @@ class MoveOperationsTest {
     }
 
     private RetrieveGameOperation retrieve() {
-        return new RetrieveGameOperation(games);
+        return new RetrieveGameOperation(games, new PgnGameSerializer(
+                new FenPositionSerializer(new FenBoardSerializer(), new FenStateSerializer())));
+    }
+
+    private Operation.Output pgn(String date) {
+        Map<String, String> input = Map.of("id", GAME, "format", "pgn", "white", "ana \"la reina\"", "black", "bea", "date", date);
+        return retrieve().execute(input::get);
+    }
+
+    @Test void givesThePgnWithPlayersDateAndResult() {
+        games.save(new StoredGame(GAME, List.of("e2e4", "e7e5", "g1f3"), EndReason.TIMEOUT, Color.BLACK));
+        assertThat(((Map<?, ?>) pgn("2026-12-15").body()).get("pgn")).isEqualTo("""
+                [Event "?"]
+                [Site "?"]
+                [Date "2026.12.15"]
+                [Round "?"]
+                [White "ana \\"la reina\\""]
+                [Black "bea"]
+                [Result "0-1"]
+                [Termination "time forfeit"]
+
+                1. e4 e5 2. Nf3 0-1
+                """);
+    }
+
+    @Test void theFormatIsOptionalAndTheDateMustBeValid() {
+        assertThat(retrieve().execute(Map.of("id", GAME)::get).body()).isEqualTo(StoredGame.empty(GAME));
+        assertThat(pgn("ayer").status()).isEqualTo(400);
     }
 }

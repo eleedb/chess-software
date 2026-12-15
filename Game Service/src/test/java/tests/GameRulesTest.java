@@ -5,9 +5,11 @@ import software.ulpgc.chess.architecture.domain.exception.InvalidMoveException;
 import software.ulpgc.chess.architecture.domain.MoveAction;
 import software.ulpgc.chess.architecture.domain.model.*;
 import software.ulpgc.chess.architecture.ports.PositionDeserializer;
+import software.ulpgc.chess.architecture.ports.PositionSerializer;
 import software.ulpgc.chess.architecture.domain.rules.DifferentSquareRule;
 import software.ulpgc.chess.architecture.domain.rules.GameReferee;
 import software.ulpgc.chess.infrastructure.adapters.FEN.*;
+import software.ulpgc.chess.infrastructure.adapters.PGN.PgnGameSerializer;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -114,4 +116,35 @@ class GameRulesTest {
         assertThat(game.board().pieces().keySet().stream().mapToInt(from -> new GameReferee(game).legalTargets(from).size()).sum()).isEqualTo(48);
     }
 
+    private static String pgn(Game game) {
+        PositionSerializer positions = new FenPositionSerializer(new FenBoardSerializer(), new FenStateSerializer());
+        return new PgnGameSerializer(positions).serialize(game);
+    }
+
+    @Test void writesCheckmateInPgn() {
+        Game game = new Game();
+        game = play(game, "f2f3", "e7e5", "g2g4", "d8h4");
+        assertThat(pgn(game)).contains("[Result \"0-1\"]").endsWith("\n\n1. f3 e5 2. g4 Qh4# 0-1\n").doesNotContain("FEN");
+    }
+
+    @Test void writesCapturesCastlingAndEnPassantInPgn() {
+        Game game = new Game();
+        game = play(game, "e2e4", "a7a6", "e4e5", "d7d5", "e5d6", "c7d6", "g1f3", "b8c6", "f1b5", "a6b5", "e1g1");
+        assertThat(pgn(game)).contains("1. e4 a6 2. e5 d5 3. exd6 cxd6 4. Nf3 Nc6 5. Bb5 axb5 6. O-O *");
+    }
+
+    @Test void writesPromotionAndStartingPositionInPgn() {
+        Game game = parse("4k3/8/8/8/8/8/p7/4K3 b - - 0 7");
+        game = play(game, "a2a1q");
+        assertThat(pgn(game)).contains("[SetUp \"1\"]\n[FEN \"4k3/8/8/8/8/8/p7/4K3 b - - 0 7\"]\n").contains("7... a1=Q+ *");
+    }
+
+    @Test void saysWhichPieceMovesInPgnWhenSeveralCould() {
+        Game byFile = parse("4k3/8/8/8/8/8/4K3/R6R w - - 0 1");
+        byFile = play(byFile, "a1d1");
+        assertThat(pgn(byFile)).contains("1. Rad1 *");
+        Game byRank = parse("4k3/8/8/R7/8/8/4K3/R7 w - - 0 1");
+        byRank = play(byRank, "a1a3");
+        assertThat(pgn(byRank)).contains("1. R1a3 *");
+    }
 }

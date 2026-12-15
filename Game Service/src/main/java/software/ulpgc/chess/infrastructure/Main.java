@@ -8,7 +8,11 @@ import software.ulpgc.chess.architecture.operations.CheckMoveOperation;
 import software.ulpgc.chess.architecture.operations.CreateGameOperation;
 import software.ulpgc.chess.architecture.operations.RetrieveGameOperation;
 import software.ulpgc.chess.architecture.ports.GameRepository;
+import software.ulpgc.chess.architecture.ports.GameSerializer;
 import software.ulpgc.chess.infrastructure.adapters.FEN.FenBoardSerializer;
+import software.ulpgc.chess.infrastructure.adapters.FEN.FenPositionSerializer;
+import software.ulpgc.chess.infrastructure.adapters.FEN.FenStateSerializer;
+import software.ulpgc.chess.infrastructure.adapters.PGN.PgnGameSerializer;
 import software.ulpgc.chess.infrastructure.adapters.gateways.HttpMatchDirectory;
 import software.ulpgc.chess.infrastructure.adapters.gateways.HttpSessionVerifier;
 import software.ulpgc.chess.infrastructure.adapters.http.HttpJsonClient;
@@ -34,6 +38,7 @@ public class Main {
 
         Gson gson = new Gson();
         GameRepository games = new FileGameRepository(gamesDir);
+        GameSerializer pgn = new PgnGameSerializer(new FenPositionSerializer(new FenBoardSerializer(), new FenStateSerializer()));
         ServerMessages messages = new ServerMessages(new FenBoardSerializer());
         LiveGameBroadcaster broadcaster = new LiveGameBroadcaster(messages);
         LiveGameService liveGames = new LiveGameService(games,
@@ -44,7 +49,7 @@ public class Main {
 
         Javalin.create(config -> {
             config.routes.post("/api/games", new OperationHandler(new CreateGameOperation(games), gson));
-            config.routes.get("/api/games/{id}", new OperationHandler(new RetrieveGameOperation(games), gson));
+            config.routes.get("/api/games/{id}", new OperationHandler(new RetrieveGameOperation(games, pgn), gson));
             config.routes.get("/api/games/{id}/moves/check", new OperationHandler(new CheckMoveOperation(games), gson));
             config.routes.post("/api/games/{id}/moves", new OperationHandler(new AddMoveOperation(liveGames), gson));
             config.routes.ws("/ws/{gameId}", webChess::configure);
