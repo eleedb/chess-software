@@ -15,15 +15,15 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** El login con los puertos sustituidos por dobles en memoria. */
+/** Login with the ports replaced by in-memory test doubles. */
 class LoginOperationTest {
-    private static final Credential ANA = new Credential("id-ana", "ana", "ana@example.com", "hash:clave1234");
+    private static final Credential ANA = new Credential("id-ana", "ana", "ana@example.com", "hash:secret1234");
 
     private final Map<String, Token> sessions = new HashMap<>();
     private final LoginOperation login = new LoginOperation(new OnlyAna(), new InMemorySessions(), new FakeHasher());
 
     @Test void correctPasswordOpensASession() {
-        Operation.Output output = login("ana", "clave1234");
+        Operation.Output output = login("ana", "secret1234");
 
         assertThat(output.status()).isEqualTo(200);
         assertThat(sessions.values()).singleElement().extracting(Token::userId).isEqualTo("id-ana");
@@ -35,7 +35,7 @@ class LoginOperationTest {
     }
 
     @Test void unknownUserGetsTheSameErrorAsAWrongPassword() {
-        assertThat(login("nadie", "clave1234")).isEqualTo(login("ana", "otra5678"));
+        assertThat(login("nobody", "secret1234")).isEqualTo(login("ana", "otra5678"));
     }
 
     private Operation.Output login(String username, String password) {

@@ -1,4 +1,4 @@
-# Compila con Maven y ejecuta con un JRE ligero. Se construye desde docker-compose.yml.
+# Builds with Maven and runs on a lightweight JRE. Built from docker-compose.yml.
 FROM maven:3.9-eclipse-temurin-25 AS build
 WORKDIR /build
 COPY pom.xml .

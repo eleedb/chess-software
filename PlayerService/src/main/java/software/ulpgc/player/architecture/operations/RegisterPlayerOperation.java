@@ -9,7 +9,7 @@ import software.ulpgc.player.architecture.ports.UserDirectory;
 import java.time.Instant;
 import java.util.Optional;
 
-/** Convierte a un usuario en jugador. Es idempotente: si ya lo era, devuelve el jugador existente. */
+/** Turns a user into a player. It is idempotent: if they already were one, returns the existing player. */
 public class RegisterPlayerOperation implements Operation {
     private final PlayerRepository players;
     private final UserDirectory users;
@@ -24,7 +24,7 @@ public class RegisterPlayerOperation implements Operation {
         String id = input.get("id");
         Optional<Player> existing = players.findById(id);
         if (existing.isPresent()) return Response.ok(existing.get());
-        if (!users.exists(id)) return Response.error(404, "No existe ningún usuario con ese id");
+        if (!users.exists(id)) return Response.error(404, "There is no user with that id");
 
         Player player = new Player(id, Instant.now());
         players.save(player);

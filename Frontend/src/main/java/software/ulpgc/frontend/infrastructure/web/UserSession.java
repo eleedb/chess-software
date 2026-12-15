@@ -9,7 +9,7 @@ import software.ulpgc.frontend.architecture.ports.LiveGames;
 import software.ulpgc.frontend.architecture.ports.Rooms;
 import software.ulpgc.frontend.infrastructure.web.Html.Message;
 
-/** Lo que se recuerda de cada navegador entre una página y la siguiente. */
+/** What is remembered about each browser between one page and the next. */
 public class UserSession {
     private final Accounts accounts;
     private final Rooms rooms;
@@ -47,9 +47,9 @@ public class UserSession {
         waitingRoom = null;
     }
 
-    // ---------- Partida abierta ----------
+    // ---------- Open game ----------
 
-    /** La partida abierta, o null si no hay ninguna. */
+    /** The open game, or null if there is none. */
     GameScreen screen() {
         return screen == null || screen.isClosed() ? null : screen;
     }
@@ -68,13 +68,13 @@ public class UserSession {
         screen = null;
     }
 
-    // ---------- Avisos ----------
+    // ---------- Notices ----------
 
     void show(String text, boolean ok) {
         message = new Message(text, ok);
     }
 
-    /** El aviso pendiente, que se enseña una sola vez. */
+    /** The pending notice, shown only once. */
     Message takeMessage() {
         Message pending = message;
         message = null;

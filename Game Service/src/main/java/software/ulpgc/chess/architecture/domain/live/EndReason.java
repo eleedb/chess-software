@@ -1,6 +1,6 @@
 package software.ulpgc.chess.architecture.domain.live;
 
-/** Formas de terminar una partida en vivo que no dependen de las piezas del tablero. */
+/** Ways of ending a live game that do not depend on the pieces on the board. */
 public enum EndReason {
     RESIGNED, ABANDONED, TIMEOUT
 }

@@ -1,7 +1,7 @@
 package software.ulpgc.match.architecture.ports;
 
-/** Puerto hacia GameService. */
+/** Port to GameService. */
 public interface GameGateway {
-    /** Crea una partida nueva y devuelve su id. */
+    /** Creates a new game and returns its id. */
     String createGame();
 }

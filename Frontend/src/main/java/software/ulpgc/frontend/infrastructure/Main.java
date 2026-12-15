@@ -8,8 +8,8 @@ import software.ulpgc.frontend.infrastructure.web.WebServer;
 import java.util.function.Function;
 
 /**
- * Frontend: un servidor web que genera las páginas en Java. Con el argumento {@code --mock} funciona sin ningún
- * servicio, contra un rival automático. Es el único sitio que elige el adaptador.
+ * Frontend: a web server that generates the pages in Java. With the {@code --mock} argument it works without any
+ * service, against an automatic rival. This is the only place that chooses the adapter.
  */
 public class Main {
     public static void main(String[] args) {
@@ -20,7 +20,7 @@ public class Main {
         new WebServer(mock ? mockSession() : httpSession(backendUrl)).start(port);
     }
 
-    /** Cada navegador tiene su propio adaptador, porque cada uno entra con un usuario distinto. */
+    /** Each browser has its own adapter, because each one logs in as a different user. */
     private static Function<String, UserSession> httpSession(String backendUrl) {
         return browserIp -> {
             HttpBackend backend = new HttpBackend(backendUrl, browserIp);

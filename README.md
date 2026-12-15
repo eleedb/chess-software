@@ -23,7 +23,7 @@ y consultar el histórico de partidas. El servidor comprueba todas las reglas.
 |---|---|
 | ![Sala creada](docs/img/sala-creada.png) | ![Unirse a una sala](docs/img/sala-unirse.png) |
 
-**Histórico.** *Mis partidas* y una partida terminada abierta desde ahí.
+**Histórico.** *My games* y una partida terminada abierta desde ahí.
 
 ![Mis partidas](docs/img/mis-partidas.png)
 
@@ -38,7 +38,7 @@ y consultar el histórico de partidas. El servidor comprueba todas las reglas.
 ### 1. Modo espectador con el mismo código de sala
 
 - **Qué es:** cualquier usuario con cuenta puede ver una partida en directo con el código de la sala, sin ocupar un color.
-- **Dónde se ve:** botón *Mirar* del lobby. En el frontend, `Lobby.watch`. En GameService, `LiveGame.join` sienta como
+- **Dónde se ve:** botón *Watch* del lobby. En el frontend, `Lobby.watch`. En GameService, `LiveGame.join` sienta como
   jugador a quien aparece en el Match y deja a los demás como espectadores (`Seats.watch`).
 - **Por qué encaja:** el ajedrez también se mira, y así una partida se comparte con el mismo código que ya existe.
   Reutiliza la conexión WebSocket y los mensajes `state` de los jugadores, y las reglas del ajedrez no saben que hay espectadores.
@@ -47,7 +47,7 @@ y consultar el histórico de partidas. El servidor comprueba todas las reglas.
 
 - **Qué es:** cada jugador tiene 5 minutos. El reloj no empieza hasta que los dos están conectados,
   y quien se desconecta con la partida empezada la pierde (al cerrar la página hay 10 segundos para volver).
-- **Dónde se ve:** relojes junto al tablero y avisos de *Tiempo agotado* y *Un jugador se desconectó*. En GameService,
+- **Dónde se ve:** relojes junto al tablero y avisos de *Out of time* y *A player disconnected*. En GameService,
   `ChessClock`, `LiveGame.tick`, `LiveGame.leave` y `EndReason` (`TIMEOUT`, `ABANDONED`, `RESIGNED`).
 - **Por qué encaja:** en una partida en línea el rival puede dejar de jugar o irse. Con esto toda partida empezada termina y
   ninguno se queda esperando. Está en `domain/live`, separado de las reglas del ajedrez, que siguen en `domain/rules` y `domain/model`.
@@ -227,22 +227,22 @@ La triple repetición y los 50 movimientos terminan la partida automáticamente,
 
 ## Cómo funciona una partida
 
-1. **Cuenta**: en la web, *Crear cuenta*. RegisterService guarda el perfil y pide a AuthenticationService que guarde la contraseña; si eso falla, deshace el alta. Después se hace login automáticamente. El token de sesión lo guarda el frontend, no el navegador, que solo recibe una cookie.
-2. **Sala**: el anfitrión pulsa *Crear sala* (`POST /api/matches/rooms`) y comparte el código de 4 letras. Juega con blancas.
-3. **Unirse**: el rival escribe el código y pulsa *Jugar* (`POST /api/matches/rooms/{code}/join`). MatchService:
+1. **Cuenta**: en la web, *Create account*. RegisterService guarda el perfil y pide a AuthenticationService que guarde la contraseña; si eso falla, deshace el alta. Después se hace login automáticamente. El token de sesión lo guarda el frontend, no el navegador, que solo recibe una cookie.
+2. **Sala**: el anfitrión pulsa *Create room* (`POST /api/matches/rooms`) y comparte el código de 4 letras. Juega con blancas.
+3. **Unirse**: el rival escribe el código y pulsa *Play* (`POST /api/matches/rooms/{code}/join`). MatchService:
    - registra a ambos como jugadores en PlayerService;
    - crea la partida en GameService;
    - guarda el Match y pone la sala en `PLAYING`.
 
    El anfitrión, que estaba esperando, lo detecta y los dos abren el tablero.
-4. **Jugar**: el frontend abre, para cada usuario, `ws://localhost/ws/{gameId}` y envía como primer mensaje `AUTH <token>` (el token no va en la URL para que no quede en los logs). GameService comprueba el token con AuthenticationService y pregunta a MatchService quién juega esa partida:
+4. **Play**: el frontend abre, para cada usuario, `ws://localhost/ws/{gameId}` y envía como primer mensaje `AUTH <token>` (el token no va en la URL para que no quede en los logs). GameService comprueba el token con AuthenticationService y pregunta a MatchService quién juega esa partida:
    - los dos jugadores ocupan su color;
-   - cualquier otro usuario con sesión entra como **espectador** (botón *Mirar* con el código de la sala).
+   - cualquier otro usuario con sesión entra como **espectador** (botón *Watch* con el código de la sala).
 
    Cada jugada se valida, se guarda en disco y se envía a todos los conectados. El reloj (5 min por jugador) solo corre con los dos conectados.
-5. **Fin**: jaque mate, tablas, rendición, tiempo agotado o desconexión (abandono). El resultado queda guardado en la partida y el frontend cierra la sala (`/finish`). Desde *Mis partidas* se puede volver a abrir cualquier partida para verla, y *Ver PGN* enseña sus movimientos en texto, con jugadores, fecha y resultado.
-6. **Contraseña olvidada**: *He olvidado mi contraseña* genera un código de un solo uso (30 min). En desarrollo no se envían emails: el código aparece en la **consola de AuthenticationService**. Se escribe en la web junto con la contraseña nueva.
-7. **Baja**: *Darme de baja* borra la cuenta y las credenciales. El registro como jugador y sus partidas se conservan.
+5. **Fin**: jaque mate, tablas, rendición, tiempo agotado o desconexión (abandono). El resultado queda guardado en la partida y el frontend cierra la sala (`/finish`). Desde *My games* se puede volver a abrir cualquier partida para verla, y *View PGN* enseña sus movimientos en texto, con jugadores, fecha y resultado.
+6. **Contraseña olvidada**: *Forgot your password?* genera un código de un solo uso (30 min). En desarrollo no se envían emails: el código aparece en la **consola de AuthenticationService**. Se escribe en la web junto con la contraseña nueva.
+7. **Baja**: *Delete my account* borra la cuenta y las credenciales. El registro como jugador y sus partidas se conservan.
 
 ## Requisitos y versión de JDK
 
@@ -392,9 +392,9 @@ a una casilla ilegal, token falso...) se probaron enviando los mensajes directam
 |---|---|
 | Arrancar desde la copia limpia | Los siete contenedores arrancan y la web responde en `http://localhost` |
 | Ana crea una sala y Bea se une con el código | Los dos tableros se abren, Ana con blancas y Bea con negras |
-| Partida completa de 15 jugadas | Ana: *¡Ganas! · Jaque mate*. Bea: *Pierdes · Jaque mate*. La sala pasa a `FINISHED` |
-| Eva entra con *Mirar* | Ve cada jugada en directo como *Espectador* y, al final, *Ganan las Blancas · Jaque mate* |
-| Histórico en *Mis partidas* | Aparece la partida y se puede volver a abrir con su resultado |
+| Partida completa de 15 jugadas | Ana: *You win! · Checkmate*. Bea: *You lose · Checkmate*. La sala pasa a `FINISHED` |
+| Eva entra con *Watch* | Ve cada jugada en directo como *Spectator* y, al final, *Winner: White · Checkmate* |
+| Histórico en *My games* | Aparece la partida y se puede volver a abrir con su resultado |
 | Persistencia: `docker compose restart game match` | `GET /api/games/{id}` devuelve lo mismo que antes y la partida se abre desde el histórico |
 | Recuperar la contraseña | El código sale en `docker compose logs auth` y se puede entrar con la contraseña nueva |
 | Darse de baja | La cuenta se borra y se vuelve a la página de acceso |
@@ -405,14 +405,14 @@ a una casilla ilegal, token falso...) se probaron enviando los mensajes directam
 
 | Caso | Petición | Respuesta |
 |---|---|---|
-| Sin sesión | `POST /api/matches/rooms` sin token | `401` `{"error":"Necesitas iniciar sesión"}` |
-| Sala inexistente | `GET /api/matches/rooms/ZZZZ` | `404` `{"error":"Sala no encontrada"}` |
-| Unirse a tu propia sala | `POST /api/matches/rooms/{code}/join` | `400` `{"error":"No puedes unirte a tu propia sala"}` |
-| Sala llena | `POST /api/matches/rooms/{code}/join` | `409` `{"error":"La sala ya está llena o ha finalizado"}` |
-| Movimiento ilegal | WebSocket: `MOVE e2 e5` | `{"type":"error","message":"El movimiento no es válido."}` |
-| Mover sin tener el turno | WebSocket: `MOVE e7 e5` (negras) | `{"type":"error","message":"No es tu turno."}` |
-| Token falso | WebSocket: `AUTH falso` | `{"type":"error","message":"Sesión no válida o caducada. Vuelve a iniciar sesión."}` |
-| Cerrar la pestaña a mitad de partida | — | A los 10 segundos, el rival ve *¡Ganas! · Un jugador se desconectó* y se guarda `"endReason":"ABANDONED"` |
+| Sin sesión | `POST /api/matches/rooms` sin token | `401` `{"error":"You need to log in"}` |
+| Sala inexistente | `GET /api/matches/rooms/ZZZZ` | `404` `{"error":"Room not found"}` |
+| Unirse a tu propia sala | `POST /api/matches/rooms/{code}/join` | `400` `{"error":"You cannot join your own room"}` |
+| Sala llena | `POST /api/matches/rooms/{code}/join` | `409` `{"error":"The room is already full or has finished"}` |
+| Movimiento ilegal | WebSocket: `MOVE e2 e5` | `{"type":"error","message":"Illegal move."}` |
+| Mover sin tener el turno | WebSocket: `MOVE e7 e5` (negras) | `{"type":"error","message":"It is not your turn."}` |
+| Token falso | WebSocket: `AUTH fake` | `{"type":"error","message":"Invalid or expired session. Please log in again."}` |
+| Cerrar la pestaña a mitad de partida | — | A los 10 segundos, el rival ve *You win! · A player disconnected* y se guarda `"endReason":"ABANDONED"` |
 
 ### Ejemplos con curl
 

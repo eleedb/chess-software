@@ -7,7 +7,7 @@ import software.ulpgc.register.infrastructure.adapters.http.HttpJsonClient;
 
 import java.util.Map;
 
-/** Llama a las rutas internas de AuthenticationService. */
+/** Calls the internal routes of AuthenticationService. */
 public class HttpCredentialsGateway implements CredentialsGateway {
     private final HttpJsonClient auth;
 

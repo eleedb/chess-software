@@ -6,7 +6,7 @@ import software.ulpgc.chess.architecture.domain.model.Move;
 import software.ulpgc.chess.architecture.domain.model.Piece;
 import software.ulpgc.chess.architecture.domain.model.Position;
 
-/** No se puede mover a una casilla ocupada por una pieza propia. */
+/** A piece cannot move to a square occupied by a piece of the same color. */
 public class TargetSquareRule implements Rule {
     private final Board board;
     private final Color turn;

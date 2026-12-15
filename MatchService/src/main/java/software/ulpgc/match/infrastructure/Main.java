@@ -21,7 +21,7 @@ import software.ulpgc.match.infrastructure.adapters.persistence.JsonFileStore;
 
 import java.nio.file.Path;
 
-/** MatchService: salas de espera y relación entre dos jugadores y la partida que juegan. */
+/** MatchService: waiting rooms and the link between two players and the game they play. */
 public class Main {
     public static void main(String[] args) {
         int port = Integer.parseInt(System.getenv().getOrDefault("PORT", "7074"));

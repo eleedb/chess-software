@@ -9,8 +9,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Lo que se guarda de una partida: sus jugadas en notación UCI y, si terminó por rendición, abandono o tiempo,
- * el motivo y el ganador. Todo lo demás se obtiene volviendo a jugar las jugadas.
+ * What is stored about a game: its moves in UCI notation and, if it ended by resignation, abandonment or timeout,
+ * the reason and the winner. Everything else is obtained by replaying the moves.
  */
 public record StoredGame(String id, List<String> moves, EndReason endReason, Color winner) {
 
@@ -18,12 +18,12 @@ public record StoredGame(String id, List<String> moves, EndReason endReason, Col
         return new StoredGame(id, List.of(), null, null);
     }
 
-    /** True si la partida se cerró por rendición, abandono o tiempo. */
+    /** True if the game ended by resignation, abandonment or timeout. */
     public boolean endedOffBoard() {
         return endReason != null;
     }
 
-    /** Vuelve a jugar las jugadas guardadas. */
+    /** Replays the stored moves. */
     public Game replay() {
         Game game = new Game();
         for (String uci : moves) game = new MoveAction(game).execute(Move.fromUci(uci));

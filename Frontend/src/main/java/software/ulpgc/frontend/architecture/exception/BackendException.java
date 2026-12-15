@@ -1,6 +1,6 @@
 package software.ulpgc.frontend.architecture.exception;
 
-/** El servidor ha rechazado la petición o no responde. El mensaje se puede enseñar al usuario. */
+/** The server has rejected the request or does not respond. The message can be shown to the user. */
 public class BackendException extends RuntimeException {
     public BackendException(String message) {
         super(message);

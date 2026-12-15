@@ -5,11 +5,11 @@ import software.ulpgc.chess.architecture.domain.live.LiveGame;
 
 import java.util.Optional;
 
-/** Avisa a los participantes conectados a una partida. La aplicación no sabe que por debajo hay WebSockets. */
+/** Notifies the participants connected to a game. The application does not know there are WebSockets underneath. */
 public interface LiveGameNotifier {
-    /** Confirma al participante que ha entrado y con qué color (vacío si es espectador). */
+    /** Confirms to the participant that they have joined and as which color (empty for a spectator). */
     void joined(String participantId, Optional<Color> color);
 
-    /** Envía el estado de la partida a todos sus participantes. */
+    /** Sends the state of the game to all its participants. */
     void stateChanged(LiveGame game);
 }

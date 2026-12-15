@@ -8,7 +8,7 @@ import software.ulpgc.register.architecture.ports.UserRepository;
 
 import java.util.Optional;
 
-/** Baja de la propia cuenta. El registro como jugador (PlayerService) se conserva a propósito. */
+/** Deletes the user's own account. The player record (PlayerService) is kept on purpose. */
 public class UnregisterUserOperation implements Operation {
     private final UserRepository users;
     private final CredentialsGateway credentials;
@@ -24,8 +24,8 @@ public class UnregisterUserOperation implements Operation {
     public Output execute(Input input) {
         String id = input.get("id");
         Optional<String> requester = sessions.userIdOf(input.get(Input.SESSION_TOKEN));
-        if (requester.isEmpty()) return Response.error(401, "Necesitas iniciar sesión");
-        if (!requester.get().equals(id)) return Response.error(403, "Solo puedes dar de baja tu propia cuenta");
+        if (requester.isEmpty()) return Response.error(401, "You need to log in");
+        if (!requester.get().equals(id)) return Response.error(403, "You can only delete your own account");
 
         credentials.remove(id);
         users.remove(id);

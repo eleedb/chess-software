@@ -3,7 +3,7 @@ package software.ulpgc.frontend.architecture.model;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Dónde está cada pieza, a partir de un FEN. Las casillas se nombran "e4" y las piezas blancas van en mayúscula. */
+/** Where each piece is, read from a FEN. Squares are named like "e4" and white pieces are in upper case. */
 public class Position {
     private final Map<String, Character> pieces = new HashMap<>();
 
@@ -16,7 +16,7 @@ public class Position {
         char file = 'a';
         for (char symbol : row.toCharArray()) {
             if (Character.isDigit(symbol)) {
-                file += symbol - '0'; // un número son casillas vacías
+                file += symbol - '0'; // a number means empty squares
             } else {
                 pieces.put("" + file + rank, symbol);
                 file++;
@@ -24,7 +24,7 @@ public class Position {
         }
     }
 
-    /** Letra de la pieza, o null si la casilla está vacía. */
+    /** Letter of the piece, or null if the square is empty. */
     public Character pieceAt(String square) {
         return pieces.get(square);
     }

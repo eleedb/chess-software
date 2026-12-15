@@ -13,8 +13,8 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * GET /api/games/{id}: la partida guardada. Con {@code format=pgn} devuelve su texto en PGN, con los nombres y la fecha
- * que lleguen en {@code white}, {@code black} y {@code date} (2026-12-15): son datos de otros servicios.
+ * GET /api/games/{id}: the stored game. With {@code format=pgn} it returns its text in PGN, with the names and the date
+ * received in {@code white}, {@code black} and {@code date} (2026-12-15): they belong to other services.
  */
 public class RetrieveGameOperation implements Operation {
     private final GameRepository games;
@@ -29,12 +29,12 @@ public class RetrieveGameOperation implements Operation {
     public Output execute(Input input) {
         try {
             Optional<StoredGame> game = games.load(UUID.fromString(input.get("id")).toString());
-            if (game.isEmpty()) return Response.error(404, "Partida no encontrada");
+            if (game.isEmpty()) return Response.error(404, "Game not found");
             return Response.ok("pgn".equals(input.get("format")) ? pgn(game.get(), input) : game.get());
         } catch (DateTimeParseException e) {
-            return Response.error(400, "Fecha no válida");
+            return Response.error(400, "Invalid date");
         } catch (IllegalArgumentException e) {
-            return Response.error(400, "Id de partida no válido");
+            return Response.error(400, "Invalid game id");
         }
     }
 

@@ -22,16 +22,16 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 
 /**
- * Las rutas de la web. Las GET enseñan una página; las POST hacen algo y después mandan a otra página.
- * Cada navegador tiene su {@link UserSession}, que se encuentra con una cookie.
+ * The web routes. GET routes show a page; POST routes do something and then redirect to another page.
+ * Each browser has its own {@link UserSession}, which is found through a cookie.
  */
 public class WebServer {
-    private static final int SESSION_SECONDS = 12 * 60 * 60; // lo mismo que dura el token
+    private static final int SESSION_SECONDS = 12 * 60 * 60; // as long as the token lasts
     private static final Set<String> THEMES = Set.of("t-classic", "t-green", "t-blue", "t-night");
 
     private final Function<String, UserSession> newSession;
 
-    /** @param newSession crea la sesión de un navegador nuevo a partir de su dirección IP */
+    /** @param newSession creates the session of a new browser from its IP address */
     public WebServer(Function<String, UserSession> newSession) {
         this.newSession = newSession;
     }
@@ -48,7 +48,7 @@ public class WebServer {
         }).start(port);
     }
 
-    /** La cookie no se puede leer con JavaScript ni se envía desde otras webs. */
+    /** The cookie cannot be read from JavaScript and is not sent from other sites. */
     private static SessionHandler sessionHandler() {
         SessionHandler handler = new SessionHandler();
         handler.setHttpOnly(true);
@@ -57,7 +57,7 @@ public class WebServer {
         return handler;
     }
 
-    // ---------- Cuenta ----------
+    // ---------- Account ----------
 
     private void accountRoutes(RoutesConfig routes) {
         routes.get("/login", ctx -> show(ctx, AccountPages::login));
@@ -77,7 +77,7 @@ public class WebServer {
         routes.post("/reset", ctx -> {
             UserSession session = session(ctx);
             session.accounts().resetPassword(field(ctx, "code"), ctx.formParam("password"));
-            session.show("Contraseña cambiada. Ya puedes entrar.", true);
+            session.show("Password changed. You can log in now.", true);
             ctx.redirect("/login");
         });
         routes.post("/logout", ctx -> {
@@ -90,7 +90,7 @@ public class WebServer {
             UserSession session = session(ctx);
             session.accounts().delete(session.user().userId());
             session.logout();
-            session.show("Tu cuenta se ha eliminado.", true);
+            session.show("Your account has been deleted.", true);
             ctx.redirect("/login");
         }));
     }
@@ -98,7 +98,7 @@ public class WebServer {
     private void login(Context ctx) {
         UserSession session = session(ctx);
         User user = session.accounts().login(field(ctx, "username"), ctx.formParam("password"));
-        ctx.req().changeSessionId(); // una cookie anterior al login deja de valer
+        ctx.req().changeSessionId(); // a cookie from before the login is no longer valid
         session.login(user);
         ctx.redirect("/");
     }
@@ -108,7 +108,7 @@ public class WebServer {
         ctx.html(page.apply(session.theme(), session.takeMessage()));
     }
 
-    // ---------- Lobby y salas ----------
+    // ---------- Lobby and rooms ----------
 
     private void lobbyRoutes(RoutesConfig routes) {
         routes.get("/", withUser(ctx -> {
@@ -139,7 +139,7 @@ public class WebServer {
         }));
     }
 
-    /** La página de espera se recarga sola: cuando el rival ya ha entrado, se pasa a la partida. */
+    /** The waiting page reloads itself: once the rival has joined, it moves on to the game. */
     private void waitForRival(Context ctx) {
         UserSession session = session(ctx);
         String code = session.waitingRoom();
@@ -162,7 +162,7 @@ public class WebServer {
         ctx.redirect("/game");
     }
 
-    // ---------- Partida ----------
+    // ---------- Game ----------
 
     private void gameRoutes(RoutesConfig routes) {
         routes.get("/game", withUser(ctx -> {
@@ -192,7 +192,7 @@ public class WebServer {
         else browser.close();
     }
 
-    // ---------- Ayudas ----------
+    // ---------- Helpers ----------
 
     private UserSession session(Context ctx) {
         UserSession session = ctx.sessionAttribute("user");
@@ -208,7 +208,7 @@ public class WebServer {
         return Optional.ofNullable(ctx.formParam(name)).orElse("").trim();
     }
 
-    /** Páginas para las que hay que haber entrado. */
+    /** Pages that require being logged in. */
     private Handler withUser(Consumer<Context> action) {
         return ctx -> {
             if (session(ctx).user() == null) ctx.redirect("/login");
@@ -216,7 +216,7 @@ public class WebServer {
         };
     }
 
-    /** Acciones del tablero: responden 204 (sin contenido) y el cambio llega a la página por SSE. */
+    /** Board actions: they answer 204 (no content) and the change reaches the page over SSE. */
     private Handler withGame(BiConsumer<Context, GameScreen> action) {
         return ctx -> {
             GameScreen screen = session(ctx).screen();
@@ -225,7 +225,7 @@ public class WebServer {
         };
     }
 
-    /** Contraseña incorrecta, o sesión caducada en cualquier otra página. */
+    /** Wrong password, or expired session on any other page. */
     private void onUnauthorized(UnauthorizedException error, Context ctx) {
         UserSession session = session(ctx);
         session.logout();
@@ -233,7 +233,7 @@ public class WebServer {
         ctx.redirect("/login");
     }
 
-    /** Vuelve a la misma página de acceso, o al lobby, con el mensaje de error. */
+    /** Returns to the same access page, or to the lobby, with the error message. */
     private void onError(BackendException error, Context ctx) {
         UserSession session = session(ctx);
         session.show(error.getMessage(), false);
@@ -243,7 +243,7 @@ public class WebServer {
         }
         session.waitIn(null);
         if (ctx.path().equals("/")) ctx.html(LobbyPage.lobby(session.theme(), session.user().username(),
-                List.of(), session.takeMessage())); // no se ha podido cargar el histórico
+                List.of(), session.takeMessage())); // the history could not be loaded
         else ctx.redirect("/");
     }
 }

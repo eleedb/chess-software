@@ -8,7 +8,7 @@ import software.ulpgc.chess.architecture.ports.GameRepository;
 import java.util.Map;
 import java.util.UUID;
 
-/** Crea una partida vacía. La llama MatchService cuando empieza un Match. */
+/** Creates an empty game. MatchService calls it when a Match starts. */
 public class CreateGameOperation implements Operation {
     private final GameRepository games;
 

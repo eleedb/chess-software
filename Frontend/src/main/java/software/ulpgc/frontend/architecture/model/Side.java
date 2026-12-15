@@ -1,7 +1,7 @@
 package software.ulpgc.frontend.architecture.model;
 
 public enum Side {
-    WHITE("Blancas"), BLACK("Negras");
+    WHITE("White"), BLACK("Black");
 
     private final String label;
 

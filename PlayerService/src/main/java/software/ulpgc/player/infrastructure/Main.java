@@ -17,7 +17,7 @@ import software.ulpgc.player.infrastructure.adapters.persistence.JsonFileStore;
 
 import java.nio.file.Path;
 
-/** PlayerService: registro permanente de los usuarios que han jugado alguna partida. */
+/** PlayerService: permanent record of the users who have played a game. */
 public class Main {
     public static void main(String[] args) {
         int port = Integer.parseInt(System.getenv().getOrDefault("PORT", "7073"));

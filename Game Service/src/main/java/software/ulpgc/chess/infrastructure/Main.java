@@ -26,7 +26,7 @@ import java.nio.file.Path;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
-/** GameService: reglas del ajedrez y partidas en vivo por WebSocket. */
+/** GameService: rules of chess and live games over WebSocket. */
 public class Main {
     private static final int SECONDS_PER_PLAYER = 5 * 60;
 

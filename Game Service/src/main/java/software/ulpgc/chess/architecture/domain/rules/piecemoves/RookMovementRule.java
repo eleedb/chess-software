@@ -6,7 +6,7 @@ import software.ulpgc.chess.architecture.domain.model.PieceType;
 import software.ulpgc.chess.architecture.domain.model.Position;
 import software.ulpgc.chess.architecture.domain.rules.Rule;
 
-/** La torre se mueve en línea recta, sin saltar piezas. */
+/** The rook moves in a straight line, without jumping over pieces. */
 public class RookMovementRule implements Rule {
     private final Board board;
 

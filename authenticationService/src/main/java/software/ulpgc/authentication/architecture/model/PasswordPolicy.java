@@ -1,7 +1,7 @@
 package software.ulpgc.authentication.architecture.model;
 
 public final class PasswordPolicy {
-    public static final String REQUIREMENTS = "La contraseña debe tener entre 8 y 128 caracteres, con letras y números";
+    public static final String REQUIREMENTS = "The password must have between 8 and 128 characters, with letters and numbers";
 
     private PasswordPolicy() {}
 

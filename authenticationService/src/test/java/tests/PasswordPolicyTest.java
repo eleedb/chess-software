@@ -16,6 +16,6 @@ class PasswordPolicyTest {
 
     @Test void rejectsPasswordsWithoutLettersOrWithoutNumbers() {
         assertThat(PasswordPolicy.isValid("12345678")).isFalse();
-        assertThat(PasswordPolicy.isValid("solamenteletras")).isFalse();
+        assertThat(PasswordPolicy.isValid("onlyletters")).isFalse();
     }
 }

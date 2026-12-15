@@ -6,7 +6,7 @@ import software.ulpgc.chess.architecture.domain.model.PieceType;
 import software.ulpgc.chess.architecture.domain.model.Position;
 import software.ulpgc.chess.architecture.domain.rules.Rule;
 
-/** El caballo se mueve en L y puede saltar sobre otras piezas. */
+/** The knight moves in an L shape and can jump over other pieces. */
 public class KnightMovementRule implements Rule {
     private final Board board;
 

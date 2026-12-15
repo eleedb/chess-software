@@ -14,7 +14,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.Predicate;
 
-/** Colección clave-valor guardada en un fichero JSON. Se mantiene en memoria y se reescribe en cada cambio. */
+/** Key-value collection stored in a JSON file. It is kept in memory and rewritten on every change. */
 public class JsonFileStore<T> {
     private final Path file;
     private final Gson gson;

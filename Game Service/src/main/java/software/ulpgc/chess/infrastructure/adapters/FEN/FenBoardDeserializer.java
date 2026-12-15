@@ -37,7 +37,7 @@ public class FenBoardDeserializer implements BoardDeserializer {
 
     private Map<Square, Piece> piecesIn(String[] ranks) {
         Map<Square, Piece> map = new HashMap<>();
-        if (ranks.length != 8) throw new IllegalArgumentException("Un tablero FEN debe tener 8 filas. Recibidas: " + ranks.length);
+        if (ranks.length != 8) throw new IllegalArgumentException("A FEN board must have 8 ranks. Received: " + ranks.length);
         int rankNumber = 8;
         for (String rank : ranks){
             map.putAll(piecesIn(rankNumber, rank.toCharArray()));
@@ -53,15 +53,15 @@ public class FenBoardDeserializer implements BoardDeserializer {
             if(Character.isDigit(character)){
                 fileNumber += Character.getNumericValue(character);
             } else {
-                if (fileNumber > 8) throw new IllegalArgumentException("Fila FEN con más de 8 casillas: " + new String(rankChars));
+                if (fileNumber > 8) throw new IllegalArgumentException("FEN rank with more than 8 squares: " + new String(rankChars));
                 Square square = Square.of(fileNumber, rank);
                 Piece piece = fen_pieces.get(character);
-                if (piece == null) { throw new IllegalArgumentException("Carácter FEN inválido: " + character); }
+                if (piece == null) { throw new IllegalArgumentException("Invalid FEN character: " + character); }
                 map.put(square, piece);
                 fileNumber++;
             }
         }
-        if (fileNumber != 9) throw new IllegalArgumentException("Cada fila FEN debe sumar 8 casillas: " + new String(rankChars));
+        if (fileNumber != 9) throw new IllegalArgumentException("Each FEN rank must add up to 8 squares: " + new String(rankChars));
         return map;
     }
 }

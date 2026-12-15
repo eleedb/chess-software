@@ -7,8 +7,8 @@ import java.util.List;
 import java.util.stream.Stream;
 
 /**
- * Cada pieza se mueve según su tipo: la jugada es legal si la permite alguna de las reglas de {@code piecemoves}.
- * Para añadir un movimiento basta con crear su regla y ponerla en la lista que le corresponda.
+ * Each piece moves according to its type: the move is legal if any of the {@code piecemoves} rules allows it.
+ * To add a movement, just create its rule and put it in the corresponding list.
  */
 public class PieceMovementRule implements Rule {
     private final List<Rule> rules;
@@ -22,9 +22,9 @@ public class PieceMovementRule implements Rule {
         return rules.stream().anyMatch(rule -> rule.isLegal(move));
     }
 
-    /** Si alguna pieza de {@code attacker} podría capturar en esa casilla (sin mirar si deja a su rey en jaque). */
+    /** Whether any piece of {@code attacker} could capture on that square (ignoring whether it leaves its own king in check). */
     public static boolean isAttacked(Board board, Square square, Color attacker) {
-        // Con una pieza rival en la casilla, los peones cuentan por su captura en diagonal y no por su avance
+        // With an enemy piece on the square, pawns count for their diagonal capture and not for their advance
         Board target = board.with(square, Piece.of(attacker.opposite(), PieceType.PAWN));
         List<Rule> rules = standardRules(new Position(target, State.initial(), attacker));
         return target.pieces().entrySet().stream()
@@ -47,7 +47,7 @@ public class PieceMovementRule implements Rule {
                 new KingMovementRule(position));
     }
 
-    /** Las que no sirven para atacar una casilla. */
+    /** Those that cannot be used to attack a square. */
     private static List<Rule> specialRules(Position position) {
         return List.of(
                 new CastlingRule(position),

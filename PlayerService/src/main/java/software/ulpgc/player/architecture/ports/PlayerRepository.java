@@ -5,7 +5,7 @@ import software.ulpgc.player.architecture.model.Player;
 import java.util.List;
 import java.util.Optional;
 
-/** Solo altas y consultas: los jugadores no se borran nunca. */
+/** Only additions and queries: players are never deleted. */
 public interface PlayerRepository {
     Optional<Player> findById(String id);
 

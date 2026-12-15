@@ -8,7 +8,7 @@ import software.ulpgc.match.architecture.ports.SessionVerifier;
 
 import java.util.Optional;
 
-/** Cierra la sala (la partida ha terminado o el anfitrión cancela). Solo pueden hacerlo sus jugadores. */
+/** Closes the room (the game is over or the host cancels). Only its players can do it. */
 public class FinishRoomOperation implements Operation {
     private final RoomRepository rooms;
     private final SessionVerifier sessions;
@@ -21,12 +21,12 @@ public class FinishRoomOperation implements Operation {
     @Override
     public Output execute(Input input) {
         Optional<String> player = sessions.userIdOf(input.get(Input.SESSION_TOKEN));
-        if (player.isEmpty()) return Response.error(401, "Necesitas iniciar sesión");
+        if (player.isEmpty()) return Response.error(401, "You need to log in");
 
         synchronized (rooms) {
             Optional<Room> room = rooms.findByCode(input.get("code"));
-            if (room.isEmpty()) return Response.error(404, "Sala no encontrada");
-            if (!room.get().hasPlayer(player.get())) return Response.error(403, "Solo los jugadores de la sala pueden cerrarla");
+            if (room.isEmpty()) return Response.error(404, "Room not found");
+            if (!room.get().hasPlayer(player.get())) return Response.error(403, "Only the players in the room can close it");
 
             Room finished = room.get().finish();
             rooms.save(finished);

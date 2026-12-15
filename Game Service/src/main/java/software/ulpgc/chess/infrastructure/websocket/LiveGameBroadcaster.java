@@ -9,7 +9,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Implementa los avisos de la partida enviando mensajes por las conexiones WebSocket abiertas. */
+/** Implements the game notifications by sending messages through the open WebSocket connections. */
 public class LiveGameBroadcaster implements LiveGameNotifier {
     private final Map<String, WsContext> connections = new ConcurrentHashMap<>();
     private final ServerMessages messages;
@@ -39,11 +39,11 @@ public class LiveGameBroadcaster implements LiveGameNotifier {
 
     private void send(String participantId, String message) {
         WsContext connection = connections.get(participantId);
-        if (connection == null) return; // se acaba de desconectar
+        if (connection == null) return; // it has just disconnected
         try {
             connection.send(message);
         } catch (RuntimeException closedMeanwhile) {
-            // el siguiente aviso ya no la encontrará
+            // the next notification will no longer find it
         }
     }
 }

@@ -15,6 +15,6 @@ public class RetrieveRoomOperation implements Operation {
     public Output execute(Input input) {
         return rooms.findByCode(input.get("code"))
                 .<Output>map(Response::ok)
-                .orElse(Response.error(404, "Sala no encontrada"));
+                .orElse(Response.error(404, "Room not found"));
     }
 }

@@ -10,7 +10,7 @@ import software.ulpgc.frontend.infrastructure.mock.MockBackend;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** La partida en vivo con MockBackend, sin red ni páginas. */
+/** The live game with MockBackend, with no network or pages. */
 class LiveGameTest {
     private final MockBackend backend = new MockBackend(0);
     private final FakeView view = new FakeView();
@@ -32,7 +32,7 @@ class LiveGameTest {
         assertThat(game.selected()).isEqualTo("e2");
         game.select("e4");
         assertThat(game.position().pieceAt("e4")).isEqualTo('P');
-        assertThat(game.state().history()).hasSize(2).startsWith("e2e4"); // el rival ya ha contestado
+        assertThat(game.state().history()).hasSize(2).startsWith("e2e4"); // the rival has already replied
         assertThat(game.selected()).isNull();
     }
 
@@ -47,7 +47,7 @@ class LiveGameTest {
         game.select("a2");
         game.select("a8");
         assertThat(game.isPromoting()).isTrue();
-        assertThat(game.state().history()).isEmpty(); // aún no ha movido
+        assertThat(game.state().history()).isEmpty(); // has not moved yet
         game.promote("N");
         assertThat(game.position().pieceAt("a8")).isEqualTo('N');
         assertThat(game.state().history()).startsWith("a2a8n");
@@ -65,17 +65,17 @@ class LiveGameTest {
         game.resign();
         assertThat(game.state().winner()).isEqualTo(Side.BLACK);
         for (int i = 0; i < 100 && backend.find("MOCK").status() != Room.Status.FINISHED; i++) Thread.sleep(20);
-        assertThat(backend.find("MOCK").status()).isEqualTo(Room.Status.FINISHED); // se cierra en segundo plano
+        assertThat(backend.find("MOCK").status()).isEqualTo(Room.Status.FINISHED); // it is closed in the background
     }
 
     @Test void anErrorBeforeJoiningMeansRejected() {
         LiveGame other = new LiveGame(backend, null);
         FakeView otherView = new FakeView();
         other.enter((gameId, listener) -> {
-            listener.onError("Sesión no válida");
+            listener.onError("Invalid session");
             return null;
-        }, "partida", otherView);
-        assertThat(otherView.rejected).isEqualTo("Sesión no válida");
+        }, "game", otherView);
+        assertThat(otherView.rejected).isEqualTo("Invalid session");
         assertThat(otherView.error).isNull();
     }
 

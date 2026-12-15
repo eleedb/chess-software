@@ -14,7 +14,7 @@ import java.net.http.HttpResponse.BodyHandlers;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 
-/** Cliente HTTP con el que los adaptadores llaman a otros servicios. */
+/** HTTP client the adapters use to call other services. */
 public class HttpJsonClient {
     private static final Duration TIMEOUT = Duration.ofSeconds(5);
 

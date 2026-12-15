@@ -6,7 +6,7 @@ import software.ulpgc.chess.architecture.ports.BoardSerializer;
 import software.ulpgc.chess.architecture.ports.PositionSerializer;
 import software.ulpgc.chess.architecture.ports.StateSerializer;
 
-/** Escribe el FEN completo: piezas, turno, enroques, captura al paso y contadores. */
+/** Writes the full FEN: pieces, turn, castling, en passant and counters. */
 public class FenPositionSerializer implements PositionSerializer {
     private final BoardSerializer boardSerializer;
     private final StateSerializer stateSerializer;

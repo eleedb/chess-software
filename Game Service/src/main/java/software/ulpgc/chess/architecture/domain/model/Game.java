@@ -5,9 +5,9 @@ import java.util.Iterator;
 import java.util.List;
 
 /**
- * Una partida de ajedrez: sus jugadas y las posiciones por las que ha pasado. Al recorrerla se obtienen las jugadas en orden.
- * Es inmutable: {@link #add} devuelve una partida nueva. No conoce las reglas: para mover se usa
- * {@link software.ulpgc.chess.architecture.domain.MoveAction}, y para saber cómo va la partida, {@link software.ulpgc.chess.architecture.domain.rules.GameReferee}.
+ * A chess game: its moves and the positions it has gone through. Iterating over it gives the moves in order.
+ * It is immutable: {@link #add} returns a new game. It does not know the rules: to move, use
+ * {@link software.ulpgc.chess.architecture.domain.MoveAction}, and to know how the game stands, {@link software.ulpgc.chess.architecture.domain.rules.GameReferee}.
  */
 public final class Game implements Iterable<Move> {
     private final List<Move> moves;
@@ -26,7 +26,7 @@ public final class Game implements Iterable<Move> {
         this.positions = positions;
     }
 
-    /** La partida que resulta de añadir esta jugada. No la valida: de eso se encarga MoveAction. */
+    /** The game that results from adding this move. It does not validate it: MoveAction takes care of that. */
     public Game add(Move move) {
         return new Game(append(moves, move), append(positions, position().after(move)));
     }
@@ -36,7 +36,7 @@ public final class Game implements Iterable<Move> {
         return moves.iterator();
     }
 
-    /** Cuántas veces se ha dado la posición actual, contando esta. */
+    /** How many times the current position has occurred, including this one. */
     public long timesCurrentPositionSeen() {
         return positions.stream().filter(position()::isRepetitionOf).count();
     }

@@ -1,7 +1,7 @@
 package software.ulpgc.match.architecture.ports;
 
-/** Puerto hacia PlayerService. */
+/** Port to PlayerService. */
 public interface PlayerGateway {
-    /** Registra al usuario como jugador (si ya lo era, no hace nada). */
+    /** Registers the user as a player (does nothing if they already were one). */
     void ensurePlayer(String userId);
 }

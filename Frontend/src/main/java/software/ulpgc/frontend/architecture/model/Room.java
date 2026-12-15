@@ -1,6 +1,6 @@
 package software.ulpgc.frontend.architecture.model;
 
-/** Sala de espera. {@code matchId} es null hasta que entra el rival. */
+/** Waiting room. {@code matchId} is null until the rival joins. */
 public record Room(String code, Status status, String matchId) {
     public enum Status { WAITING, PLAYING, FINISHED }
 }

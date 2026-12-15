@@ -2,7 +2,7 @@ package software.ulpgc.chess.architecture.ports;
 
 import java.util.Optional;
 
-/** Qué usuario hay detrás de un token de sesión (vacío si no hay sesión válida). */
+/** Which user is behind a session token (empty if there is no valid session). */
 public interface SessionVerifier {
     Optional<String> userIdOf(String sessionToken);
 }

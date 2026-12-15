@@ -14,7 +14,7 @@ import java.net.http.HttpResponse.BodyHandlers;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 
-/** Cliente HTTP del GameService. Las rutas coinciden con las que registra infrastructure.Main. */
+/** HTTP client for GameService. The routes match those registered by infrastructure.Main. */
 public class GameServiceClient {
     public record Reply(int status, String body) {
         public boolean ok() { return status >= 200 && status < 300; }
@@ -29,7 +29,7 @@ public class GameServiceClient {
         this.baseUrl = baseUrl.endsWith("/") ? baseUrl.substring(0, baseUrl.length() - 1) : baseUrl;
     }
 
-    /** POST /api/games  ->  devuelve el id de la nueva partida */
+    /** POST /api/games  ->  returns the id of the new game */
     public String create() throws IOException, InterruptedException {
         HttpRequest request = HttpRequest.newBuilder(URI.create(baseUrl + "/api/games"))
                 .timeout(Duration.ofSeconds(10))

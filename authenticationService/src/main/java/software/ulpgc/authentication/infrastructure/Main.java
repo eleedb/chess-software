@@ -17,7 +17,7 @@ import software.ulpgc.authentication.infrastructure.adapters.security.Pbkdf2Pass
 
 import java.nio.file.Path;
 
-/** AuthenticationService. Las rutas /internal/** solo las usan otros servicios: nginx no las publica. */
+/** AuthenticationService. The /internal/** routes are only used by other services: nginx does not publish them. */
 public class Main {
     public static void main(String[] args) {
         int port = Integer.parseInt(System.getenv().getOrDefault("PORT", "7072"));
@@ -38,6 +38,12 @@ public class Main {
         Operation registerCredentials = new RegisterCredentialsOperation(credentials, hasher);
         Operation removeCredentials = new RemoveCredentialsOperation(credentials, sessions, resetTokens);
 
+        startJavalin(login, gson, logout, verify, forgot, reset, registerCredentials, removeCredentials, port);
+    }
+
+    private static void startJavalin(Operation login, Gson gson, Operation logout, Operation verify,
+                                     Operation forgot, Operation reset, Operation registerCredentials,
+                                     Operation removeCredentials, int port) {
         Javalin.create(config -> {
             config.routes.post("/api/auth/login", new OperationHandler(login, gson));
             config.routes.post("/api/auth/logout", new OperationHandler(logout, gson));

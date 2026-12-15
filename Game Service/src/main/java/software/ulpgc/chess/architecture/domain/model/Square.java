@@ -10,10 +10,10 @@ public record Square(File file, Rank rank) {
 
     public static Square from(String square){
         if (square == null || square.length() != 2)
-            throw new IllegalArgumentException("Casilla no válida: " + square);
+            throw new IllegalArgumentException("Invalid square: " + square);
         File file = File.from(Character.toLowerCase(square.charAt(0)));
         Rank rank = Rank.from(square.charAt(1));
-        if (file == null || rank == null) throw new IllegalArgumentException("Casilla no válida: " + square);
+        if (file == null || rank == null) throw new IllegalArgumentException("Invalid square: " + square);
         return new Square(file, rank);
     }
     public static Square of(int i, int j) {

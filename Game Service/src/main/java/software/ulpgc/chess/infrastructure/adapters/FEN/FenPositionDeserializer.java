@@ -36,25 +36,25 @@ public class FenPositionDeserializer implements PositionDeserializer {
     private static void checkKings(Board board) {
         for (Piece king : new Piece[]{Piece.WhiteKing, Piece.BlackKing})
             if (board.pieces().values().stream().filter(piece -> piece == king).count() != 1)
-                throw new IllegalArgumentException("Un FEN válido debe tener un rey de cada color.");
+                throw new IllegalArgumentException("A valid FEN must have one king of each color.");
     }
 
     private static Color turnOf(String part) {
         return switch (part) {
             case "w" -> Color.WHITE;
             case "b" -> Color.BLACK;
-            default -> throw new IllegalArgumentException("Turno FEN inválido: " + part);
+            default -> throw new IllegalArgumentException("Invalid FEN turn: " + part);
         };
     }
 
     private static String[] checkFen(String fen) {
         if (fen == null || fen.isBlank()) {
-            throw new IllegalArgumentException("La cadena FEN no puede estar vacía.");
+            throw new IllegalArgumentException("The FEN string cannot be empty.");
         }
 
         String[] parts = fen.trim().split("\\s+");
         if (parts.length != 6) {
-            throw new IllegalArgumentException("Un FEN válido debe contener exactamente 6 campos. Recibidos: " + parts.length);
+            throw new IllegalArgumentException("A valid FEN must contain exactly 6 fields. Received: " + parts.length);
         }
         return parts;
     }

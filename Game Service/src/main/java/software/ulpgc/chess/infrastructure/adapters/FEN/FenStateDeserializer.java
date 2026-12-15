@@ -8,11 +8,11 @@ public class FenStateDeserializer implements StateDeserializer {
 
     @Override
     public State deserialize(String fenStatePart) {
-        // Formato esperado de la sección FEN: "KQkq e3 0 1" o similar
+        // Expected format of the FEN section: "KQkq e3 0 1" or similar
         String[] parts = fenStatePart.trim().split("\\s+");
 
         if (parts.length < 4) {
-            throw new IllegalArgumentException("Cadena FEN de estado inválida: " + fenStatePart);
+            throw new IllegalArgumentException("Invalid FEN state string: " + fenStatePart);
         }
 
         String castlingPart = parts[0];

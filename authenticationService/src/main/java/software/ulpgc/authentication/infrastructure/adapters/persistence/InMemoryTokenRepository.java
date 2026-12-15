@@ -7,7 +7,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
-/** Los tokens viven en memoria: si el servicio se reinicia, hay que volver a iniciar sesión. */
+/** Tokens live in memory: if the service restarts, users have to log in again. */
 public class InMemoryTokenRepository implements TokenRepository {
     private final Map<String, Token> tokens = new HashMap<>();
 

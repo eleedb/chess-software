@@ -6,7 +6,7 @@ import com.google.gson.JsonParser;
 import io.javalin.http.Context;
 import software.ulpgc.player.architecture.Operation;
 
-/** Busca cada dato en la ruta, la query o el cuerpo JSON. El token de sesión sale de "Authorization: Bearer ...". */
+/** Looks up each value in the path, the query or the JSON body. The session token comes from "Authorization: Bearer ...". */
 public class JavalinContextInput implements Operation.Input {
     private final Context context;
     private JsonObject body;

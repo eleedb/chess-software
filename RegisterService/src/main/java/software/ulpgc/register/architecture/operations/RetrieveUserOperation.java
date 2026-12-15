@@ -6,7 +6,7 @@ import software.ulpgc.register.architecture.ports.UserRepository;
 
 import java.util.Map;
 
-/** Perfil público de un usuario (sin el email). */
+/** Public profile of a user (without the email). */
 public class RetrieveUserOperation implements Operation {
     private final UserRepository users;
 
@@ -21,6 +21,6 @@ public class RetrieveUserOperation implements Operation {
                         "id", user.id(),
                         "username", user.username(),
                         "registeredAt", user.registeredAt().toString())))
-                .orElse(Response.error(404, "Usuario no encontrado"));
+                .orElse(Response.error(404, "User not found"));
     }
 }

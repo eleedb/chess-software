@@ -18,7 +18,7 @@ import java.util.Map;
 
 import static software.ulpgc.frontend.infrastructure.http.RestClient.encode;
 
-/** Adaptador real: implementa los tres puertos con la API REST y el WebSocket, siempre a través de nginx. */
+/** Real adapter: implements the three ports with the REST API and the WebSocket, always through nginx. */
 public class HttpBackend implements Accounts, Rooms, LiveGames {
     private static final Map<String, String> EMPTY = Map.of();
 
@@ -43,7 +43,7 @@ public class HttpBackend implements Accounts, Rooms, LiveGames {
     private final RestClient client;
     private volatile String token;
 
-    /** @param userIp IP del usuario, para que nginx limite las peticiones de cada uno por separado */
+    /** @param userIp the user's IP, so that nginx limits each user's requests separately */
     public HttpBackend(String baseUrl, String userIp) {
         this.baseUrl = baseUrl.replaceAll("/+$", "");
         this.client = new RestClient(this.baseUrl, userIp, HTTP);

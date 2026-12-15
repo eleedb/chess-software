@@ -12,19 +12,19 @@ import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 
 /**
- * La partida que un usuario tiene abierta en el navegador. Cuando algo cambia, envía los trozos nuevos de la página
- * por SSE (Server-Sent Events: una conexión por la que el servidor puede escribir al navegador cuando quiera).
- * El candado es siempre {@code game}, así cada envío sale con un estado coherente y en orden.
+ * The game a user has open in the browser. When something changes, it sends the new fragments of the page
+ * over SSE (Server-Sent Events: a connection through which the server can write to the browser at any time).
+ * The lock is always {@code game}, so every update is sent with a consistent state and in order.
  */
 class GameScreen implements LiveGame.View {
-    /** Tiempo para recargar la página sin perder la partida; pasado ese tiempo, se abandona. */
+    /** Time allowed to reload the page without losing the game; after that, the game is abandoned. */
     private static final int SECONDS_TO_RECONNECT = 10;
     private static final ScheduledExecutorService TIMER =
             Executors.newScheduledThreadPool(2, Thread.ofPlatform().daemon().factory());
 
     private final LiveGame game;
     private final GamePage page;
-    private final Set<SseClient> browsers = ConcurrentHashMap.newKeySet(); // una por pestaña
+    private final Set<SseClient> browsers = ConcurrentHashMap.newKeySet(); // one per tab
     private final ScheduledFuture<?> everySecond;
     private int secondsAlone;
     private String rejection;
@@ -44,7 +44,7 @@ class GameScreen implements LiveGame.View {
         return closed;
     }
 
-    /** El navegador ha abierto la página: se le envía todo lo que hay. */
+    /** The browser has opened the page: everything is sent to it. */
     void connect(SseClient browser) {
         browser.keepAlive();
         browser.onClose(() -> browsers.remove(browser));
@@ -62,7 +62,7 @@ class GameScreen implements LiveGame.View {
         browsers.forEach(SseClient::close);
     }
 
-    /** Cada segundo: actualiza los relojes o, si el usuario ha cerrado la página, abandona la partida. */
+    /** Every second: updates the clocks or, if the user has closed the page, abandons the game. */
     private void tick() {
         synchronized (game) {
             if (game.state() != null) send(page.clocks());
@@ -75,7 +75,7 @@ class GameScreen implements LiveGame.View {
         for (SseClient browser : browsers) browser.sendEvent(html);
     }
 
-    // ---------- Lo que pide la partida (LiveGame.View), siempre con el candado de game ----------
+    // ---------- What the game requests (LiveGame.View), always holding the lock on game ----------
 
     @Override
     public void showState(boolean newMove) {

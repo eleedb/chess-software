@@ -4,12 +4,12 @@ import software.ulpgc.chess.architecture.domain.model.Color;
 
 import java.util.*;
 
-/** Quién está conectado en cada color y quién está mirando. Cada participante es una conexión. */
+/** Who is connected as each color and who is watching. Each participant is a connection. */
 public class Seats {
     private final Map<Color, String> players = new EnumMap<>(Color.class);
     private final Set<String> spectators = new LinkedHashSet<>();
 
-    /** Ocupa el color. Devuelve false si ya lo ocupa otra conexión. */
+    /** Takes the color. Returns false if another connection already holds it. */
     public boolean take(Color color, String participantId) {
         return players.putIfAbsent(color, participantId) == null || players.get(color).equals(participantId);
     }
@@ -22,7 +22,7 @@ public class Seats {
         return players.keySet().stream().filter(color -> players.get(color).equals(participantId)).findFirst();
     }
 
-    /** Quita al participante. Devuelve el color que ocupaba, si era jugador. */
+    /** Removes the participant. Returns the color they held, if they were a player. */
     public Optional<Color> remove(String participantId) {
         spectators.remove(participantId);
         Optional<Color> color = colorOf(participantId);

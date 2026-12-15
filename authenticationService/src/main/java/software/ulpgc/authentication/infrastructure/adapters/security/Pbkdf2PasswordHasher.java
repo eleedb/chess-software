@@ -9,7 +9,7 @@ import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.util.Base64;
 
-/** PBKDF2-HMAC-SHA256 con sal aleatoria. Se guarda como "pbkdf2$iteraciones$sal$hash" (en Base64). */
+/** PBKDF2-HMAC-SHA256 with a random salt. Stored as "pbkdf2$iterations$salt$hash" (in Base64). */
 public class Pbkdf2PasswordHasher implements PasswordHasher {
     private static final int ITERATIONS = 210_000;
     private final SecureRandom random = new SecureRandom();

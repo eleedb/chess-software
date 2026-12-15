@@ -12,8 +12,8 @@ import java.time.Instant;
 import java.util.UUID;
 
 /**
- * Alta de una cuenta: guarda el perfil y pide a AuthenticationService que guarde la contraseña.
- * Si eso falla, deshace el alta para no dejar cuentas sin contraseña.
+ * Creates an account: saves the profile and asks AuthenticationService to store the password.
+ * If that fails, it undoes the registration so that no account is left without a password.
  */
 public class RegisterUserOperation implements Operation {
     private final UserRepository users;
@@ -28,11 +28,11 @@ public class RegisterUserOperation implements Operation {
     public Output execute(Input input) {
         String username = input.get("username"), email = input.get("email"), password = input.get("password");
         if (!User.isValidUsername(username))
-            return Response.error(400, "El nombre de usuario debe tener 3-20 letras, números o '_'");
-        if (!User.isValidEmail(email)) return Response.error(400, "Email no válido");
+            return Response.error(400, "The username must have 3-20 letters, numbers or '_'");
+        if (!User.isValidEmail(email)) return Response.error(400, "Invalid email");
 
         User user = new User(UUID.randomUUID().toString(), username, email.toLowerCase(), Instant.now());
-        if (!users.add(user)) return Response.error(409, "El nombre de usuario o el email ya están registrados");
+        if (!users.add(user)) return Response.error(409, "The username or email is already registered");
 
         try {
             credentials.register(user.id(), user.username(), user.email(), password);

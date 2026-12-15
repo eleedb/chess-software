@@ -7,8 +7,8 @@ import software.ulpgc.chess.architecture.domain.model.Square;
 import java.util.List;
 
 /**
- * Valida las jugadas de una posición: una jugada es legal si la permiten todas las reglas.
- * Para añadir una regla basta con añadirla a la lista.
+ * Validates the moves of a position: a move is legal if all the rules allow it.
+ * To add a rule, just add it to the list.
  */
 public class MoveValidator {
     private final Position position;

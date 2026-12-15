@@ -1,6 +1,6 @@
 package software.ulpgc.frontend.architecture.model;
 
-/** Tipos de pieza, de más a menos valiosa: es también el orden en que se enseñan las capturas. */
+/** Piece types, from most to least valuable: also the order in which captures are shown. */
 public enum PieceType {
     KING('K', 0), QUEEN('Q', 9), ROOK('R', 5), BISHOP('B', 3), KNIGHT('N', 3), PAWN('P', 1);
 
@@ -16,10 +16,10 @@ public enum PieceType {
         return value;
     }
 
-    /** @param letter la letra del FEN, en mayúscula (blancas) o minúscula (negras) */
+    /** @param letter the FEN letter, upper case (White) or lower case (Black) */
     public static PieceType of(char letter) {
         for (PieceType type : values())
             if (type.letter == Character.toUpperCase(letter)) return type;
-        throw new IllegalArgumentException("Pieza desconocida: " + letter);
+        throw new IllegalArgumentException("Unknown piece: " + letter);
     }
 }

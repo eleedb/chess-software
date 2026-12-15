@@ -5,7 +5,7 @@ import software.ulpgc.chess.architecture.domain.model.*;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Crea una partida a partir de una posición FEN ("piezas turno enroques al-paso"), para preparar los tests. */
+/** Creates a game from a FEN position ("pieces turn castling en-passant"), to set up the tests. */
 final class Fen {
     private Fen() {}
 

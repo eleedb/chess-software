@@ -6,7 +6,7 @@ import software.ulpgc.chess.architecture.domain.model.PieceType;
 import software.ulpgc.chess.architecture.domain.model.Position;
 import software.ulpgc.chess.architecture.domain.rules.Rule;
 
-/** El alfil se mueve en diagonal, sin saltar piezas. */
+/** The bishop moves diagonally, without jumping over pieces. */
 public class BishopMovementRule implements Rule {
     private final Board board;
 

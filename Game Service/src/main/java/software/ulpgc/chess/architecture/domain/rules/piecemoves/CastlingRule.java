@@ -5,8 +5,8 @@ import software.ulpgc.chess.architecture.domain.rules.PieceMovementRule;
 import software.ulpgc.chess.architecture.domain.rules.Rule;
 
 /**
- * Enroque: el rey va dos casillas hacia una torre que no se ha movido, sin piezas entre medias,
- * sin estar en jaque y sin pasar ni caer en una casilla atacada.
+ * Castling: the king moves two squares towards a rook that has not moved, with no pieces in between,
+ * without being in check and without crossing or landing on an attacked square.
  */
 public class CastlingRule implements Rule {
     private final Board board;

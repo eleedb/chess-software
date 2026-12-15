@@ -9,7 +9,7 @@ import software.ulpgc.authentication.architecture.ports.PasswordHasher;
 
 import java.util.Map;
 
-/** Interna: RegisterService la llama al crear una cuenta para guardar su contraseña. */
+/** Internal: RegisterService calls it when creating an account, to store its password. */
 public class RegisterCredentialsOperation implements Operation {
     private final CredentialRepository credentials;
     private final PasswordHasher hasher;

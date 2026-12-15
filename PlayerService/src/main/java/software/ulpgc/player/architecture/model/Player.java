@@ -2,6 +2,6 @@ package software.ulpgc.player.architecture.model;
 
 import java.time.Instant;
 
-/** Usuario que ha jugado al menos una partida. Nunca se borra, para que el historial siga siendo coherente. */
+/** A user who has played at least one game. Never deleted, so that the history stays consistent. */
 public record Player(String id, Instant registeredAt) {
 }

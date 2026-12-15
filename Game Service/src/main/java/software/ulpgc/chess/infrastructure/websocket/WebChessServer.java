@@ -13,9 +13,9 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Entrada WebSocket /ws/{gameId} para jugar o mirar una partida en vivo. Mensajes del frontend:
- * "AUTH token" (siempre el primero; el token no va en la URL para que no quede en los logs),
- * "MOVE e7 e8 [Q]", "LEGAL e2" y "RESIGN".
+ * WebSocket entry point /ws/{gameId} to play or watch a live game. Messages from the frontend:
+ * "AUTH token" (always the first one; the token does not go in the URL so that it is not written to the logs),
+ * "MOVE e7 e8 [Q]", "LEGAL e2" and "RESIGN".
  */
 public class WebChessServer {
     private final LiveGameService liveGames;
@@ -42,24 +42,24 @@ public class WebChessServer {
         String[] command = ctx.message().trim().split("\\s+");
         String gameId = ctx.pathParam("gameId"), participant = ctx.sessionId();
         if (command[0].equals("AUTH")) {
-            if (command.length < 2) ctx.send(messages.error("Uso: AUTH <token>."));
+            if (command.length < 2) ctx.send(messages.error("Usage: AUTH <token>."));
             else authenticate(ctx, gameId, command[1]);
             return;
         }
         if (!authenticated.contains(participant)) {
-            ctx.send(messages.error("Primero identifícate con AUTH <token>."));
+            ctx.send(messages.error("Identify yourself first with AUTH <token>."));
             return;
         }
         try {
             switch (command[0]) {
                 case "MOVE" -> liveGames.play(gameId, participant, moveOf(command));
                 case "LEGAL" -> {
-                    if (command.length < 2) throw new IllegalArgumentException("Uso: LEGAL <casilla>.");
+                    if (command.length < 2) throw new IllegalArgumentException("Usage: LEGAL <square>.");
                     Square from = Square.from(command[1]);
                     ctx.send(messages.legal(from, liveGames.legalTargets(gameId, participant, from)));
                 }
                 case "RESIGN" -> liveGames.resign(gameId, participant);
-                default -> throw new IllegalArgumentException("Comando desconocido.");
+                default -> throw new IllegalArgumentException("Unknown command.");
             }
         } catch (InvalidMoveException | IllegalArgumentException e) {
             ctx.send(messages.error(e.getMessage()));
@@ -82,7 +82,7 @@ public class WebChessServer {
     }
 
     private static Move moveOf(String[] command) {
-        if (command.length < 3) throw new IllegalArgumentException("Uso: MOVE <origen> <destino> [promoción].");
+        if (command.length < 3) throw new IllegalArgumentException("Usage: MOVE <from> <to> [promotion].");
         PieceType promotion = command.length > 3 ? PieceType.fromSymbol(command[3].charAt(0)) : null;
         return new Move(Square.from(command[1]), Square.from(command[2]), promotion);
     }

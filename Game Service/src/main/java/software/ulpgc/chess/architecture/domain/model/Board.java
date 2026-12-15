@@ -9,7 +9,7 @@ import static software.ulpgc.chess.architecture.domain.model.Color.BLACK;
 import static software.ulpgc.chess.architecture.domain.model.Color.WHITE;
 import static software.ulpgc.chess.architecture.domain.model.PieceType.*;
 
-/** Posición de las piezas. Es inmutable: mover devuelve un tablero nuevo. */
+/** Placement of the pieces. It is immutable: moving returns a new board. */
 public record Board(Map<Square, Piece> pieces) {
     private static final PieceType[] BACK_RANK = {ROOK, KNIGHT, BISHOP, QUEEN, KING, BISHOP, KNIGHT, ROOK};
 
@@ -32,12 +32,12 @@ public record Board(Map<Square, Piece> pieces) {
         return pieces.get(square);
     }
 
-    /** El rey se mueve dos columnas: es un enroque. */
+    /** The king moves two files: it is castling. */
     public boolean isCastling(Move move) {
         return pieceAt(move.from()).type() == KING && move.fileDifference() == 2;
     }
 
-    /** Aplica la jugada, incluidos los casos especiales: captura al paso, torre del enroque y coronación. */
+    /** Applies the move, including the special cases: en passant, the castling rook and promotion. */
     public Board move(Move move, Square enPassant) {
         Map<Square, Piece> next = new HashMap<>(pieces);
         Piece piece = next.remove(move.from());
@@ -65,14 +65,14 @@ public record Board(Map<Square, Piece> pieces) {
                 .findFirst().orElseThrow();
     }
 
-    /** El mismo tablero con una pieza puesta en esa casilla. */
+    /** The same board with a piece placed on that square. */
     public Board with(Square square, Piece piece) {
         Map<Square, Piece> next = new HashMap<>(pieces);
         next.put(square, piece);
         return new Board(next);
     }
 
-    /** Nadie puede dar mate: solo quedan los reyes y un caballo, o alfiles que van todos por el mismo color. */
+    /** Nobody can checkmate: only the kings and one knight are left, or bishops that all move on the same square color. */
     public boolean hasInsufficientMaterial() {
         List<Square> minorPieces = new ArrayList<>();
         for (Map.Entry<Square, Piece> entry : pieces.entrySet()) {

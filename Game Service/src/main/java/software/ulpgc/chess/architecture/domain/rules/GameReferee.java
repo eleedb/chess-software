@@ -8,7 +8,7 @@ import java.util.List;
 
 import static software.ulpgc.chess.architecture.domain.model.GameStatus.*;
 
-/** El árbitro de una partida: dice si sigue o ha terminado (mate, ahogado o tablas), si hay jaque y qué jugadas son legales. */
+/** The referee of a game: tells whether it goes on or is over (checkmate, stalemate or draw), whether there is check and which moves are legal. */
 public class GameReferee {
     private final Game game;
     private final MoveValidator validator;
@@ -24,7 +24,7 @@ public class GameReferee {
         return status;
     }
 
-    /** Si está en jaque el bando al que le toca mover. */
+    /** Whether the side to move is in check. */
     public boolean isInCheck() {
         return validator.isInCheck();
     }
@@ -36,7 +36,7 @@ public class GameReferee {
     private GameStatus computeStatus() {
         if (!validator.hasLegalMoves()) return isInCheck() ? CHECKMATE : STALEMATE;
         if (game.board().hasInsufficientMaterial()) return INSUFFICIENT_MATERIAL;
-        if (game.position().state().halfMoveClock() >= 100) return FIFTY_MOVE_RULE; // 50 jugadas de cada bando
+        if (game.position().state().halfMoveClock() >= 100) return FIFTY_MOVE_RULE; // 50 moves by each side
         if (game.timesCurrentPositionSeen() >= 3) return THREEFOLD_REPETITION;
         return ONGOING;
     }

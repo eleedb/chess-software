@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** Mensajes JSON que el servidor envía al frontend: "joined", "state", "legal" y "error". */
+/** JSON messages the server sends to the frontend: "joined", "state", "legal" and "error". */
 public class ServerMessages {
     private final Gson gson = new GsonBuilder().serializeNulls().create();
     private final BoardSerializer boardSerializer;

@@ -17,8 +17,8 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Adaptador de prueba: los tres puertos en memoria, sin red ni servicios. Acepta cualquier usuario y contraseña,
- * y en todas las salas hay un rival automático. No aplica las reglas del ajedrez: ver {@link MockGame}.
+ * Test adapter: the three ports in memory, with no network or services. Accepts any username and password,
+ * and every room has an automatic rival. It does not apply the rules of chess: see {@link MockGame}.
  */
 public class MockBackend implements Accounts, Rooms, LiveGames {
     private static final String ME = "yo", RIVAL = "rival";
@@ -26,9 +26,9 @@ public class MockBackend implements Accounts, Rooms, LiveGames {
     private final Map<String, Room> rooms = new ConcurrentHashMap<>();
     private final Map<String, Match> matches = new ConcurrentHashMap<>();
     private final long rivalDelay;
-    private volatile String username = "Invitado";
+    private volatile String username = "Guest";
 
-    /** @param rivalDelay milisegundos que tarda el rival en contestar; con 0 contesta al momento */
+    /** @param rivalDelay milliseconds the rival takes to reply; with 0 it replies immediately */
     public MockBackend(long rivalDelay) {
         this.rivalDelay = rivalDelay;
     }
@@ -47,7 +47,7 @@ public class MockBackend implements Accounts, Rooms, LiveGames {
 
     @Override
     public String usernameOf(String userId) {
-        return userId.equals(ME) ? username : "Rival de prueba";
+        return userId.equals(ME) ? username : "Mock rival";
     }
 
     @Override
@@ -57,11 +57,11 @@ public class MockBackend implements Accounts, Rooms, LiveGames {
         return room;
     }
 
-    /** El rival entra en la sala la primera vez que se pregunta por ella. */
+    /** The rival joins the room the first time it is looked up. */
     @Override
     public Room find(String code) {
         Room room = rooms.get(code);
-        if (room == null) throw new NotFoundException("Sala no encontrada");
+        if (room == null) throw new NotFoundException("Room not found");
         if (room.status() == Room.Status.WAITING) return play(code, newMatch(ME, RIVAL));
         return room;
     }
@@ -88,7 +88,7 @@ public class MockBackend implements Accounts, Rooms, LiveGames {
         return List.copyOf(matches.values());
     }
 
-    /** En este adaptador la partida tiene el mismo id que el Match, y empieza de nuevo cada vez que se abre. */
+    /** In this adapter the game has the same id as the Match, and starts over each time it is opened. */
     @Override
     public GameConnection connect(String gameId, GameListener listener) {
         Match match = matches.get(gameId);
@@ -97,7 +97,7 @@ public class MockBackend implements Accounts, Rooms, LiveGames {
         return game;
     }
 
-    /** Las partidas de prueba no se guardan: el PGN lleva los datos, pero ninguna jugada. */
+    /** Mock games are not saved: the PGN has the details, but no moves. */
     @Override
     public String pgnOf(String gameId, String white, String black, LocalDate date) {
         return "[Date \"%s\"]\n[White \"%s\"]\n[Black \"%s\"]\n[Result \"*\"]\n\n*\n"
@@ -111,7 +111,7 @@ public class MockBackend implements Accounts, Rooms, LiveGames {
     }
 
     private Match newMatch(String white, String black) {
-        String id = "partida-" + (matches.size() + 1);
+        String id = "game-" + (matches.size() + 1);
         Match match = new Match(id, white, black, id, Instant.now().toString());
         matches.put(id, match);
         return match;

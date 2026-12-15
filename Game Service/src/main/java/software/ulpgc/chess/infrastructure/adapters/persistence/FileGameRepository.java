@@ -12,8 +12,8 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Un fichero JSON por partida: {"id": ..., "moves": ["e2e4", ...], "endReason": ..., "winner": ...}.
- * Se reparten en subcarpetas según el comienzo del id para no juntar miles de ficheros en una sola.
+ * One JSON file per game: {"id": ..., "moves": ["e2e4", ...], "endReason": ..., "winner": ...}.
+ * They are spread over subfolders by the start of the id, to avoid having thousands of files in a single one.
  */
 public class FileGameRepository implements GameRepository {
     private final Path folder;
@@ -47,7 +47,7 @@ public class FileGameRepository implements GameRepository {
         }
     }
 
-    /** El id llega en la URL: exigir que sea un UUID impide que se use para leer otros ficheros del disco. */
+    /** The id comes in the URL: requiring a UUID prevents it from being used to read other files on the disk. */
     private static Optional<String> validated(String id) {
         try {
             return Optional.of(UUID.fromString(id).toString());
@@ -60,7 +60,7 @@ public class FileGameRepository implements GameRepository {
         return folder.resolve(id.substring(0, 3)).resolve(id.substring(0, 6)).resolve(id.substring(0, 9)).resolve(id + ".json");
     }
 
-    /** Donde se guardaban las partidas cuando iban todas en la misma carpeta. */
+    /** Where games were stored when they were all in the same folder. */
     private Path ungroupedFileOf(String id) {
         return folder.resolve(id + ".json");
     }

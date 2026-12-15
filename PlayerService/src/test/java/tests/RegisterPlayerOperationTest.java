@@ -13,7 +13,7 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** El alta de un jugador, con el repositorio en memoria y un RegisterService simulado que solo conoce a "ana". */
+/** Registering a player, with the repository in memory and a simulated RegisterService that only knows "ana". */
 class RegisterPlayerOperationTest {
     private final Map<String, Player> players = new HashMap<>();
     private final RegisterPlayerOperation register = new RegisterPlayerOperation(new InMemoryPlayers(), "ana"::equals);
@@ -31,7 +31,7 @@ class RegisterPlayerOperationTest {
     }
 
     @Test void rejectsUsersThatDoNotExist() {
-        assertThat(register("nadie").status()).isEqualTo(404);
+        assertThat(register("nobody").status()).isEqualTo(404);
         assertThat(players).isEmpty();
     }
 

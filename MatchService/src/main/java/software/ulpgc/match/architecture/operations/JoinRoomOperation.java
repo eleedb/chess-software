@@ -12,8 +12,8 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * El usuario se une a una sala como invitado: los dos pasan a ser jugadores (PlayerService),
- * se crea la partida (GameService), se guarda el Match y la sala pasa a PLAYING.
+ * The user joins a room as a guest: both become players (PlayerService),
+ * the game is created (GameService), the Match is saved and the room becomes PLAYING.
  */
 public class JoinRoomOperation implements Operation {
     private final RoomRepository rooms;
@@ -34,13 +34,13 @@ public class JoinRoomOperation implements Operation {
     @Override
     public Output execute(Input input) {
         Optional<String> guest = sessions.userIdOf(input.get(Input.SESSION_TOKEN));
-        if (guest.isEmpty()) return Response.error(401, "Necesitas iniciar sesión");
+        if (guest.isEmpty()) return Response.error(401, "You need to log in");
 
-        synchronized (rooms) { // si dos invitados se unen a la vez, solo uno lo consigue
+        synchronized (rooms) { // if two guests join at the same time, only one succeeds
             Optional<Room> room = rooms.findByCode(input.get("code"));
-            if (room.isEmpty()) return Response.error(404, "Sala no encontrada");
-            if (!room.get().isWaiting()) return Response.error(409, "La sala ya está llena o ha finalizado");
-            if (room.get().hasPlayer(guest.get())) return Response.error(400, "No puedes unirte a tu propia sala");
+            if (room.isEmpty()) return Response.error(404, "Room not found");
+            if (!room.get().isWaiting()) return Response.error(409, "The room is already full or has finished");
+            if (room.get().hasPlayer(guest.get())) return Response.error(400, "You cannot join your own room");
 
             Match match = startMatch(room.get().hostPlayerId(), guest.get());
             Room playing = room.get().join(guest.get(), match.id());

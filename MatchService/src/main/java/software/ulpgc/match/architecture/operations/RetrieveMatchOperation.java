@@ -15,6 +15,6 @@ public class RetrieveMatchOperation implements Operation {
     public Output execute(Input input) {
         return matches.findById(input.get("id"))
                 .<Output>map(Response::ok)
-                .orElse(Response.error(404, "Partida no encontrada"));
+                .orElse(Response.error(404, "Game not found"));
     }
 }

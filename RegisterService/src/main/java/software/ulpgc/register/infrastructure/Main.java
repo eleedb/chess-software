@@ -19,7 +19,7 @@ import software.ulpgc.register.infrastructure.adapters.persistence.JsonFileUserR
 
 import java.nio.file.Path;
 
-/** RegisterService: alta y baja de cuentas de usuario. */
+/** RegisterService: creating and deleting user accounts. */
 public class Main {
     public static void main(String[] args) {
         int port = Integer.parseInt(System.getenv().getOrDefault("PORT", "7071"));

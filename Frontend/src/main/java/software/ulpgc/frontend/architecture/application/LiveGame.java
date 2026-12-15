@@ -12,21 +12,21 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * Casos de uso de una partida en vivo: elegir casilla, mover, coronar, rendirse y salir.
- * Las reglas las aplica el servidor; aquí solo se guarda lo que se ve y lo que el usuario tiene seleccionado.
- * Los métodos son synchronized porque los clics y los avisos del servidor llegan por hilos distintos.
+ * Use cases of a live game: selecting a square, moving, promoting, resigning and leaving.
+ * The server applies the rules; this class only keeps what is on screen and what the user has selected.
+ * The methods are synchronized because clicks and server notifications arrive on different threads.
  */
 public class LiveGame implements GameListener {
-    /** Lo que la partida necesita de la pantalla. */
+    /** What the game needs from the screen. */
     public interface View {
-        /** @param newMove true si alguien acaba de mover */
+        /** @param newMove true if someone has just moved */
         void showState(boolean newMove);
 
         void showSelection();
 
         void showError(String message);
 
-        /** No se ha podido entrar en la partida. */
+        /** The game could not be joined. */
         void showRejected(String message);
     }
 
@@ -37,7 +37,7 @@ public class LiveGame implements GameListener {
 
     private boolean joined;
     private boolean roomClosed;
-    private Side mySide; // null si es espectador
+    private Side mySide; // null for a spectator
     private GameState state;
     private Position position;
     private long stateReceivedAt;
@@ -45,7 +45,7 @@ public class LiveGame implements GameListener {
     private List<String> legalTargets = List.of();
     private String promotionTarget;
 
-    /** @param roomCode código de la sala, o null si la partida se abre desde el histórico */
+    /** @param roomCode the room code, or null if the game is opened from the history */
     public LiveGame(Rooms rooms, String roomCode) {
         this.rooms = rooms;
         this.roomCode = roomCode;
@@ -56,7 +56,7 @@ public class LiveGame implements GameListener {
         this.connection = games.connect(gameId, this);
     }
 
-    /** El usuario pulsa una casilla: si es un destino legal, mueve; si tiene una pieza suya, la selecciona. */
+    /** The user clicks a square: if it is a legal target, moves; if it holds one of their pieces, selects it. */
     public synchronized void select(String square) {
         if (!isMyTurn()) return;
         if (legalTargets.contains(square)) {
@@ -73,7 +73,7 @@ public class LiveGame implements GameListener {
 
     private void moveTo(String to) {
         if (isPromotion(selected, to)) {
-            promotionTarget = to; // falta saber en qué se corona: ver promote()
+            promotionTarget = to; // the promotion piece is still unknown: see promote()
             view.showSelection();
         } else {
             connection.move(selected, to, null);
@@ -85,7 +85,7 @@ public class LiveGame implements GameListener {
         return pawn && (to.endsWith("8") || to.endsWith("1"));
     }
 
-    /** @param piece "Q", "R", "B" o "N" */
+    /** @param piece "Q", "R", "B" or "N" */
     public synchronized void promote(String piece) {
         if (!isPromoting()) return;
         connection.move(selected, promotionTarget, piece);
@@ -101,7 +101,7 @@ public class LiveGame implements GameListener {
         connection.close();
     }
 
-    // ---------- Avisos del servidor ----------
+    // ---------- Server notifications ----------
 
     @Override
     public synchronized void onJoined(Side side) {
@@ -122,7 +122,7 @@ public class LiveGame implements GameListener {
 
     @Override
     public synchronized void onLegalMoves(String from, List<String> targets) {
-        if (!from.equals(selected)) return; // ya se ha elegido otra casilla
+        if (!from.equals(selected)) return; // another square has been selected since
         legalTargets = targets;
         view.showSelection();
     }
@@ -135,7 +135,7 @@ public class LiveGame implements GameListener {
 
     @Override
     public void onDisconnected() {
-        onError("Se ha perdido la conexión con la partida.");
+        onError("The connection to the game has been lost.");
     }
 
     private void clearSelection() {
@@ -144,14 +144,14 @@ public class LiveGame implements GameListener {
         legalTargets = List.of();
     }
 
-    /** Tarea accesoria, en segundo plano: si falla, la partida sigue en pantalla. */
+    /** Secondary task, in the background: if it fails, the game stays on screen. */
     private void closeRoomIfOver() {
         if (!state.over() || isSpectator() || roomCode == null || roomClosed) return;
         roomClosed = true;
         CompletableFuture.runAsync(() -> rooms.finish(roomCode));
     }
 
-    // ---------- Lo que enseña la pantalla ----------
+    // ---------- What the screen shows ----------
 
     public String roomCode() { return roomCode; }
     public synchronized GameState state() { return state; }
@@ -164,10 +164,10 @@ public class LiveGame implements GameListener {
     public synchronized boolean isMyTurn() { return isRunning() && state.turn() == mySide; }
     public synchronized boolean isPromoting() { return promotionTarget != null; }
 
-    /** Color que se ve abajo. El espectador mira desde las blancas. */
+    /** The color shown at the bottom. Spectators watch from White's side. */
     public synchronized Side bottomSide() { return isSpectator() ? Side.WHITE : mySide; }
 
-    /** Segundos que le quedan a un color, descontando los pasados desde el último aviso del servidor. */
+    /** Seconds a color has left, minus those elapsed since the last server notification. */
     public synchronized int secondsLeft(Side side) {
         double seconds = state.time(side);
         if (isRunning() && state.turn() == side) seconds -= (System.currentTimeMillis() - stateReceivedAt) / 1000.0;

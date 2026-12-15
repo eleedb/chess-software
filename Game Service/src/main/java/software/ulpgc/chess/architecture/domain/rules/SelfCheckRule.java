@@ -6,7 +6,7 @@ import software.ulpgc.chess.architecture.domain.model.Move;
 import software.ulpgc.chess.architecture.domain.model.Position;
 import software.ulpgc.chess.architecture.domain.model.State;
 
-/** Ninguna jugada puede dejar al propio rey en jaque. */
+/** No move may leave one's own king in check. */
 public class SelfCheckRule implements Rule {
     private final Board board;
     private final State state;

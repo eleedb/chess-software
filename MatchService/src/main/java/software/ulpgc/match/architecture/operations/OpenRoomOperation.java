@@ -8,7 +8,7 @@ import software.ulpgc.match.architecture.ports.SessionVerifier;
 
 import java.util.Optional;
 
-/** El usuario abre una sala (será el anfitrión) y recibe el código para compartirlo. */
+/** The user opens a room (becoming the host) and receives the code to share. */
 public class OpenRoomOperation implements Operation {
     private final RoomRepository rooms;
     private final SessionVerifier sessions;
@@ -21,12 +21,12 @@ public class OpenRoomOperation implements Operation {
     @Override
     public Output execute(Input input) {
         Optional<String> host = sessions.userIdOf(input.get(Input.SESSION_TOKEN));
-        if (host.isEmpty()) return Response.error(401, "Necesitas iniciar sesión");
+        if (host.isEmpty()) return Response.error(401, "You need to log in");
 
         Room room;
         do {
             room = Room.open(host.get());
-        } while (!rooms.add(room)); // si el código ya existía, se genera otro
+        } while (!rooms.add(room)); // if the code already existed, another one is generated
         return Response.created(room);
     }
 }

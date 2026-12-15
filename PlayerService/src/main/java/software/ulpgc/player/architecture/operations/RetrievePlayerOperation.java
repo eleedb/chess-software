@@ -15,6 +15,6 @@ public class RetrievePlayerOperation implements Operation {
     public Output execute(Input input) {
         return players.findById(input.get("id"))
                 .<Output>map(Response::ok)
-                .orElse(Response.error(404, "Jugador no encontrado"));
+                .orElse(Response.error(404, "Player not found"));
     }
 }

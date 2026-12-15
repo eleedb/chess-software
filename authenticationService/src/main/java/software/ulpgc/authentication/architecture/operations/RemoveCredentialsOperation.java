@@ -5,7 +5,7 @@ import software.ulpgc.authentication.architecture.Response;
 import software.ulpgc.authentication.architecture.ports.CredentialRepository;
 import software.ulpgc.authentication.architecture.ports.TokenRepository;
 
-/** Interna: RegisterService la llama al dar de baja una cuenta. */
+/** Internal: RegisterService calls it when deleting an account. */
 public class RemoveCredentialsOperation implements Operation {
     private final CredentialRepository credentials;
     private final TokenRepository sessions;

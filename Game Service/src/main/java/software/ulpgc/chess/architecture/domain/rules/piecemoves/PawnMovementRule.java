@@ -9,7 +9,7 @@ import software.ulpgc.chess.architecture.domain.model.Position;
 import software.ulpgc.chess.architecture.domain.model.Rank;
 import software.ulpgc.chess.architecture.domain.rules.Rule;
 
-/** El peón avanza recto (una casilla, o dos desde su fila inicial) y captura en diagonal. Al paso: {@link EnPassantRule}. */
+/** The pawn advances straight (one square, or two from its initial rank) and captures diagonally. En passant: {@link EnPassantRule}. */
 public class PawnMovementRule implements Rule {
     private final Board board;
 

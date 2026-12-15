@@ -5,9 +5,9 @@ import software.ulpgc.frontend.architecture.model.GameState;
 
 import java.util.List;
 
-/** Lo que el servidor avisa durante una partida. */
+/** What the server notifies during a game. */
 public interface GameListener {
-    /** @param side el color del usuario, o null si es espectador */
+    /** @param side the user's color, or null for a spectator */
     void onJoined(Side side);
 
     void onState(GameState state);

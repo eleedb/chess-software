@@ -14,8 +14,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Escribe una partida en PGN: las cabeceras y las jugadas en notación algebraica ("1. e4 e5 2. Nf3").
- * Los datos que no se conocen van como "?", que es lo que pide el estándar.
+ * Writes a game in PGN: the headers and the moves in algebraic notation ("1. e4 e5 2. Nf3").
+ * Unknown details are written as "?", as the standard requires.
  */
 public class PgnGameSerializer implements GameSerializer {
     private static final int MAX_LINE_LENGTH = 80;
@@ -52,7 +52,7 @@ public class PgnGameSerializer implements GameSerializer {
         return header("SetUp", "1") + header("FEN", positionSerializer.serialize(game.startingPosition()));
     }
 
-    /** Los nombres los escriben los usuarios: las comillas y las barras se escapan, como pide el estándar. */
+    /** Users write the names: quotes and backslashes are escaped, as the standard requires. */
     private static String header(String name, String value) {
         String text = value == null || value.isBlank() ? "?" : value.replaceAll("\\p{Cntrl}", " ");
         return "[" + name + " \"" + text.replace("\\", "\\\\").replace("\"", "\\\"") + "\"]\n";
@@ -79,7 +79,7 @@ public class PgnGameSerializer implements GameSerializer {
         };
     }
 
-    /** Vuelve a jugar la partida, porque cada jugada se escribe según la posición en la que se hizo. */
+    /** Replays the game, because each move is written according to the position in which it was made. */
     private static List<String> moveText(Game game, String result) {
         List<String> words = new ArrayList<>();
         Game replay = new Game(game.startingPosition());
@@ -111,7 +111,7 @@ public class PgnGameSerializer implements GameSerializer {
         return capture + move.to().notation() + promotion;
     }
 
-    /** Si otra pieza igual puede ir a la misma casilla, hay que decir cuál se mueve: por columna, por fila o por ambas. */
+    /** If another identical piece can reach the same square, the moving one must be specified: by file, by rank or by both. */
     private static String originOf(Move move, Game game) {
         Board board = game.board();
         Square from = move.from();

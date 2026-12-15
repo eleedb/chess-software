@@ -7,7 +7,7 @@ import software.ulpgc.player.architecture.Operation;
 import software.ulpgc.player.architecture.Response;
 import software.ulpgc.player.architecture.domain.exception.ServiceUnavailableException;
 
-/** Ejecuta una operación con los datos de la petición HTTP y devuelve su resultado como JSON. */
+/** Runs an operation with the data of the HTTP request and returns its result as JSON. */
 public class OperationHandler implements Handler {
     private final Operation operation;
     private final Gson gson;
@@ -28,7 +28,7 @@ public class OperationHandler implements Handler {
         try {
             return operation.execute(new JavalinContextInput(ctx));
         } catch (ServiceUnavailableException e) {
-            return Response.error(503, "Servicio no disponible, inténtalo más tarde");
+            return Response.error(503, "Service unavailable, please try again later");
         }
     }
 }

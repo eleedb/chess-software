@@ -6,7 +6,7 @@ import software.ulpgc.chess.infrastructure.adapters.http.HttpJsonClient;
 
 import java.util.Optional;
 
-/** Pregunta a AuthenticationService a quién pertenece un token. */
+/** Asks AuthenticationService who a token belongs to. */
 public class HttpSessionVerifier implements SessionVerifier {
     private final HttpJsonClient auth;
 

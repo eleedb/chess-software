@@ -2,7 +2,7 @@ package software.ulpgc.match.architecture.model;
 
 import java.time.Instant;
 
-/** Quién juega con cada color en una partida de GameService. Las jugadas no se guardan aquí. */
+/** Who plays each color in a GameService game. The moves are not stored here. */
 public record Match(String id, String whitePlayerId, String blackPlayerId, String gameId, Instant createdAt) {
 
     public boolean involves(String playerId) {

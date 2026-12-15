@@ -1,6 +1,6 @@
 package software.ulpgc.register.architecture.ports;
 
-/** Puerto hacia AuthenticationService, que es quien guarda las contraseñas. */
+/** Port to AuthenticationService, which stores the passwords. */
 public interface CredentialsGateway {
     void register(String userId, String username, String email, String password);
 

@@ -2,6 +2,6 @@ package software.ulpgc.chess.architecture.domain.exception;
 
 public class GameInPlayException extends RuntimeException {
     public GameInPlayException() {
-        super("La partida se está jugando en vivo; mueve desde el tablero.");
+        super("The game is being played live; move from the board.");
     }
 }

@@ -1,8 +1,8 @@
-# Arranca todo el proyecto:   docker compose up --build      ->  http://localhost
+# Starts the whole project:   docker compose up --build      ->  http://localhost
 #
-# El frontend y los servicios Java comparten la red del contenedor de nginx (network_mode: service:nginx), así que
-# se ven entre ellos en 127.0.0.1 igual que cuando se ejecutan en local: misma configuración en ambos casos.
-# Solo nginx publica un puerto hacia fuera (80).
+# The frontend and the Java services share the network of the nginx container (network_mode: service:nginx), so
+# they see each other at 127.0.0.1 just as when they run locally: same configuration in both cases.
+# Only nginx publishes a port to the outside (80).
 services:
   nginx:
     image: nginx:1.27-alpine

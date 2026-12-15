@@ -55,6 +55,6 @@ class GameMoveTest {
     @Test void cannotMoveWhenTheGameIsOver() {
         Game mate = move(move(move(move(new Game(), "f2f3"), "e7e5"), "g2g4"), "d8h4");
 
-        assertThatThrownBy(() -> move(mate, "a2a3")).isInstanceOf(InvalidMoveException.class).hasMessage("La partida ha terminado.");
+        assertThatThrownBy(() -> move(mate, "a2a3")).isInstanceOf(InvalidMoveException.class).hasMessage("The game is over.");
     }
 }

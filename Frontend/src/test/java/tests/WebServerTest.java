@@ -20,7 +20,7 @@ import java.nio.charset.StandardCharsets;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Las páginas, pedidas como lo haría un navegador (con cookies) y con MockBackend detrás. */
+/** The pages, requested as a browser would (with cookies) and with MockBackend behind them. */
 class WebServerTest {
     private final Javalin server = new WebServer(ip -> {
         MockBackend backend = new MockBackend(0);
@@ -43,28 +43,28 @@ class WebServerTest {
 
     @Test void errorsAreShownInTheLobby() throws Exception {
         login("ana");
-        assertThat(post("/join", "code=abc")).contains("Introduce un código de 4 caracteres.");
+        assertThat(post("/join", "code=abc")).contains("Enter a 4-character code.");
     }
 
     @Test void theThemeIsRemembered() throws Exception {
         login("ana");
         post("/theme", "theme=t-night");
         assertThat(get("/")).contains("class=\"t-night\"");
-        post("/theme", "theme=otro");
+        post("/theme", "theme=other");
         assertThat(get("/")).contains("class=\"t-night\"");
     }
 
-    /** Se captura la dama rival: la página recibe el tablero, el sonido y la animación. */
+    /** The rival queen is captured: the page receives the board, the sound and the animation. */
     @Test void aCaptureArrivesWithSoundAndAnimation() throws Exception {
         login("ana");
-        assertThat(post("/rooms", "")).contains("id=\"game\""); // el rival de prueba entra al momento
+        assertThat(post("/rooms", "")).contains("id=\"game\""); // the mock rival joins immediately
         try (BufferedReader events = events()) {
             assertThat(next(events, "id=\"board\"")).contains("value=\"e2\"");
             post("/game/select", "square=d1");
             assertThat(next(events, "sq d cap")).contains("id=\"promotion\"");
             post("/game/select", "square=d8");
             assertThat(next(events, "capture.wav")).contains("class=\"shake\"", "fx-piece b", "+9");
-            assertThat(next(events, "move.wav")).doesNotContain("fx-piece"); // el rival contesta sin capturar
+            assertThat(next(events, "move.wav")).doesNotContain("fx-piece"); // the rival replies without capturing
         }
     }
 
@@ -72,13 +72,13 @@ class WebServerTest {
         login("<b>ana</b>");
         post("/rooms", "");
         post("/game/exit", "");
-        assertThat(get("/")).contains("Ver PGN", "value=\"partida-1\"");
-        assertThat(get("/pgn?gameId=partida-1")).contains("<pre class=\"pgn\">", "&lt;b&gt;ana").doesNotContain("<b>ana");
-        assertThat(get("/pgn?gameId=otra")).contains("Partida no encontrada.");
+        assertThat(get("/")).contains("View PGN", "value=\"game-1\"");
+        assertThat(get("/pgn?gameId=game-1")).contains("<pre class=\"pgn\">", "&lt;b&gt;ana").doesNotContain("<b>ana");
+        assertThat(get("/pgn?gameId=other")).contains("Game not found.");
     }
 
     private String login(String username) throws Exception {
-        return post("/login", "username=" + URLEncoder.encode(username, StandardCharsets.UTF_8) + "&password=clave1234");
+        return post("/login", "username=" + URLEncoder.encode(username, StandardCharsets.UTF_8) + "&password=secret1234");
     }
 
     private String get(String path) throws Exception {
@@ -97,7 +97,7 @@ class WebServerTest {
                 browser.send(request, BodyHandlers.ofInputStream()).body(), StandardCharsets.UTF_8));
     }
 
-    /** El siguiente mensaje que contenga ese texto. Cada mensaje termina con una línea en blanco. */
+    /** The next message containing that text. Each message ends with a blank line. */
     private static String next(BufferedReader events, String text) throws IOException {
         StringBuilder message = new StringBuilder();
         for (String line = events.readLine(); line != null; line = events.readLine()) {
@@ -105,7 +105,7 @@ class WebServerTest {
             else if (message.indexOf(text) >= 0) return message.toString();
             else message.setLength(0);
         }
-        throw new AssertionError("No ha llegado: " + text);
+        throw new AssertionError("Not received: " + text);
     }
 
     private HttpRequest.Builder request(String path) {

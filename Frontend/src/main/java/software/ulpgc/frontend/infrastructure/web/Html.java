@@ -1,15 +1,15 @@
 package software.ulpgc.frontend.infrastructure.web;
 
-/** Piezas comunes a todas las páginas. */
+/** Parts shared by all the pages. */
 final class Html {
     private Html() {
     }
 
-    /** Página completa. @param theme clase CSS con los colores del tablero */
+    /** Full page. @param theme CSS class with the board colors */
     static String page(String theme, String head, String body) {
         return """
                 <!DOCTYPE html>
-                <html lang="es">
+                <html lang="en">
                 <head>
                     <meta charset="UTF-8">
                     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -32,13 +32,13 @@ final class Html {
         return "<div class=\"msg %s\">%s</div>".formatted(message.ok() ? "ok" : "", escape(message.text()));
     }
 
-    /** Para poner dentro de la página un texto escrito por un usuario sin que se interprete como HTML. */
+    /** Puts text written by a user inside the page without it being interpreted as HTML. */
     static String escape(String text) {
         return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
                 .replace("\"", "&quot;").replace("'", "&#39;");
     }
 
-    /** Aviso que se enseña una sola vez, en la siguiente página. */
+    /** Notice shown only once, on the next page. */
     record Message(String text, boolean ok) {
     }
 }

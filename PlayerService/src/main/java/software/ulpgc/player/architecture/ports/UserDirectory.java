@@ -1,6 +1,6 @@
 package software.ulpgc.player.architecture.ports;
 
-/** Puerto hacia RegisterService, dueño de las cuentas de usuario. */
+/** Port to RegisterService, the owner of the user accounts. */
 public interface UserDirectory {
     boolean exists(String userId);
 }

@@ -6,7 +6,7 @@ import software.ulpgc.frontend.architecture.ports.Accounts;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Nombres de los usuarios, recordando los que ya se han pedido. */
+/** User names, remembering the ones already requested. */
 public class PlayerNames {
     private final Accounts accounts;
     private final Map<String, String> names = new ConcurrentHashMap<>();
@@ -23,7 +23,7 @@ public class PlayerNames {
         try {
             return accounts.usernameOf(userId);
         } catch (NotFoundException e) {
-            return "cuenta eliminada";
+            return "account removed";
         }
     }
 }

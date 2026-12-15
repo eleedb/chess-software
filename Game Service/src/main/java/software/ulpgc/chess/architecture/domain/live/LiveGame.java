@@ -9,9 +9,9 @@ import software.ulpgc.chess.architecture.domain.rules.GameReferee;
 import java.util.*;
 
 /**
- * Partida que se está jugando en tiempo real. Las reglas del ajedrez las aplican {@link MoveAction} y {@link GameReferee}; esta clase añade
- * lo propio de una sesión en vivo: quién está conectado en cada color, el reloj, la rendición y el abandono.
- * La partida empieza cuando los dos jugadores están conectados a la vez.
+ * A game being played in real time. {@link MoveAction} and {@link GameReferee} apply the rules of chess; this class adds
+ * what belongs to a live session: who is connected as each color, the clock, resignation and abandonment.
+ * The game starts when both players are connected at the same time.
  */
 public class LiveGame {
     private final String gameId;
@@ -35,17 +35,17 @@ public class LiveGame {
         for (Color color : Color.values()) captured.put(color, new ArrayList<>());
     }
 
-    /** Reconstruye una partida guardada volviendo a jugar sus jugadas. */
+    /** Rebuilds a stored game by replaying its moves. */
     public static LiveGame resume(StoredGame stored, Players players, int secondsPerPlayer) {
         LiveGame live = new LiveGame(stored.id(), players, secondsPerPlayer);
         for (String uci : stored.moves()) live.apply(Move.fromUci(uci));
-        live.lastCapture = null; // la animación de la captura solo tiene sentido en directo
+        live.lastCapture = null; // the capture animation only makes sense live
         live.endReason = stored.endReason();
         live.endWinner = stored.winner();
         return live;
     }
 
-    /** Un usuario se conecta: si juega en esta partida ocupa su color y si no, la mira como espectador. */
+    /** A user connects: if they play in this game they take their color, otherwise they watch as a spectator. */
     public Optional<Color> join(String participantId, String userId) {
         Optional<Color> color = players.colorOf(userId);
         if (color.isEmpty()) {
@@ -57,7 +57,7 @@ public class LiveGame {
         return color;
     }
 
-    /** El participante se va. Devuelve true si eso termina la partida por abandono. */
+    /** The participant leaves. Returns true if that ends the game by abandonment. */
     public boolean leave(String participantId) {
         Optional<Color> color = seats.remove(participantId);
         if (color.isEmpty() || !started || isOver()) return false;
@@ -66,20 +66,20 @@ public class LiveGame {
     }
 
     public void play(Color color, Move move) {
-        if (!started) throw new InvalidMoveException("Esperando a que se conecte el rival.");
-        if (isOver()) throw new InvalidMoveException("La partida ha terminado.");
-        if (game.turn() != color) throw new InvalidMoveException("No es tu turno.");
+        if (!started) throw new InvalidMoveException("Waiting for the rival to connect.");
+        if (isOver()) throw new InvalidMoveException("The game is over.");
+        if (game.turn() != color) throw new InvalidMoveException("It is not your turn.");
         apply(move);
     }
 
-    /** Devuelve true si la rendición termina la partida. */
+    /** Returns true if the resignation ends the game. */
     public boolean resign(Color color) {
         if (!started || isOver()) return false;
         end(EndReason.RESIGNED, color.opposite());
         return true;
     }
 
-    /** Resta un segundo al bando que mueve, solo si los dos jugadores están conectados. Devuelve true si se acaba el tiempo. */
+    /** Subtracts one second from the side to move, only if both players are connected. Returns true if its time runs out. */
     public boolean tick() {
         if (!started || isOver() || !seats.bothPlayersSeated()) return false;
         Color turn = game.turn();
@@ -97,7 +97,7 @@ public class LiveGame {
         return endReason != null || referee.status() != GameStatus.ONGOING;
     }
 
-    /** RESIGNED, ABANDONED o TIMEOUT si terminó por la sesión; si no, el estado del tablero (ONGOING, CHECKMATE...). */
+    /** RESIGNED, ABANDONED or TIMEOUT if the session ended it; otherwise, the status of the board (ONGOING, CHECKMATE...). */
     public String status() {
         return endReason != null ? endReason.name() : referee.status().name();
     }
@@ -126,7 +126,7 @@ public class LiveGame {
     public List<String> participants() { return seats.participants(); }
     public boolean isEmpty() { return seats.isEmpty(); }
 
-    /** Las jugadas de la partida, en orden y en notación UCI. */
+    /** The moves of the game, in order and in UCI notation. */
     public List<String> history() {
         List<String> history = new ArrayList<>();
         for (Move move : game) history.add(move.toUci());
@@ -143,7 +143,7 @@ public class LiveGame {
         lastMove = move;
     }
 
-    /** La pieza rival que había antes de la jugada y ya no está (así también se detecta la captura al paso). */
+    /** The enemy piece that was there before the move and no longer is (this also detects en passant captures). */
     private static Optional<Capture> capturedPiece(Board before, Board after, Color victim) {
         return before.pieces().entrySet().stream()
                 .filter(entry -> entry.getValue().color() == victim && !entry.getValue().equals(after.pieceAt(entry.getKey())))

@@ -16,10 +16,10 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/** El alta de una cuenta, con el repositorio en memoria y un AuthenticationService simulado que puede fallar. */
+/** Creating an account, with the repository in memory and a simulated AuthenticationService that can fail. */
 class RegisterUserOperationTest {
     private final Map<String, User> users = new HashMap<>();
-    private RuntimeException credentialsFailure; // null = AuthenticationService funciona
+    private RuntimeException credentialsFailure; // null = AuthenticationService works
 
     private final RegisterUserOperation register = new RegisterUserOperation(new InMemoryUsers(), new FakeCredentials());
 
@@ -29,13 +29,13 @@ class RegisterUserOperationTest {
     }
 
     @Test void rejectsAnInvalidEmail() {
-        assertThat(register("ana", "no-es-un-email").status()).isEqualTo(400);
+        assertThat(register("ana", "not-an-email").status()).isEqualTo(400);
         assertThat(users).isEmpty();
     }
 
     @Test void rejectsARepeatedUsername() {
         register("ana", "ana@example.com");
-        assertThat(register("ANA", "otra@example.com").status()).isEqualTo(409);
+        assertThat(register("ANA", "other@example.com").status()).isEqualTo(409);
         assertThat(users).hasSize(1);
     }
 
@@ -46,13 +46,13 @@ class RegisterUserOperationTest {
     }
 
     @Test void undoesTheAccountIfThePasswordIsRejected() {
-        credentialsFailure = new CredentialsRejectedException("Contraseña débil");
+        credentialsFailure = new CredentialsRejectedException("Weak password");
         assertThat(register("ana", "ana@example.com").status()).isEqualTo(400);
         assertThat(users).isEmpty();
     }
 
     private Operation.Output register(String username, String email) {
-        return register.execute(Map.of("username", username, "email", email, "password", "clave1234")::get);
+        return register.execute(Map.of("username", username, "email", email, "password", "secret1234")::get);
     }
 
     private class InMemoryUsers implements UserRepository {

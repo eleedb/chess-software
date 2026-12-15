@@ -7,7 +7,7 @@ public enum Color {
         return this == WHITE ? BLACK : WHITE;
     }
 
-    /** Sentido en el que avanzan sus peones: las blancas hacia la fila 8 y las negras hacia la 1. */
+    /** Direction in which its pawns advance: White towards rank 8 and Black towards rank 1. */
     public int pawnDirection() {
         return this == WHITE ? 1 : -1;
     }

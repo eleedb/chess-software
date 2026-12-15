@@ -7,7 +7,7 @@ import software.ulpgc.chess.infrastructure.adapters.http.HttpJsonClient;
 
 import java.util.Optional;
 
-/** Pregunta a MatchService quién juega una partida. */
+/** Asks MatchService who plays a game. */
 public class HttpMatchDirectory implements MatchDirectory {
     private final HttpJsonClient matchService;
 

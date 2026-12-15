@@ -5,7 +5,7 @@ import io.javalin.http.Context;
 import io.javalin.http.Handler;
 import software.ulpgc.authentication.architecture.Operation;
 
-/** Ejecuta una operación con los datos de la petición HTTP y devuelve su resultado como JSON. */
+/** Runs an operation with the data of the HTTP request and returns its result as JSON. */
 public class OperationHandler implements Handler {
     private final Operation operation;
     private final Gson gson;

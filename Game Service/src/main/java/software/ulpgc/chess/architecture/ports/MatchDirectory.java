@@ -4,7 +4,7 @@ import software.ulpgc.chess.architecture.domain.live.Players;
 
 import java.util.Optional;
 
-/** Puerto hacia MatchService, que es quien sabe qué usuarios juegan cada partida. */
+/** Port to MatchService, which knows which users play each game. */
 public interface MatchDirectory {
     Optional<Players> playersOf(String gameId);
 }

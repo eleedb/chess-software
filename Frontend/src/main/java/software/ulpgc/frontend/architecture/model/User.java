@@ -1,5 +1,5 @@
 package software.ulpgc.frontend.architecture.model;
 
-/** El usuario que ha iniciado sesión. */
+/** The logged-in user. */
 public record User(String userId, String username) {
 }

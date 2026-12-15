@@ -2,7 +2,7 @@ package software.ulpgc.frontend.architecture.ports;
 
 import software.ulpgc.frontend.architecture.model.User;
 
-/** Cuentas y sesión. Después de {@link #login} las demás llamadas van identificadas con ese usuario. */
+/** Accounts and session. After {@link #login}, the other calls are made on behalf of that user. */
 public interface Accounts {
     User login(String usernameOrEmail, String password);
 

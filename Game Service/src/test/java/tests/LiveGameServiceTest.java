@@ -20,7 +20,7 @@ import java.util.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/** El caso de uso de la partida en vivo con los puertos sustituidos por dobles en memoria. */
+/** The live game use case with the ports replaced by in-memory test doubles. */
 class LiveGameServiceTest {
     private static final String GAME = "11111111-2222-3333-4444-555555555555";
 
@@ -49,14 +49,14 @@ class LiveGameServiceTest {
     }
 
     @Test void rejectsInvalidSessions() {
-        assertThatThrownBy(() -> service.join(GAME, "c1", "falso")).isInstanceOf(UnauthorizedException.class);
+        assertThatThrownBy(() -> service.join(GAME, "c1", "fake")).isInstanceOf(UnauthorizedException.class);
     }
 
     @Test void rejectsGamesWithoutMatch() {
         String other = "99999999-2222-3333-4444-555555555555";
         storage.put(other, StoredGame.empty(other));
         assertThatThrownBy(() -> service.join(other, "c1", "t-ana")).isInstanceOf(GameNotFoundException.class);
-        assertThatThrownBy(() -> service.join("no-existe", "c1", "t-ana")).isInstanceOf(GameNotFoundException.class);
+        assertThatThrownBy(() -> service.join("does-not-exist", "c1", "t-ana")).isInstanceOf(GameNotFoundException.class);
     }
 
     @Test void playersAndSpectatorsJoinAndEveryMoveIsSaved() {
@@ -69,7 +69,7 @@ class LiveGameServiceTest {
         assertThat(storage.get(GAME).moves()).containsExactly("e2e4");
 
         assertThatThrownBy(() -> service.play(GAME, "c-eva", Move.fromUci("e7e5")))
-                .isInstanceOf(InvalidMoveException.class).hasMessageContaining("espectadores");
+                .isInstanceOf(InvalidMoveException.class).hasMessageContaining("Spectators");
     }
 
     @Test void resignationIsSaved() {
@@ -90,7 +90,7 @@ class LiveGameServiceTest {
 
     @Test void whenEveryoneLeavesTheGameIsReloadedFromStorageOnTheNextJoin() {
         service.join(GAME, "c-ana", "t-ana");
-        service.leave(GAME, "c-ana"); // aún no había empezado: no es abandono
+        service.leave(GAME, "c-ana"); // it had not started yet: not an abandonment
         assertThat(storage.get(GAME).endReason()).isNull();
 
         storage.put(GAME, new StoredGame(GAME, List.of("e2e4", "e7e5"), null, null));

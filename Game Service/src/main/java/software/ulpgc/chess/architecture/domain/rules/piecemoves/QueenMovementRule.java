@@ -6,7 +6,7 @@ import software.ulpgc.chess.architecture.domain.model.PieceType;
 import software.ulpgc.chess.architecture.domain.model.Position;
 import software.ulpgc.chess.architecture.domain.rules.Rule;
 
-/** La dama se mueve en línea recta o en diagonal, sin saltar piezas. */
+/** The queen moves in a straight line or diagonally, without jumping over pieces. */
 public class QueenMovementRule implements Rule {
     private final Board board;
 

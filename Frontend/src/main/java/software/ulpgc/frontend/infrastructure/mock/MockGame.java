@@ -14,8 +14,8 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Partida de mentira. NO aplica las reglas (son cosa de GameService): deja mover a cualquier casilla sin pieza
- * propia, y gana quien captura el rey. El rival contesta avanzando un peón y, si no puede, se rinde.
+ * Fake game. It does NOT apply the rules (that is GameService's job): it allows moving to any square without a piece
+ * of one's own, and whoever captures the king wins. The rival replies by advancing a pawn and, if it cannot, resigns.
  */
 class MockGame implements GameConnection {
     private static final String FILES = "abcdefgh";
@@ -27,7 +27,7 @@ class MockGame implements GameConnection {
     private final List<String> history = new ArrayList<>();
     private final List<PieceType> capturedByWhite = new ArrayList<>();
     private final List<PieceType> capturedByBlack = new ArrayList<>();
-    private final char[][] board = { // board[0] es la fila 8; el punto es una casilla vacía
+    private final char[][] board = { // board[0] is rank 8; a dot is an empty square
             "rnbqkbnr".toCharArray(), "pppppppp".toCharArray(), "........".toCharArray(), "........".toCharArray(),
             "........".toCharArray(), "........".toCharArray(), "PPPPPPPP".toCharArray(), "RNBQKBNR".toCharArray()};
     private Side turn = Side.WHITE;
@@ -84,7 +84,7 @@ class MockGame implements GameConnection {
         else CompletableFuture.delayedExecutor(rivalDelay, TimeUnit.MILLISECONDS).execute(this::rivalMove);
     }
 
-    /** Usa el mismo candado que LiveGame (el listener), porque puede llegar por otro hilo. */
+    /** Uses the same lock as LiveGame (the listener), because it may arrive on another thread. */
     private void rivalMove() {
         synchronized (listener) {
             if (winner != null) return;
@@ -135,7 +135,7 @@ class MockGame implements GameConnection {
                 List.copyOf(capturedByWhite), List.copyOf(capturedByBlack), lastMove, lastCapture));
     }
 
-    /** Cada casilla vacía se escribe como "1", así no hay que contar las seguidas. */
+    /** Each empty square is written as "1", so consecutive ones need not be counted. */
     private String fen() {
         List<String> rows = new ArrayList<>();
         for (char[] row : board) rows.add(new String(row).replace('.', '1'));

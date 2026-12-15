@@ -15,10 +15,10 @@ import java.time.LocalDate;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/** Los casos de uso del lobby con MockBackend. */
+/** The lobby use cases with MockBackend. */
 class LobbyTest {
     private final MockBackend backend = new MockBackend(0);
-    private final User ana = backend.login("ana", "clave1234");
+    private final User ana = backend.login("ana", "secret1234");
     private final Lobby lobby = new Lobby(backend, new PlayerNames(backend));
 
     @Test void theGameStartsWhenTheRivalEnters() {
@@ -33,7 +33,7 @@ class LobbyTest {
 
     @Test void theCodeMustHaveFourCharacters() {
         assertThatThrownBy(() -> lobby.join("abc")).isInstanceOf(BackendException.class)
-                .hasMessage("Introduce un código de 4 caracteres.");
+                .hasMessage("Enter a 4-character code.");
     }
 
     @Test void watchingAnUnknownRoomFails() {
@@ -43,17 +43,17 @@ class LobbyTest {
     @Test void theHistoryShowsRivalAndSide() {
         lobby.join("abcd");
         assertThat(lobby.gamesOf(ana.userId())).singleElement()
-                .extracting(PlayedGame::rival, PlayedGame::side).containsExactly("Rival de prueba", Side.BLACK);
+                .extracting(PlayedGame::rival, PlayedGame::side).containsExactly("Mock rival", Side.BLACK);
     }
 
     @Test void thePgnCarriesNamesAndDate() {
         String gameId = lobby.join("abcd");
         String today = LocalDate.now().toString().replace('-', '.');
         assertThat(lobby.pgnOf(ana.userId(), gameId))
-                .contains("[White \"Rival de prueba\"]", "[Black \"ana\"]", "[Date \"" + today + "\"]");
+                .contains("[White \"Mock rival\"]", "[Black \"ana\"]", "[Date \"" + today + "\"]");
     }
 
     @Test void onlyThePgnOfYourOwnGamesIsShown() {
-        assertThatThrownBy(() -> lobby.pgnOf(ana.userId(), "otra")).isInstanceOf(NotFoundException.class);
+        assertThatThrownBy(() -> lobby.pgnOf(ana.userId(), "other")).isInstanceOf(NotFoundException.class);
     }
 }

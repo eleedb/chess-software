@@ -14,7 +14,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/** Reglas de la sesión en vivo: asientos, turnos, reloj, rendición, abandono y reanudación. */
+/** Rules of the live session: seats, turns, clock, resignation, abandonment and resumption. */
 class LiveGameTest {
     private static final Players PLAYERS = new Players("ana", "bob");
 
@@ -48,20 +48,20 @@ class LiveGameTest {
 
     @Test void samePlayerCannotConnectTwice() {
         LiveGame game = started();
-        assertThatThrownBy(() -> game.join("otra-ventana", "ana")).isInstanceOf(SeatTakenException.class);
+        assertThatThrownBy(() -> game.join("other-window", "ana")).isInstanceOf(SeatTakenException.class);
     }
 
     @Test void cannotMoveBeforeOpponentConnects() {
         LiveGame game = new LiveGame("g1", PLAYERS, 300);
         game.join("conn-ana", "ana");
         assertThatThrownBy(() -> game.play(Color.WHITE, Move.fromUci("e2e4")))
-                .isInstanceOf(InvalidMoveException.class).hasMessageContaining("Esperando");
+                .isInstanceOf(InvalidMoveException.class).hasMessageContaining("Waiting");
     }
 
     @Test void rejectsMoveOutOfTurn() {
         LiveGame game = started();
         assertThatThrownBy(() -> game.play(Color.BLACK, Move.fromUci("e7e5")))
-                .isInstanceOf(InvalidMoveException.class).hasMessage("No es tu turno.");
+                .isInstanceOf(InvalidMoveException.class).hasMessage("It is not your turn.");
     }
 
     @Test void recordsHistoryAndCaptures() {
@@ -125,7 +125,7 @@ class LiveGameTest {
         assertThat(resumed.history()).isEqualTo(stored.moves());
         assertThat(resumed.board()).isEqualTo(game.board());
         assertThat(resumed.capturedBy(Color.WHITE)).isEqualTo(game.capturedBy(Color.WHITE));
-        assertThat(resumed.isStarted()).isFalse(); // hay que volver a conectarse los dos
+        assertThat(resumed.isStarted()).isFalse(); // both have to reconnect
     }
 
     @Test void resumesAGameThatEndedOffBoard() {

@@ -11,7 +11,7 @@ import software.ulpgc.authentication.architecture.ports.TokenRepository;
 
 import java.util.Optional;
 
-/** Cambia la contraseña con el token recibido por email y cierra todas las sesiones abiertas. */
+/** Changes the password with the token received by email and closes all the open sessions. */
 public class ResetPasswordOperation implements Operation {
     private final TokenRepository resetTokens;
     private final TokenRepository sessions;
@@ -29,7 +29,7 @@ public class ResetPasswordOperation implements Operation {
     @Override
     public Output execute(Input input) {
         Optional<Token> token = resetTokens.find(input.get("token")).filter(t -> !t.isExpired());
-        if (token.isEmpty()) return Response.error(400, "El código de recuperación no es válido o ha caducado");
+        if (token.isEmpty()) return Response.error(400, "The recovery code is invalid or has expired");
 
         String password = input.get("password");
         if (!PasswordPolicy.isValid(password)) return Response.error(400, PasswordPolicy.REQUIREMENTS);

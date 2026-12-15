@@ -10,9 +10,9 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 
-/** Dibuja el tablero y la animación de captura. Cada casilla es un botón que envía su nombre ("e2"). */
+/** Draws the board and the capture animation. Each square is a button that sends its name ("e2"). */
 class BoardHtml {
-    // El último carácter del peón evita que el navegador lo pinte como un emoji
+    // The last character of the pawn prevents the browser from drawing it as an emoji
     private static final Map<PieceType, String> GLYPHS = Map.of(PieceType.KING, "♚", PieceType.QUEEN, "♛",
             PieceType.ROOK, "♜", PieceType.BISHOP, "♝", PieceType.KNIGHT, "♞", PieceType.PAWN, "♟︎");
     private static final String[] SPARK_COLORS = {"#ffd24a", "#ff9f43", "#ff6b6b", "#fff"};
@@ -28,12 +28,12 @@ class BoardHtml {
         return GLYPHS.get(type);
     }
 
-    /** Clase CSS del color de una pieza. */
+    /** CSS class for the color of a piece. */
     static String css(Side side) {
         return side == Side.WHITE ? "w" : "b";
     }
 
-    /** @param shake true para que el tablero tiemble (al capturar) */
+    /** @param shake true to make the board shake (on a capture) */
     String board(boolean shake) {
         StringBuilder squares = new StringBuilder();
         for (int row = 0; row < 8; row++)
@@ -66,7 +66,7 @@ class BoardHtml {
         return classes;
     }
 
-    /** Nombre de la casilla que se ve en esa columna y fila. Con negras, el tablero se ve girado. */
+    /** Name of the square shown at that column and row. When playing Black, the board is rotated. */
     private String nameAt(int column, int row) {
         boolean white = game.bottomSide() == Side.WHITE;
         char file = (char) ('a' + (white ? column : 7 - column));
@@ -75,14 +75,14 @@ class BoardHtml {
     }
 
     /**
-     * La pieza capturada salta, gira y vuela a la bandeja de quien la ha comido, con un anillo y chispas.
-     * Aquí se dice dónde empieza y dónde acaba (en casillas); el movimiento está en styles.css.
+     * The captured piece jumps, spins and flies to the tray of the player who took it, with a ring and sparks.
+     * This only says where it starts and ends (in squares); the motion is in styles.css.
      */
     String captureEffect(GameState.Capture capture) {
         boolean white = game.bottomSide() == Side.WHITE;
         int file = capture.square().charAt(0) - 'a', rank = capture.square().charAt(1) - '1';
         int column = white ? file : 7 - file, row = white ? 7 - rank : rank;
-        int trayRow = capture.color() == game.bottomSide() ? -1 : 8; // la bandeja del rival está arriba
+        int trayRow = capture.color() == game.bottomSide() ? -1 : 8; // the rival's tray is at the top
 
         StringBuilder sparks = new StringBuilder();
         for (int i = 0; i < SPARKS; i++) sparks.append(spark(SPARK_COLORS[i % SPARK_COLORS.length]));
@@ -92,7 +92,7 @@ class BoardHtml {
                 column, row, -column, trayRow - row, sparks, css(capture.color()), glyph(capture.piece()));
     }
 
-    /** Una chispa que sale en una dirección al azar. */
+    /** A spark that flies in a random direction. */
     private static String spark(String color) {
         double angle = ThreadLocalRandom.current().nextDouble(2 * Math.PI);
         double distance = ThreadLocalRandom.current().nextDouble(0.6, 1.4);

@@ -28,7 +28,7 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Comprobar jugadas y mover por la API REST sobre partidas guardadas en ficheros. */
+/** Checking moves and moving through the REST API on games stored in files. */
 class MoveOperationsTest {
     private static final String GAME = "11111111-2222-3333-4444-555555555555";
     @TempDir Path folder;
@@ -76,7 +76,7 @@ class MoveOperationsTest {
         assertThat(move(GAME, "e2", "e5", null)).isEqualTo(400);
         assertThat(move(GAME, "e2", "z9", null)).isEqualTo(400);
         assertThat(move(GAME, "e2", null, null)).isEqualTo(400);
-        assertThat(move("no-es-un-uuid", "e2", "e4", null)).isEqualTo(400);
+        assertThat(move("not-a-uuid", "e2", "e4", null)).isEqualTo(400);
         assertThat(move("99999999-2222-3333-4444-555555555555", "e2", "e4", null)).isEqualTo(404);
         assertThat(moves()).isEmpty();
     }
@@ -90,7 +90,7 @@ class MoveOperationsTest {
     }
 
     @Test void retrieveRejectsInvalidIds() {
-        assertThat(retrieve().execute(key -> "no-es-un-uuid").status()).isEqualTo(400);
+        assertThat(retrieve().execute(key -> "not-a-uuid").status()).isEqualTo(400);
     }
 
     @Test void stillReadsGamesSavedInASingleFolder() throws IOException {
@@ -116,7 +116,7 @@ class MoveOperationsTest {
     @Test void checkRejectsInvalidRequests() {
         assertThat(check(GAME, "e2", "z9").status()).isEqualTo(400);
         assertThat(check(GAME, "e2", null).status()).isEqualTo(400);
-        assertThat(check("no-es-un-uuid", "e2", "e4").status()).isEqualTo(400);
+        assertThat(check("not-a-uuid", "e2", "e4").status()).isEqualTo(400);
         assertThat(check("99999999-2222-3333-4444-555555555555", "e2", "e4").status()).isEqualTo(404);
     }
 
@@ -126,7 +126,7 @@ class MoveOperationsTest {
     }
 
     private Operation.Output pgn(String date) {
-        Map<String, String> input = Map.of("id", GAME, "format", "pgn", "white", "ana \"la reina\"", "black", "bea", "date", date);
+        Map<String, String> input = Map.of("id", GAME, "format", "pgn", "white", "ana \"the queen\"", "black", "bea", "date", date);
         return retrieve().execute(input::get);
     }
 
@@ -137,7 +137,7 @@ class MoveOperationsTest {
                 [Site "?"]
                 [Date "2026.12.15"]
                 [Round "?"]
-                [White "ana \\"la reina\\""]
+                [White "ana \\"the queen\\""]
                 [Black "bea"]
                 [Result "0-1"]
                 [Termination "time forfeit"]
@@ -148,6 +148,6 @@ class MoveOperationsTest {
 
     @Test void theFormatIsOptionalAndTheDateMustBeValid() {
         assertThat(retrieve().execute(Map.of("id", GAME)::get).body()).isEqualTo(StoredGame.empty(GAME));
-        assertThat(pgn("ayer").status()).isEqualTo(400);
+        assertThat(pgn("yesterday").status()).isEqualTo(400);
     }
 }

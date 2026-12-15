@@ -1,8 +1,8 @@
 package software.ulpgc.player.architecture.domain.exception;
 
-/** Otro servicio del que dependemos no responde o responde con un error. */
+/** Another service we depend on does not respond or responds with an error. */
 public class ServiceUnavailableException extends RuntimeException {
     public ServiceUnavailableException(String service) {
-        super("Servicio no disponible: " + service);
+        super("Service unavailable: " + service);
     }
 }

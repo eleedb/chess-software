@@ -7,7 +7,7 @@ import java.util.Optional;
 public interface RoomRepository {
     Optional<Room> findByCode(String code);
 
-    /** Devuelve false si ya existe una sala con ese código. */
+    /** Returns false if a room with that code already exists. */
     boolean add(Room room);
 
     void save(Room room);

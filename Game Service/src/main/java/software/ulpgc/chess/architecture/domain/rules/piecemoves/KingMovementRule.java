@@ -6,7 +6,7 @@ import software.ulpgc.chess.architecture.domain.model.PieceType;
 import software.ulpgc.chess.architecture.domain.model.Position;
 import software.ulpgc.chess.architecture.domain.rules.Rule;
 
-/** El rey se mueve una casilla en cualquier dirección. El enroque está en {@link CastlingRule}. */
+/** The king moves one square in any direction. Castling is in {@link CastlingRule}. */
 public class KingMovementRule implements Rule {
     private final Board board;
 

@@ -5,7 +5,7 @@ import io.javalin.http.Context;
 import io.javalin.http.Handler;
 import software.ulpgc.chess.architecture.Operation;
 
-/** Ejecuta una operación con los parámetros de la petición y devuelve su resultado como JSON. */
+/** Runs an operation with the request parameters and returns its result as JSON. */
 public class OperationHandler implements Handler {
     private final Operation operation;
     private final Gson gson;

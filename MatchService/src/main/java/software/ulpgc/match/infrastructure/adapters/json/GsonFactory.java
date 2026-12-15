@@ -8,7 +8,7 @@ import com.google.gson.JsonSerializer;
 
 import java.time.Instant;
 
-/** Gson no sabe convertir Instant por sí solo: lo guardamos como texto ISO-8601 ("2025-01-31T10:00:00Z"). */
+/** Gson cannot convert Instant by itself: it is stored as ISO-8601 text ("2025-01-31T10:00:00Z"). */
 public final class GsonFactory {
     private GsonFactory() {}
 

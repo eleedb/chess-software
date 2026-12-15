@@ -44,7 +44,7 @@
         </dependency>
     </dependencies>
 
-    <!-- Arrancar desde la raíz: mvn -pl Frontend compile exec:java -->
+    <!-- Run from the root folder: mvn -pl Frontend compile exec:java -->
     <build>
         <plugins>
             <plugin>

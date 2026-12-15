@@ -1,6 +1,6 @@
 package software.ulpgc.register.architecture.domain.exception;
 
-/** AuthenticationService no acepta la contraseña (por ejemplo, porque es demasiado débil). */
+/** AuthenticationService does not accept the password (for example, because it is too weak). */
 public class CredentialsRejectedException extends RuntimeException {
     public CredentialsRejectedException(String message) {
         super(message);

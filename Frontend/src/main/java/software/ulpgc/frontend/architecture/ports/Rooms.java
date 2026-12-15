@@ -6,7 +6,7 @@ import software.ulpgc.frontend.architecture.model.Room;
 import java.time.LocalDate;
 import java.util.List;
 
-/** Salas y partidas registradas. */
+/** Rooms and recorded games. */
 public interface Rooms {
     Room open();
 
@@ -20,6 +20,6 @@ public interface Rooms {
 
     List<Match> matchesOf(String userId);
 
-    /** El texto de una partida en PGN, con el resultado y estos nombres y fecha. */
+    /** The text of a game in PGN, with the result and the given names and date. */
     String pgnOf(String gameId, String white, String black, LocalDate date);
 }

@@ -8,6 +8,6 @@ import java.time.LocalDate;
 public interface GameSerializer {
     String serialize(Game game);
 
-    /** Una partida guardada, con cómo terminó. Los nombres y la fecha son null si no se conocen. */
+    /** A stored game, including how it ended. The names and the date are null if unknown. */
     String serialize(StoredGame game, String white, String black, LocalDate date);
 }

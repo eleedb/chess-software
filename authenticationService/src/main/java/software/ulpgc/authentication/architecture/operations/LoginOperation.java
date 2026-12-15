@@ -30,8 +30,8 @@ public class LoginOperation implements Operation {
         String password = input.get("password");
         Optional<Credential> credential = credentials.findByLogin(input.get("username"))
                 .filter(c -> hasher.matches(password, c.passwordHash()));
-        // El mismo error si no existe el usuario o falla la contraseña: así no se revela qué cuentas existen
-        if (credential.isEmpty()) return Response.error(401, "Usuario o contraseña incorrectos");
+        // The same error whether the user does not exist or the password is wrong, so as not to reveal which accounts exist
+        if (credential.isEmpty()) return Response.error(401, "Wrong username or password");
 
         Token session = Token.create(credential.get().userId(), SESSION_DURATION);
         sessions.save(session);

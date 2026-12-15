@@ -4,7 +4,7 @@ import software.ulpgc.chess.architecture.domain.model.Color;
 
 import java.util.Optional;
 
-/** Qué usuario juega con cada color. Es un dato de MatchService. */
+/** Which user plays each color. This information belongs to MatchService. */
 public record Players(String whiteUserId, String blackUserId) {
 
     public Optional<Color> colorOf(String userId) {

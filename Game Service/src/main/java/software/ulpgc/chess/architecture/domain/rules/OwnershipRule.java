@@ -6,7 +6,7 @@ import software.ulpgc.chess.architecture.domain.model.Move;
 import software.ulpgc.chess.architecture.domain.model.Piece;
 import software.ulpgc.chess.architecture.domain.model.Position;
 
-/** Solo se pueden mover piezas propias. */
+/** Only one's own pieces can be moved. */
 public class OwnershipRule implements Rule {
     private final Board board;
     private final Color turn;

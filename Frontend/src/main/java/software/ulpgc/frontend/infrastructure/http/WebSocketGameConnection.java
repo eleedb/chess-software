@@ -15,8 +15,8 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 
 /**
- * Una partida en vivo por WebSocket. Se envían textos ("MOVE e2 e4") y se reciben mensajes JSON:
- * "joined", "state", "legal" y "error".
+ * A live game over WebSocket. Texts are sent ("MOVE e2 e4") and JSON messages are received:
+ * "joined", "state", "legal" and "error".
  */
 class WebSocketGameConnection implements GameConnection, WebSocket.Listener {
     private record Legal(String from, List<String> to) {
@@ -25,7 +25,7 @@ class WebSocketGameConnection implements GameConnection, WebSocket.Listener {
     private final GameListener listener;
     private final Gson gson = new Gson();
     private final StringBuilder received = new StringBuilder();
-    /** La última operación: cada envío espera a que termine el anterior. */
+    /** The last operation: each send waits for the previous one to finish. */
     private CompletableFuture<WebSocket> last;
     private volatile boolean closed;
 
@@ -35,7 +35,7 @@ class WebSocketGameConnection implements GameConnection, WebSocket.Listener {
         last.whenComplete((socket, error) -> {
             if (error != null) disconnected();
         });
-        send("AUTH " + token); // el token no va en la URL: así no queda en los logs
+        send("AUTH " + token); // the token does not go in the URL, so it is not written to the logs
     }
 
     @Override
@@ -63,9 +63,9 @@ class WebSocketGameConnection implements GameConnection, WebSocket.Listener {
         last = last.thenCompose(socket -> socket.sendText(message, true));
     }
 
-    // ---------- Lo que llega del servidor ----------
+    // ---------- What the server sends ----------
 
-    /** Un mensaje largo puede llegar en varios trozos. */
+    /** A long message may arrive in several chunks. */
     @Override
     public CompletionStage<?> onText(WebSocket socket, CharSequence data, boolean isLast) {
         received.append(data);

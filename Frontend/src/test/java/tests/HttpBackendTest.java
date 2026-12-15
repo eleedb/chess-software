@@ -19,7 +19,7 @@ import java.time.LocalDate;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/** El adaptador HTTP contra un servidor local que contesta lo mismo que los servicios. */
+/** The HTTP adapter against a local server that answers the same as the services. */
 class HttpBackendTest {
     private HttpServer server;
     private HttpBackend backend;
@@ -29,8 +29,8 @@ class HttpBackendTest {
         server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
         answer("/api/auth/login", 200, "{\"token\":\"t-1\",\"userId\":\"id-ana\",\"username\":\"ana\"}");
         answer("/api/matches/rooms", 201, "{\"code\":\"AB12\",\"status\":\"WAITING\"}");
-        answer("/api/matches/rooms/ZZZZ", 404, "{\"error\":\"Sala no encontrada\"}");
-        answer("/api/matches/rooms/AAAA", 401, "{\"error\":\"Necesitas iniciar sesión\"}");
+        answer("/api/matches/rooms/ZZZZ", 404, "{\"error\":\"Room not found\"}");
+        answer("/api/matches/rooms/AAAA", 401, "{\"error\":\"You need to log in\"}");
         answer("/api/matches/rooms/BBBB", 503, "<html>nginx</html>");
         answer("/api/games/g-1", 200, "{\"pgn\":\"1. e4 *\"}");
         server.start();
@@ -42,16 +42,16 @@ class HttpBackendTest {
     }
 
     @Test void afterLoginTheRequestsCarryTheToken() {
-        assertThat(backend.login("ana", "clave1234").userId()).isEqualTo("id-ana");
+        assertThat(backend.login("ana", "secret1234").userId()).isEqualTo("id-ana");
         assertThat(backend.open()).isEqualTo(new Room("AB12", Room.Status.WAITING, null));
         assertThat(authorization).isEqualTo("Bearer t-1");
         assertThat(userIp).isEqualTo("10.0.0.7");
     }
 
     @Test void errorsBecomeExceptionsWithTheMessageOfTheServer() {
-        assertThatThrownBy(() -> backend.find("ZZZZ")).isInstanceOf(NotFoundException.class).hasMessage("Sala no encontrada");
+        assertThatThrownBy(() -> backend.find("ZZZZ")).isInstanceOf(NotFoundException.class).hasMessage("Room not found");
         assertThatThrownBy(() -> backend.find("AAAA")).isInstanceOf(UnauthorizedException.class);
-        assertThatThrownBy(() -> backend.find("BBBB")).isInstanceOf(BackendException.class).hasMessage("Error HTTP 503");
+        assertThatThrownBy(() -> backend.find("BBBB")).isInstanceOf(BackendException.class).hasMessage("HTTP error 503");
     }
 
     @Test void asksForThePgnWithNamesAndDate() {
@@ -62,7 +62,7 @@ class HttpBackendTest {
     @Test void explainsThatTheServerIsDown() {
         stop();
         assertThatThrownBy(() -> backend.find("AB12")).isInstanceOf(BackendException.class)
-                .hasMessageContaining("No se puede conectar");
+                .hasMessageContaining("Cannot connect");
     }
 
     private void answer(String path, int status, String body) {

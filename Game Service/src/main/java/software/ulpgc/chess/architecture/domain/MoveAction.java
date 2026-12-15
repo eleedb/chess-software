@@ -8,8 +8,8 @@ import software.ulpgc.chess.architecture.domain.rules.GameReferee;
 import software.ulpgc.chess.architecture.domain.rules.MoveValidator;
 
 /**
- * Realiza una jugada: pregunta a {@link MoveValidator} si es legal y, si lo es, la registra en la partida.
- * Para mover hay que pasar siempre por aquí, porque {@link Game#add} no valida.
+ * Makes a move: asks {@link MoveValidator} whether it is legal and, if so, records it in the game.
+ * Every move must go through here, because {@link Game#add} does not validate.
  */
 public class MoveAction {
     private final Game game;
@@ -18,10 +18,10 @@ public class MoveAction {
         this.game = game;
     }
 
-    /** Devuelve la partida con la jugada hecha; la original no cambia. */
+    /** Returns the game with the move made; the original does not change. */
     public Game execute(Move move) {
-        if (new GameReferee(game).status() != GameStatus.ONGOING) throw new InvalidMoveException("La partida ha terminado.");
-        if (!new MoveValidator(game.position()).isLegal(move)) throw new InvalidMoveException("El movimiento no es válido.");
+        if (new GameReferee(game).status() != GameStatus.ONGOING) throw new InvalidMoveException("The game is over.");
+        if (!new MoveValidator(game.position()).isLegal(move)) throw new InvalidMoveException("Illegal move.");
         return game.add(move);
     }
 }

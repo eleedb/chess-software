@@ -4,12 +4,12 @@ import java.security.SecureRandom;
 import java.time.Instant;
 
 /**
- * Sala de espera. El anfitrión la abre y comparte su código; cuando un invitado se une empieza el Match
- * (anfitrión con blancas, invitado con negras). Es inmutable: cada cambio de estado devuelve una sala nueva.
+ * Waiting room. The host opens it and shares its code; when a guest joins, the Match starts
+ * (the host plays White, the guest Black). It is immutable: each status change returns a new room.
  */
 public record Room(String code, String hostPlayerId, String guestPlayerId,
                    RoomStatus status, String matchId, Instant createdAt) {
-    private static final String CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // sin 0/O ni 1/I, que se confunden
+    private static final String CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // without 0/O or 1/I, which are easily confused
     private static final SecureRandom RANDOM = new SecureRandom();
 
     public static Room open(String hostPlayerId) {

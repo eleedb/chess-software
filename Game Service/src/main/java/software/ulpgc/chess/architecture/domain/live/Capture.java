@@ -3,6 +3,6 @@ package software.ulpgc.chess.architecture.domain.live;
 import software.ulpgc.chess.architecture.domain.model.Piece;
 import software.ulpgc.chess.architecture.domain.model.Square;
 
-/** Pieza capturada y casilla donde estaba (en la captura al paso no es la casilla de destino). */
+/** Captured piece and the square it was on (in en passant it is not the target square). */
 public record Capture(Square square, Piece piece) {
 }

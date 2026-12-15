@@ -4,7 +4,7 @@ import software.ulpgc.match.architecture.Operation;
 import software.ulpgc.match.architecture.Response;
 import software.ulpgc.match.architecture.ports.MatchRepository;
 
-/** Qué jugadores juegan una partida de GameService. La usa GameService para sentar a cada uno en su color. */
+/** Which players play a GameService game. GameService uses it to seat each one in their color. */
 public class FindMatchByGameOperation implements Operation {
     private final MatchRepository matches;
 
@@ -16,6 +16,6 @@ public class FindMatchByGameOperation implements Operation {
     public Output execute(Input input) {
         return matches.findByGame(input.get("gameId"))
                 .<Output>map(Response::ok)
-                .orElse(Response.error(404, "No hay ninguna partida con ese gameId"));
+                .orElse(Response.error(404, "There is no match with that gameId"));
     }
 }

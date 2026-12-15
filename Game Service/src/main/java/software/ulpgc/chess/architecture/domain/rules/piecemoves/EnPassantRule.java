@@ -8,7 +8,7 @@ import software.ulpgc.chess.architecture.domain.model.Position;
 import software.ulpgc.chess.architecture.domain.model.Square;
 import software.ulpgc.chess.architecture.domain.rules.Rule;
 
-/** Captura al paso: el peón va en diagonal a la casilla que acaba de saltar un peón rival. */
+/** En passant: the pawn moves diagonally to the square an enemy pawn has just jumped over. */
 public class EnPassantRule implements Rule {
     private final Board board;
     private final Square enPassantSquare;

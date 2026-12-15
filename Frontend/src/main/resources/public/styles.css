@@ -22,7 +22,7 @@ button:hover { filter: brightness(1.1); }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 28px;
         box-shadow: 0 20px 50px rgba(0,0,0,.5); }
 
-/* Acceso y lobby */
+/* Access and lobby */
 main.card { width: min(400px, 100%); text-align: center; }
 h1 { margin: 0 0 4px; }
 .sub { color: var(--muted); margin: 0 0 20px; }
@@ -50,7 +50,7 @@ details { margin-top: 18px; font-size: .9rem; } summary { cursor: pointer; }
 .pgn { text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--panel-2); border-radius: 8px;
        padding: 12px; font-family: ui-monospace, monospace; font-size: .85rem; user-select: all; }
 
-/* Partida */
+/* Game */
 #game { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; justify-content: center; }
 .col { display: flex; flex-direction: column; gap: 8px; }
 .player { display: flex; justify-content: space-between; align-items: center; gap: 12px;
@@ -61,7 +61,7 @@ details { margin-top: 18px; font-size: .9rem; } summary { cursor: pointer; }
 .clock.active { background: var(--green); color: #10150a; }
 .clock.low { background: var(--red); color: #fff; }
 
-/* Bandeja de capturas */
+/* Capture tray */
 .caps { display: flex; align-items: center; min-height: 1.8em; padding-right: 6px; }
 .cp { font-size: 1.3rem; line-height: 1; margin-right: -5px; animation: pop .35s ease-out; }
 .cp.w { color: #fff; text-shadow: 0 0 2px #000, 0 1px 2px #000; }
@@ -89,7 +89,7 @@ details { margin-top: 18px; font-size: .9rem; } summary { cursor: pointer; }
 .coord.f { right: 3px; bottom: 1px; } .coord.r { left: 3px; top: 1px; }
 .sq.l .coord { color: var(--dark); } .sq.d .coord { color: var(--light); }
 
-/* Animación de captura. BoardHtml dice en qué casilla empieza (--column, --row) y hacia dónde va (--to-...) */
+/* Capture animation. BoardHtml says which square it starts from (--column, --row) and where it goes (--to-...) */
 #board.shake { animation: shake .26s; }
 .fx { position: absolute; left: calc(var(--column) * var(--s)); top: calc(var(--row) * var(--s));
       width: var(--s); height: var(--s); pointer-events: none; z-index: 50; }

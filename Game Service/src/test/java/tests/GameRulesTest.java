@@ -110,7 +110,7 @@ class GameRulesTest {
         assertThat(new GameReferee(game).legalTargets(Square.from("e4"))).containsExactly(Square.from("e5"));
     }
 
-    /** Posición conocida ("Kiwipete") con enroques, clavadas y capturas: tiene exactamente 48 jugadas legales. */
+    /** Well-known position ("Kiwipete") with castling, pins and captures: it has exactly 48 legal moves. */
     @Test void countsTheLegalMovesOfAKnownPosition() {
         Game game = parse("r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1");
         assertThat(game.board().pieces().keySet().stream().mapToInt(from -> new GameReferee(game).legalTargets(from).size()).sum()).isEqualTo(48);

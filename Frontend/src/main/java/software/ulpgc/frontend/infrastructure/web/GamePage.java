@@ -12,19 +12,19 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
- * Página de la partida. Está hecha de trozos con un id ("board", "banner"...): primero se envía la página entera y,
- * cuando algo cambia, solo los trozos nuevos, que live.js pone en el sitio de los antiguos.
+ * The game page. It is made of fragments with an id ("board", "banner"...): first the whole page is sent and,
+ * when something changes, only the new fragments, which live.js puts in place of the old ones.
  */
 class GamePage {
     private static final Map<String, String> END_REASONS = Map.of(
-            "CHECKMATE", "Jaque mate",
-            "STALEMATE", "Rey ahogado",
-            "INSUFFICIENT_MATERIAL", "Material insuficiente",
-            "FIFTY_MOVE_RULE", "Regla de los 50 movimientos",
-            "THREEFOLD_REPETITION", "Triple repetición",
-            "RESIGNED", "Rendición",
-            "TIMEOUT", "Tiempo agotado",
-            "ABANDONED", "Un jugador se desconectó");
+            "CHECKMATE", "Checkmate",
+            "STALEMATE", "Stalemate",
+            "INSUFFICIENT_MATERIAL", "Insufficient material",
+            "FIFTY_MOVE_RULE", "Fifty-move rule",
+            "THREEFOLD_REPETITION", "Threefold repetition",
+            "RESIGNED", "Resignation",
+            "TIMEOUT", "Out of time",
+            "ABANDONED", "A player disconnected");
 
     private final LiveGame game;
     private final PlayerNames names;
@@ -36,7 +36,7 @@ class GamePage {
         this.board = new BoardHtml(game);
     }
 
-    /** La página entera. Los trozos empiezan vacíos y llegan en cuanto live.js se conecta. */
+    /** The whole page. The fragments start empty and arrive as soon as live.js connects. */
     static String html(String theme, String roomCode) {
         return Html.page(theme, "<script src=\"/live.js\" defer></script>", """
                 <main id="game">
@@ -47,28 +47,28 @@ class GamePage {
                     </div>
                     <div class="side">
                         <div class="code-box"><small>%s</small><b>%s</b></div>
-                        <div id="banner">Conectando…</div>
+                        <div id="banner">Connecting…</div>
                         <div id="history"></div>
                         <div id="toast"></div>
                         <div id="resign"></div>
-                        <form method="post" action="/game/exit"><button class="ghost wide">Salir al lobby</button></form>
+                        <form method="post" action="/game/exit"><button class="ghost wide">Exit to lobby</button></form>
                         <form class="themes" method="post" action="/theme">
-                            <button class="ghost" name="theme" value="t-classic">Clásico</button>
-                            <button class="ghost" name="theme" value="t-green">Verde</button>
-                            <button class="ghost" name="theme" value="t-blue">Azul</button>
-                            <button class="ghost" name="theme" value="t-night">Noche</button>
+                            <button class="ghost" name="theme" value="t-classic">Classic</button>
+                            <button class="ghost" name="theme" value="t-green">Green</button>
+                            <button class="ghost" name="theme" value="t-blue">Blue</button>
+                            <button class="ghost" name="theme" value="t-night">Night</button>
                         </form>
                     </div>
                     <div id="promotion"></div>
                     <div id="sound"></div>
-                    <!-- Los formularios del tablero se envían aquí dentro, para que la página no se recargue -->
+                    <!-- The board forms are submitted in here, so that the page does not reload -->
                     <iframe name="background" hidden></iframe>
-                </main>""".formatted(roomCode == null ? "PARTIDA" : "SALA", roomCode == null ? "—" : Html.escape(roomCode)));
+                </main>""".formatted(roomCode == null ? "GAME" : "ROOM", roomCode == null ? "—" : Html.escape(roomCode)));
     }
 
-    // ---------- Grupos de trozos ----------
+    // ---------- Groups of fragments ----------
 
-    /** Todo lo que cambia con una jugada. @param newMove true para añadir el sonido y la animación */
+    /** Everything that changes with a move. @param newMove true to add the sound and the animation */
     String state(boolean newMove) {
         GameState state = game.state();
         GameState.Capture capture = newMove ? state.lastCapture() : null;
@@ -84,7 +84,7 @@ class GamePage {
                 + promotion();
     }
 
-    /** Lo que cambia al elegir una casilla. */
+    /** What changes when a square is selected. */
     String selection() {
         return board.board(false) + promotion();
     }
@@ -101,7 +101,7 @@ class GamePage {
         return piece("banner", "<span class=\"red\">" + Html.escape(message) + "</span>");
     }
 
-    // ---------- Trozos ----------
+    // ---------- Fragments ----------
 
     private static String piece(String id, String content) {
         return "<div id=\"%s\">%s</div>".formatted(id, content);
@@ -115,7 +115,7 @@ class GamePage {
     }
 
     private String playerName(Side side) {
-        String you = !game.isSpectator() && side == game.bottomSide() ? " · Tú" : "";
+        String you = !game.isSpectator() && side == game.bottomSide() ? " · You" : "";
         try {
             return names.of(game.state().playerId(side)) + " (" + side.label() + ")" + you;
         } catch (BackendException e) {
@@ -142,24 +142,24 @@ class GamePage {
     private String banner(GameState state) {
         if (state.over()) return result(state);
         if (!state.started())
-            return colored("blue", game.isSpectator() ? "⏳ Esperando a los jugadores…" : "⏳ Esperando a que se conecte el rival…");
-        String check = state.inCheck() ? colored("red", "⚠️ ¡Jaque!") + " " : "";
-        if (game.isSpectator()) return check + "👁 Espectador · Juegan las " + state.turn().label();
-        return check + (game.isMyTurn() ? colored("green", "🟢 Tu turno") : "Turno del rival");
+            return colored("blue", game.isSpectator() ? "⏳ Waiting for the players…" : "⏳ Waiting for the rival to connect…");
+        String check = state.inCheck() ? colored("red", "⚠️ Check!") + " " : "";
+        if (game.isSpectator()) return check + "👁 Spectator · Turn: " + state.turn().label();
+        return check + (game.isMyTurn() ? colored("green", "🟢 Your turn") : "Rival's turn");
     }
 
     private String result(GameState state) {
         String reason = " · " + END_REASONS.getOrDefault(state.status(), state.status());
-        if (state.winner() == null) return "Tablas" + reason;
-        if (game.isSpectator()) return "🏆 Ganan las " + state.winner().label() + reason;
-        return (state.winner() == game.bottomSide() ? colored("green", "🏆 ¡Ganas!") : colored("red", "Pierdes")) + reason;
+        if (state.winner() == null) return "Draw" + reason;
+        if (game.isSpectator()) return "🏆 Winner: " + state.winner().label() + reason;
+        return (state.winner() == game.bottomSide() ? colored("green", "🏆 You win!") : colored("red", "You lose")) + reason;
     }
 
     private static String colored(String color, String text) {
         return "<span class=\"%s\">%s</span>".formatted(color, text);
     }
 
-    /** De la última jugada a la primera: el CSS les da la vuelta y así siempre se ve la última. */
+    /** From the last move to the first: the CSS reverses them, so the last one is always visible. */
     private static String history(List<String> moves) {
         StringBuilder rows = new StringBuilder();
         for (int i = moves.size() - 1 - (moves.size() + 1) % 2; i >= 0; i -= 2)
@@ -172,13 +172,13 @@ class GamePage {
         if (!game.isRunning() || game.isSpectator()) return "";
         return """
                 <form method="post" action="/game/resign" target="background">
-                    <button class="ghost wide">Rendirse</button></form>""";
+                    <button class="ghost wide">Resign</button></form>""";
     }
 
     private String promotion() {
         return piece("promotion", !game.isPromoting() ? "" : """
                 <form class="box" method="post" action="/game/promote" target="background">
-                    <div>Elige la coronación</div>
+                    <div>Choose the promotion piece</div>
                     <button name="piece" value="Q">♛</button><button name="piece" value="R">♜</button>
                     <button name="piece" value="B">♝</button><button name="piece" value="N">♞</button>
                 </form>""");

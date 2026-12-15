@@ -19,7 +19,7 @@ import java.net.http.HttpResponse.BodyHandlers;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 
-/** Cliente JSON mínimo. Las respuestas de error se convierten en excepciones con el mensaje del servidor. */
+/** Minimal JSON client. Error responses become exceptions carrying the server's message. */
 class RestClient {
     private static final Duration TIMEOUT = Duration.ofSeconds(10);
 
@@ -35,7 +35,7 @@ class RestClient {
         this.client = client;
     }
 
-    /** Token con el que se identifican las siguientes peticiones (null para ninguno). */
+    /** Token that identifies the following requests (null for none). */
     void useToken(String token) {
         this.token = token;
     }
@@ -56,7 +56,7 @@ class RestClient {
         request("DELETE", path, BodyPublishers.noBody(), Void.class);
     }
 
-    /** Prepara un texto para ponerlo dentro de una ruta. */
+    /** Prepares a text to be placed inside a path. */
     static String encode(String text) {
         return URLEncoder.encode(text, StandardCharsets.UTF_8).replace("+", "%20");
     }
@@ -78,10 +78,10 @@ class RestClient {
         try {
             return client.send(request, BodyHandlers.ofString());
         } catch (IOException e) {
-            throw new BackendException("No se puede conectar con " + baseUrl + ". ¿Está arrancado el servidor?");
+            throw new BackendException("Cannot connect to " + baseUrl + ". Is the server running?");
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            throw new BackendException("Petición interrumpida");
+            throw new BackendException("Request interrupted");
         }
     }
 
@@ -94,14 +94,14 @@ class RestClient {
         };
     }
 
-    /** Los servicios responden {"error": "..."}; si contesta nginx, no hay JSON. */
+    /** The services answer {"error": "..."}; if nginx answers, there is no JSON. */
     private String messageOf(HttpResponse<String> response) {
         try {
             JsonObject json = gson.fromJson(response.body(), JsonObject.class);
             if (json != null && json.has("error")) return json.get("error").getAsString();
         } catch (JsonParseException notJson) {
-            // se usa el mensaje general
+            // the generic message is used
         }
-        return "Error HTTP " + response.statusCode();
+        return "HTTP error " + response.statusCode();
     }
 }

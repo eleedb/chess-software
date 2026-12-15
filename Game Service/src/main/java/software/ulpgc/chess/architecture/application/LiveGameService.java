@@ -22,9 +22,9 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Casos de uso de las partidas en vivo: entrar, mover, ver jugadas legales, rendirse, salir y avanzar el reloj.
- * Las partidas en juego se tienen en memoria; tras cada cambio se guardan y se avisa a los participantes.
- * Los métodos están sincronizados: las acciones se procesan de una en una y no se pisan entre sí.
+ * Use cases of live games: joining, moving, viewing legal moves, resigning, leaving and advancing the clock.
+ * Games in progress are kept in memory; after each change they are saved and the participants are notified.
+ * The methods are synchronized: actions are processed one at a time and do not interfere with each other.
  */
 public class LiveGameService {
     private final Map<String, LiveGame> liveGames = new HashMap<>();
@@ -43,7 +43,7 @@ public class LiveGameService {
         this.secondsPerPlayer = secondsPerPlayer;
     }
 
-    /** El usuario de la sesión entra en la partida: juega si es uno de sus dos jugadores y si no, la mira. */
+    /** The session's user joins the game: plays if they are one of its two players and otherwise watches. */
     public void join(String gameId, String participantId, String sessionToken) {
         String userId = sessions.userIdOf(sessionToken).orElseThrow(UnauthorizedException::new);
         synchronized (this) {
@@ -57,7 +57,7 @@ public class LiveGameService {
     public synchronized void play(String gameId, String participantId, Move move) {
         LiveGame live = liveGames.get(gameId);
         Color color = live.colorOf(participantId)
-                .orElseThrow(() -> new InvalidMoveException("Los espectadores no pueden mover."));
+                .orElseThrow(() -> new InvalidMoveException("Spectators cannot move."));
         live.play(color, move);
         saveAndNotify(live);
     }
@@ -73,27 +73,27 @@ public class LiveGameService {
         if (color.isPresent() && live.resign(color.get())) saveAndNotify(live);
     }
 
-    /** El participante se desconecta. Si era un jugador con la partida en marcha, la pierde por abandono. */
+    /** The participant disconnects. A player who leaves a game in progress loses it by abandonment. */
     public synchronized void leave(String gameId, String participantId) {
         LiveGame live = liveGames.get(gameId);
         if (live.leave(participantId)) saveAndNotify(live);
         if (live.isEmpty()) liveGames.remove(gameId);
     }
 
-    /** Se llama cada segundo para hacer correr el reloj de todas las partidas. */
+    /** Called every second to run the clock of all the games. */
     public synchronized void tick() {
         for (LiveGame live : liveGames.values())
             if (live.tick()) saveAndNotify(live);
     }
 
     /**
-     * Añade una jugada a una partida guardada, sin reloj ni sesión. Si se está jugando en vivo se rechaza:
-     * el estado bueno está en memoria y la siguiente jugada pisaría esta.
+     * Adds a move to a stored game, with no clock or session. It is rejected if the game is being played live:
+     * the valid state is in memory and the next move would overwrite this one.
      */
     public synchronized StoredGame playStored(String gameId, Move move) {
         if (liveGames.containsKey(gameId)) throw new GameInPlayException();
         StoredGame stored = games.load(gameId).orElseThrow(GameNotFoundException::new);
-        if (stored.endedOffBoard()) throw new InvalidMoveException("La partida ha terminado.");
+        if (stored.endedOffBoard()) throw new InvalidMoveException("The game is over.");
         new MoveAction(stored.replay()).execute(move);
         StoredGame updated = stored.withMove(move);
         games.save(updated);

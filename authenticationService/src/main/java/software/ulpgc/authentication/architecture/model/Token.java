@@ -5,7 +5,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Base64;
 
-/** Valor secreto y temporal asociado a un usuario: se usa para las sesiones y para recuperar la contraseña. */
+/** Secret, temporary value linked to a user: used for sessions and for password recovery. */
 public record Token(String value, String userId, Instant expiresAt) {
     private static final SecureRandom RANDOM = new SecureRandom();
 
