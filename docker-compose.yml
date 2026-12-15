@@ -32,8 +32,6 @@ services:
   auth:
     build: ./authenticationService
     network_mode: "service:nginx"
-    environment:
-      RESET_PAGE_URL: http://localhost/
     volumes:
       - auth-data:/data
 

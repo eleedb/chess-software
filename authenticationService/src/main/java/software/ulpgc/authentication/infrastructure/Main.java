@@ -22,7 +22,6 @@ public class Main {
     public static void main(String[] args) {
         int port = Integer.parseInt(System.getenv().getOrDefault("PORT", "7072"));
         Path data = Path.of(System.getenv().getOrDefault("DATA_DIR", "data"));
-        String resetPage = System.getenv().getOrDefault("RESET_PAGE_URL", "http://localhost/");
 
         Gson gson = new Gson();
         CredentialRepository credentials = new JsonFileCredentialRepository(
@@ -34,8 +33,7 @@ public class Main {
         Operation login = new LoginOperation(credentials, sessions, hasher);
         Operation logout = new LogoutOperation(sessions);
         Operation verify = new VerifySessionOperation(sessions);
-        Operation forgot = new RequestPasswordResetOperation(credentials, resetTokens,
-                new ConsolePasswordResetNotifier(resetPage));
+        Operation forgot = new RequestPasswordResetOperation(credentials, resetTokens, new ConsolePasswordResetNotifier());
         Operation reset = new ResetPasswordOperation(resetTokens, sessions, credentials, hasher);
         Operation registerCredentials = new RegisterCredentialsOperation(credentials, hasher);
         Operation removeCredentials = new RemoveCredentialsOperation(credentials, sessions, resetTokens);

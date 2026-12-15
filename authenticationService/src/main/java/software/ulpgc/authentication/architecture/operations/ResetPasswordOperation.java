@@ -29,7 +29,7 @@ public class ResetPasswordOperation implements Operation {
     @Override
     public Output execute(Input input) {
         Optional<Token> token = resetTokens.find(input.get("token")).filter(t -> !t.isExpired());
-        if (token.isEmpty()) return Response.error(400, "El enlace de recuperación no es válido o ha caducado");
+        if (token.isEmpty()) return Response.error(400, "El código de recuperación no es válido o ha caducado");
 
         String password = input.get("password");
         if (!PasswordPolicy.isValid(password)) return Response.error(400, PasswordPolicy.REQUIREMENTS);
