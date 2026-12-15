@@ -149,7 +149,7 @@ Sigue una arquitectura hexagonal ligera:
 | Capa | Paquete (`software.ulpgc.frontend`) | Clases |
 |---|---|---|
 | Modelo | `architecture/model` | `User`, `Room`, `Match`, `PlayedGame`, `GameState`, `Position`, `PieceType`, `Side` |
-| Casos de uso | `architecture/application` | `Lobby` (crear sala, unirse, mirar, histórico), `LiveGame` (elegir casilla, mover, coronar, rendirse), `PlayerNames` |
+| Casos de uso | `architecture/application` | `Lobby` (crear sala, unirse, mirar, histórico), `LiveGame` (elegir casilla, mover, coronar, rendirse; se apoya en `Selection` y `ReceivedState`), `PlayerNames` |
 | Puertos de servicio | `architecture/ports` | `Accounts`, `Rooms`, `LiveGames` (con `GameConnection` y `GameListener`) |
 | Adaptador de entrada: UI | `infrastructure/web` | `WebServer` (rutas), `UserSession` (lo que se recuerda de cada navegador), `AccountPages`, `LobbyPage`, `GamePage`, `BoardHtml`, `GameScreen` |
 | Adaptador de comunicación | `infrastructure/http` | `HttpBackend`, `RestClient`, `WebSocketGameConnection`. Es el único paquete que llama a los servicios. |
