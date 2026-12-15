@@ -1,10 +1,12 @@
 package software.ulpgc.chess.architecture.application;
 
+import software.ulpgc.chess.architecture.domain.exception.GameInPlayException;
 import software.ulpgc.chess.architecture.domain.exception.GameNotFoundException;
 import software.ulpgc.chess.architecture.domain.exception.InvalidMoveException;
 import software.ulpgc.chess.architecture.domain.exception.UnauthorizedException;
 import software.ulpgc.chess.architecture.domain.model.Color;
 import software.ulpgc.chess.architecture.domain.model.Move;
+import software.ulpgc.chess.architecture.domain.MoveAction;
 import software.ulpgc.chess.architecture.domain.model.Square;
 import software.ulpgc.chess.architecture.domain.live.StoredGame;
 import software.ulpgc.chess.architecture.domain.live.LiveGame;
@@ -82,6 +84,20 @@ public class LiveGameService {
     public synchronized void tick() {
         for (LiveGame live : liveGames.values())
             if (live.tick()) saveAndNotify(live);
+    }
+
+    /**
+     * Añade una jugada a una partida guardada, sin reloj ni sesión. Si se está jugando en vivo se rechaza:
+     * el estado bueno está en memoria y la siguiente jugada pisaría esta.
+     */
+    public synchronized StoredGame playStored(String gameId, Move move) {
+        if (liveGames.containsKey(gameId)) throw new GameInPlayException();
+        StoredGame stored = games.load(gameId).orElseThrow(GameNotFoundException::new);
+        if (stored.endedOffBoard()) throw new InvalidMoveException("La partida ha terminado.");
+        new MoveAction(stored.replay()).execute(move);
+        StoredGame updated = stored.withMove(move);
+        games.save(updated);
+        return updated;
     }
 
     private LiveGame load(String gameId) {

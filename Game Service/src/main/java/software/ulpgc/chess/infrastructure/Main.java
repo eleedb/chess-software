@@ -3,6 +3,8 @@ package software.ulpgc.chess.infrastructure;
 import com.google.gson.Gson;
 import io.javalin.Javalin;
 import software.ulpgc.chess.architecture.application.LiveGameService;
+import software.ulpgc.chess.architecture.operations.AddMoveOperation;
+import software.ulpgc.chess.architecture.operations.CheckMoveOperation;
 import software.ulpgc.chess.architecture.operations.CreateGameOperation;
 import software.ulpgc.chess.architecture.operations.RetrieveGameOperation;
 import software.ulpgc.chess.architecture.ports.GameRepository;
@@ -43,6 +45,8 @@ public class Main {
         Javalin.create(config -> {
             config.routes.post("/api/games", new OperationHandler(new CreateGameOperation(games), gson));
             config.routes.get("/api/games/{id}", new OperationHandler(new RetrieveGameOperation(games), gson));
+            config.routes.get("/api/games/{id}/moves/check", new OperationHandler(new CheckMoveOperation(games), gson));
+            config.routes.post("/api/games/{id}/moves", new OperationHandler(new AddMoveOperation(liveGames), gson));
             config.routes.ws("/ws/{gameId}", webChess::configure);
         }).start(port);
 
