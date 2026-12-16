@@ -5,7 +5,6 @@ import software.ulpgc.chess.architecture.domain.model.Game;
 import software.ulpgc.chess.architecture.domain.model.Move;
 import software.ulpgc.chess.architecture.domain.MoveAction;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -28,11 +27,5 @@ public record StoredGame(String id, List<String> moves, EndReason endReason, Col
         Game game = new Game();
         for (String uci : moves) game = new MoveAction(game).execute(Move.fromUci(uci));
         return game;
-    }
-
-    public StoredGame withMove(Move move) {
-        List<String> updated = new ArrayList<>(moves);
-        updated.add(move.toUci());
-        return new StoredGame(id, updated, endReason, winner);
     }
 }

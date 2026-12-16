@@ -357,9 +357,8 @@ Las rutas marcadas con 🔒 necesitan la cabecera `Authorization: Bearer <token>
 - `GET /api/games/{id}` — jugadas guardadas de una partida.
 - `GET /api/games/{id}?format=pgn&white=ana&black=bea&date=2026-12-15` — la misma partida en PGN (`{"pgn":"..."}`). Los nombres y la fecha son opcionales.
 - `GET /api/games/{id}/moves/check?from=e2&to=e4[&promotion=q]` — dice si la jugada es legal (`{"legal":true}`), sin guardarla.
-- `POST /api/games/{id}/moves?from=e2&to=e4[&promotion=q]` — mover en una partida guardada que no se esté jugando en vivo (`409` si lo está).
 - WebSocket `/ws/{gameId}` (el primer mensaje debe ser `AUTH <token>`):
-  - El cliente envía `AUTH <token>`, `MOVE e2 e4 [Q]`, `LEGAL e2` y `RESIGN`.
+  - El cliente envía `AUTH <token>`, `MOVE e2 e4 [Q]`, `LEGAL e2` y `RESIGN`. `MOVE` pasa por `AddMoveOperation`, que comprueba la jugada antes de hacerla.
   - El servidor envía `joined` (`role`: `WHITE`, `BLACK` o `SPECTATOR`), `state`, `legal` y `error`.
 
 ## Verificación
@@ -373,7 +372,7 @@ a una casilla ilegal, token falso...) se probaron enviando los mensajes directam
 
 | Qué | Resultado |
 |---|---|
-| `mvn test`, GameService | 32 tests, 0 fallos |
+| `mvn test`, GameService | 78 tests, 0 fallos |
 | `mvn test`, RegisterService | 7 tests, 0 fallos |
 | `mvn test`, AuthenticationService | 8 tests, 0 fallos |
 | `mvn test`, PlayerService | 3 tests, 0 fallos |
@@ -437,4 +436,4 @@ $ curl http://localhost/api/games/e0865d4a-2871-4df3-ae27-24f4c7081ebd
 - Las sesiones y el reloj viven en memoria. Si se reinicia AuthenticationService hay que volver a entrar; si se reinicia GameService, las partidas en curso se reanudan desde disco con el reloj de nuevo a 5:00.
 - Cerrar la página durante una partida cuenta como abandono si no se vuelve a abrir en 10 segundos.
 - El frontend guarda en memoria quién ha entrado y sus partidas abiertas. Si se reinicia, hay que volver a entrar y las partidas en curso se pierden por abandono.
-- `POST /api/games` y `POST /api/games/{id}/moves` no exigen sesión: quien conozca el id de una partida puede mover en ella. Están pensadas para uso entre servicios o pruebas y no deberían publicarse sin autenticación en producción.
+- `POST /api/games` no exige sesión: cualquiera puede crear partidas vacías. Está pensada para uso entre servicios y no debería publicarse sin autenticación en producción.

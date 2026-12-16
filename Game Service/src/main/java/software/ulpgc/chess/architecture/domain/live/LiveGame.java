@@ -65,10 +65,20 @@ public class LiveGame {
         return true;
     }
 
-    public void play(Color color, Move move) {
+    /**
+     * Throws InvalidMoveException if that color cannot make the move now: the game is not being played, it is not its
+     * turn, or the rules of chess forbid it (how the piece moves, pieces in the way, own king in check...).
+     * It changes nothing: MoveAction returns a new game, which is discarded here.
+     */
+    public void check(Color color, Move move) {
         if (!started) throw new InvalidMoveException("Waiting for the rival to connect.");
         if (isOver()) throw new InvalidMoveException("The game is over.");
         if (game.turn() != color) throw new InvalidMoveException("It is not your turn.");
+        new MoveAction(game).execute(move);
+    }
+
+    public void play(Color color, Move move) {
+        check(color, move);
         apply(move);
     }
 

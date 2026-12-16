@@ -3,12 +3,13 @@ package software.ulpgc.chess.infrastructure.websocket;
 import io.javalin.websocket.WsCloseContext;
 import io.javalin.websocket.WsConfig;
 import io.javalin.websocket.WsMessageContext;
+import software.ulpgc.chess.architecture.Operation;
 import software.ulpgc.chess.architecture.application.LiveGameService;
 import software.ulpgc.chess.architecture.domain.exception.*;
-import software.ulpgc.chess.architecture.domain.model.Move;
-import software.ulpgc.chess.architecture.domain.model.PieceType;
 import software.ulpgc.chess.architecture.domain.model.Square;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -19,12 +20,15 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class WebChessServer {
     private final LiveGameService liveGames;
+    private final Operation addMove;
     private final LiveGameBroadcaster broadcaster;
     private final ServerMessages messages;
     private final Set<String> authenticated = ConcurrentHashMap.newKeySet();
 
-    public WebChessServer(LiveGameService liveGames, LiveGameBroadcaster broadcaster, ServerMessages messages) {
+    public WebChessServer(LiveGameService liveGames, Operation addMove, LiveGameBroadcaster broadcaster,
+                          ServerMessages messages) {
         this.liveGames = liveGames;
+        this.addMove = addMove;
         this.broadcaster = broadcaster;
         this.messages = messages;
     }
@@ -52,7 +56,7 @@ public class WebChessServer {
         }
         try {
             switch (command[0]) {
-                case "MOVE" -> liveGames.play(gameId, participant, moveOf(command));
+                case "MOVE" -> move(ctx, gameId, command);
                 case "LEGAL" -> {
                     if (command.length < 2) throw new IllegalArgumentException("Usage: LEGAL <square>.");
                     Square from = Square.from(command[1]);
@@ -81,9 +85,14 @@ public class WebChessServer {
         if (authenticated.remove(ctx.sessionId())) liveGames.leave(ctx.pathParam("gameId"), ctx.sessionId());
     }
 
-    private static Move moveOf(String[] command) {
+    /** If the move is valid, the new state reaches everyone through the broadcaster; if not, only its author is told. */
+    private void move(WsMessageContext ctx, String gameId, String[] command) {
         if (command.length < 3) throw new IllegalArgumentException("Usage: MOVE <from> <to> [promotion].");
-        PieceType promotion = command.length > 3 ? PieceType.fromSymbol(command[3].charAt(0)) : null;
-        return new Move(Square.from(command[1]), Square.from(command[2]), promotion);
+        Map<String, String> input = new HashMap<>(Map.of(
+                "id", gameId, "participant", ctx.sessionId(), "from", command[1], "to", command[2]));
+        if (command.length > 3) input.put("promotion", command[3]);
+        Operation.Output output = addMove.execute(input::get);
+        if (output.status() != 200 && output.body() instanceof Map<?, ?> body)
+            ctx.send(messages.error(String.valueOf(body.get("error"))));
     }
 }

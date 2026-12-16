@@ -1,12 +1,10 @@
 package software.ulpgc.chess.architecture.application;
 
-import software.ulpgc.chess.architecture.domain.exception.GameInPlayException;
 import software.ulpgc.chess.architecture.domain.exception.GameNotFoundException;
 import software.ulpgc.chess.architecture.domain.exception.InvalidMoveException;
 import software.ulpgc.chess.architecture.domain.exception.UnauthorizedException;
 import software.ulpgc.chess.architecture.domain.model.Color;
 import software.ulpgc.chess.architecture.domain.model.Move;
-import software.ulpgc.chess.architecture.domain.MoveAction;
 import software.ulpgc.chess.architecture.domain.model.Square;
 import software.ulpgc.chess.architecture.domain.live.StoredGame;
 import software.ulpgc.chess.architecture.domain.live.LiveGame;
@@ -49,16 +47,24 @@ public class LiveGameService {
         synchronized (this) {
             LiveGame live = liveGames.computeIfAbsent(gameId, this::load);
             Optional<Color> color = live.join(participantId, userId);
-            notifier.joined(participantId, color);
-            notifier.stateChanged(live);
+            notify(participantId, color, live);
         }
+    }
+
+    private void notify(String participantId, Optional<Color> color, LiveGame live) {
+        notifier.joined(participantId, color);
+        notifier.stateChanged(live);
+    }
+
+    /** Throws InvalidMoveException, with the reason, if the participant cannot make that move. It changes nothing. */
+    public synchronized void check(String gameId, String participantId, Move move) {
+        LiveGame live = liveGames.get(gameId);
+        live.check(playerColor(live, participantId), move);
     }
 
     public synchronized void play(String gameId, String participantId, Move move) {
         LiveGame live = liveGames.get(gameId);
-        Color color = live.colorOf(participantId)
-                .orElseThrow(() -> new InvalidMoveException("Spectators cannot move."));
-        live.play(color, move);
+        live.play(playerColor(live, participantId), move);
         saveAndNotify(live);
     }
 
@@ -86,18 +92,9 @@ public class LiveGameService {
             if (live.tick()) saveAndNotify(live);
     }
 
-    /**
-     * Adds a move to a stored game, with no clock or session. It is rejected if the game is being played live:
-     * the valid state is in memory and the next move would overwrite this one.
-     */
-    public synchronized StoredGame playStored(String gameId, Move move) {
-        if (liveGames.containsKey(gameId)) throw new GameInPlayException();
-        StoredGame stored = games.load(gameId).orElseThrow(GameNotFoundException::new);
-        if (stored.endedOffBoard()) throw new InvalidMoveException("The game is over.");
-        new MoveAction(stored.replay()).execute(move);
-        StoredGame updated = stored.withMove(move);
-        games.save(updated);
-        return updated;
+    private static Color playerColor(LiveGame live, String participantId) {
+        return live.colorOf(participantId)
+                .orElseThrow(() -> new InvalidMoveException("Spectators cannot move."));
     }
 
     private LiveGame load(String gameId) {

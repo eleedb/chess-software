@@ -28,7 +28,7 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Checking moves and moving through the REST API on games stored in files. */
+/** Checking moves through the REST API and moving in live games, with the games stored in files. */
 class MoveOperationsTest {
     private static final String GAME = "11111111-2222-3333-4444-555555555555";
     @TempDir Path folder;
@@ -54,8 +54,22 @@ class MoveOperationsTest {
         return input::get;
     }
 
-    private int move(String id, String from, String to, String promotion) {
-        return new AddMoveOperation(liveGames).execute(input(id, from, to, promotion)).status();
+    private void bothPlayersJoin() {
+        liveGames.join(GAME, "c-ana", "ana");
+        liveGames.join(GAME, "c-bob", "bob");
+    }
+
+    private Operation.Output move(String participant, String from, String to, String promotion) {
+        Operation.Input move = input(GAME, from, to, promotion);
+        return new AddMoveOperation(liveGames).execute(key -> key.equals("participant") ? participant : move.get(key));
+    }
+
+    private void assertRejected(String participant, String from, String to, String reason) {
+        List<String> before = moves();
+        Operation.Output output = move(participant, from, to, null);
+        assertThat(output.status()).isEqualTo(400);
+        assertThat(output.body()).isEqualTo(Map.of("error", reason));
+        assertThat(moves()).isEqualTo(before);
     }
 
     private Operation.Output check(String id, String from, String to) {
@@ -66,27 +80,57 @@ class MoveOperationsTest {
         return games.load(GAME).orElseThrow().moves();
     }
 
-    @Test void addsLegalMovesToTheStoredGame() {
-        assertThat(move(GAME, "e2", "e4", null)).isEqualTo(200);
-        assertThat(move(GAME, "e7", "e5", null)).isEqualTo(200);
+    @Test void addsLegalMovesToTheGame() {
+        bothPlayersJoin();
+        assertThat(move("c-ana", "e2", "e4", null).status()).isEqualTo(200);
+        assertThat(move("c-bob", "e7", "e5", null).status()).isEqualTo(200);
         assertThat(moves()).containsExactly("e2e4", "e7e5");
     }
 
-    @Test void rejectsInvalidRequestsWithoutChangingTheGame() {
-        assertThat(move(GAME, "e2", "e5", null)).isEqualTo(400);
-        assertThat(move(GAME, "e2", "z9", null)).isEqualTo(400);
-        assertThat(move(GAME, "e2", null, null)).isEqualTo(400);
-        assertThat(move("not-a-uuid", "e2", "e4", null)).isEqualTo(400);
-        assertThat(move("99999999-2222-3333-4444-555555555555", "e2", "e4", null)).isEqualTo(404);
-        assertThat(moves()).isEmpty();
+    @Test void verifiesHowEachPieceMoves() {
+        games.save(new StoredGame(GAME, List.of("e2e4", "e7e5", "d2d4", "d7d5", "a2a4", "a7a5", "h2h4", "h7h5"), null, null));
+        bothPlayersJoin();
+        assertRejected("c-ana", "c2", "c5", "Illegal move."); // pawn: three squares
+        assertRejected("c-ana", "a1", "b3", "Illegal move."); // rook: not in a straight line
+        assertRejected("c-ana", "b1", "b3", "Illegal move."); // knight: not in an L
+        assertRejected("c-ana", "c1", "c3", "Illegal move."); // bishop: not diagonal
+        assertRejected("c-ana", "d1", "e3", "Illegal move."); // queen: like a knight
+        assertRejected("c-ana", "e1", "e3", "Illegal move."); // king: two squares
+        assertRejected("c-ana", "a1", "a5", "Illegal move."); // rook: a piece is in the way
+        assertThat(move("c-ana", "a1", "a3", null).status()).isEqualTo(200);
     }
 
-    @Test void rejectsGamesBeingPlayedLiveOrAlreadyOver() {
+    @Test void cannotLeaveTheOwnKingInCheck() {
+        games.save(new StoredGame(GAME, List.of("e2e4", "e7e5", "d2d4", "f8b4"), null, null));
+        bothPlayersJoin();
+        assertRejected("c-ana", "a2", "a3", "Illegal move.");
+        assertThat(move("c-ana", "c2", "c3", null).status()).isEqualTo(200);
+    }
+
+    @Test void promotesToTheChosenPiece() {
+        games.save(new StoredGame(GAME, List.of("a2a4", "b7b5", "a4b5", "a7a6", "b5a6", "c8b7", "a6b7", "h7h6"), null, null));
+        bothPlayersJoin();
+        assertThat(move("c-ana", "b7", "a8", "N").status()).isEqualTo(200);
+        assertThat(moves()).endsWith("b7a8n");
+    }
+
+    @Test void verifiesWhoMovesAndWhen() {
         liveGames.join(GAME, "c-ana", "ana");
-        assertThat(move(GAME, "e2", "e4", null)).isEqualTo(409);
-        liveGames.leave(GAME, "c-ana");
-        games.save(new StoredGame(GAME, List.of(), EndReason.RESIGNED, Color.WHITE));
-        assertThat(move(GAME, "e2", "e4", null)).isEqualTo(400);
+        assertRejected("c-ana", "e2", "e4", "Waiting for the rival to connect.");
+        liveGames.join(GAME, "c-bob", "bob");
+        liveGames.join(GAME, "c-eva", "eva");
+        assertRejected("c-bob", "e7", "e5", "It is not your turn.");
+        assertRejected("c-eva", "e2", "e4", "Spectators cannot move.");
+        liveGames.resign(GAME, "c-bob");
+        assertRejected("c-ana", "e2", "e4", "The game is over.");
+    }
+
+    @Test void rejectsMovesThatCannotBeRead() {
+        bothPlayersJoin();
+        assertThat(move("c-ana", "e2", "z9", null).status()).isEqualTo(400);
+        assertThat(move("c-ana", "e2", null, null).status()).isEqualTo(400);
+        assertThat(move("c-ana", "e2", "e4", "x").status()).isEqualTo(400);
+        assertThat(moves()).isEmpty();
     }
 
     @Test void retrieveRejectsInvalidIds() {

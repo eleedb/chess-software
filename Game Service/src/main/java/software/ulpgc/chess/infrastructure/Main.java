@@ -45,13 +45,12 @@ public class Main {
                 new HttpMatchDirectory(new HttpJsonClient(matchUrl, gson)),
                 new HttpSessionVerifier(new HttpJsonClient(authUrl, gson)),
                 broadcaster, SECONDS_PER_PLAYER);
-        WebChessServer webChess = new WebChessServer(liveGames, broadcaster, messages);
+        WebChessServer webChess = new WebChessServer(liveGames, new AddMoveOperation(liveGames), broadcaster, messages);
 
         Javalin.create(config -> {
             config.routes.post("/api/games", new OperationHandler(new CreateGameOperation(games), gson));
             config.routes.get("/api/games/{id}", new OperationHandler(new RetrieveGameOperation(games, pgn), gson));
             config.routes.get("/api/games/{id}/moves/check", new OperationHandler(new CheckMoveOperation(games), gson));
-            config.routes.post("/api/games/{id}/moves", new OperationHandler(new AddMoveOperation(liveGames), gson));
             config.routes.ws("/ws/{gameId}", webChess::configure);
         }).start(port);
 
