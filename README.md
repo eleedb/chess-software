@@ -151,14 +151,14 @@ Sigue una arquitectura hexagonal ligera:
 | Modelo | `architecture/model` | `User`, `Room`, `Match`, `PlayedGame`, `GameState`, `Position`, `PieceType`, `Side` |
 | Casos de uso | `architecture/application` | `Lobby` (crear sala, unirse, mirar, histórico), `LiveGame` (elegir casilla, mover, coronar, rendirse; se apoya en `Selection` y `ReceivedState`), `PlayerNames` |
 | Puertos de servicio | `architecture/ports` | `Accounts`, `Rooms`, `LiveGames` (con `GameConnection` y `GameListener`) |
-| Adaptador de entrada: UI | `infrastructure/web` | `WebServer` (rutas), `UserSession` (lo que se recuerda de cada navegador), `AccountPages`, `LobbyPage`, `GamePage`, `BoardHtml`, `GameScreen` |
+| Adaptador de entrada: UI | `infrastructure/web` | `WebServer` (arranque y errores), `AccountRoutes`, `LobbyRoutes` y `GameRoutes` (rutas), `Sessions` (la sesión de cada petición), `UserSession` (lo que se recuerda de cada navegador), `AccountPages`, `LobbyPage`, `GamePage`, `BoardHtml`, `GameScreen` |
 | Adaptador de comunicación | `infrastructure/http` | `HttpBackend` (reúne `HttpAccounts`, `HttpRooms` y la partida en vivo), `RestClient`, `WebSocketGameConnection`. Es el único paquete que llama a los servicios. |
 | Adaptador de prueba | `infrastructure/mock` | `MockBackend`, `MockGame`: todo en memoria, con un rival automático. No aplica las reglas del ajedrez. |
 | Arranque | `infrastructure` | `Main`: elige el adaptador. Es el único sitio que lo conoce. |
 
 **Cómo se actualiza el tablero**
 
-1. Cada casilla es un botón de un formulario: al pulsarla, el navegador envía `square=e2` a `WebServer`, que llama a `LiveGame.select`.
+1. Cada casilla es un botón de un formulario: al pulsarla, el navegador envía `square=e2` a `GameRoutes`, que llama a `LiveGame.select`.
 2. GameService valida la jugada y avisa por WebSocket al frontend de cada jugador.
 3. `GameScreen` envía al navegador solo los trozos de página que cambian (tablero, reloj, aviso...) por **SSE**
    (*Server-Sent Events*: una conexión por la que el servidor escribe al navegador cuando quiere).
