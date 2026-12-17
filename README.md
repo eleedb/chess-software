@@ -147,6 +147,80 @@ e `infrastructure/websocket` (el protocolo WebSocket).
 | Adaptadores de entrada | `infrastructure/websocket`, `infrastructure/adapters/http` | `WebChessServer`, `OperationHandler`, `JavalinContextInput` |
 | Adaptadores de salida | `infrastructure/adapters`, `infrastructure/websocket` | `GameRepository` → `FileGameRepository`, `LiveGameNotifier` → `LiveGameBroadcaster`, `MatchDirectory` → `HttpMatchDirectory`, `SessionVerifier` → `HttpSessionVerifier`, notación FEN en `infrastructure/adapters/FEN`, PGN en `infrastructure/adapters/PGN` |
 
+**Diagrama de clases de puertos y adaptadores (GameService).** Los puertos son interfaces de `architecture`; los adaptadores de
+`infrastructure` los implementan. Las flechas van siempre de `infrastructure` hacia `architecture`, nunca al revés.
+
+```mermaid
+classDiagram
+    direction TB
+    namespace architecture {
+        class Operation {
+            <<interface>>
+            +execute(Input) Output
+        }
+        class AddMoveOperation
+        class RetrieveGameOperation
+        class LiveGameService
+        class GameRepository {
+            <<interface>>
+            +load(String) Optional~StoredGame~
+            +save(StoredGame)
+        }
+        class LiveGameNotifier {
+            <<interface>>
+            +joined(String, Optional~Color~)
+            +stateChanged(LiveGame)
+        }
+        class MatchDirectory {
+            <<interface>>
+            +playersOf(String) Optional~Players~
+        }
+        class SessionVerifier {
+            <<interface>>
+            +userIdOf(String) Optional~String~
+        }
+        class GameSerializer {
+            <<interface>>
+            +serialize(StoredGame, String, String, LocalDate) String
+        }
+        class PositionSerializer {
+            <<interface>>
+            +serialize(Position) String
+        }
+    }
+    namespace infrastructure {
+        class OperationHandler
+        class WebChessServer
+        class FileGameRepository
+        class LiveGameBroadcaster
+        class HttpMatchDirectory
+        class HttpSessionVerifier
+        class PgnGameSerializer
+        class SanNotation
+        class FenPositionSerializer
+    }
+    Operation <|.. AddMoveOperation
+    Operation <|.. RetrieveGameOperation
+    OperationHandler --> Operation : HTTP
+    WebChessServer --> AddMoveOperation : MOVE
+    WebChessServer --> LiveGameService : AUTH, LEGAL, RESIGN
+    AddMoveOperation --> LiveGameService
+    LiveGameService --> GameRepository
+    LiveGameService --> LiveGameNotifier
+    LiveGameService --> MatchDirectory
+    LiveGameService --> SessionVerifier
+    RetrieveGameOperation --> GameRepository
+    RetrieveGameOperation --> GameSerializer
+    GameRepository <|.. FileGameRepository
+    LiveGameNotifier <|.. LiveGameBroadcaster
+    MatchDirectory <|.. HttpMatchDirectory
+    SessionVerifier <|.. HttpSessionVerifier
+    GameSerializer <|.. PgnGameSerializer
+    PositionSerializer <|.. FenPositionSerializer
+    PgnGameSerializer ..> SanNotation
+    PgnGameSerializer --> PositionSerializer
+```
+
 ## Frontend
 
 El frontend (`Frontend/`) es una aplicación independiente en Java: un pequeño servidor web (Javalin, puerto 7075) que genera las páginas HTML.
@@ -235,6 +309,56 @@ conoce las reglas: solo envía `LEGAL e2` para saber qué casillas resaltar y `M
 
 La triple repetición y los 50 movimientos terminan la partida automáticamente, sin que un jugador tenga que reclamarlos.
 
+**Diagrama de clases de las reglas.** `MoveValidator` exige que se cumplan **todas** sus reglas; `PieceMovementRule` acepta la
+jugada si **alguna** de las reglas de pieza la permite. Para añadir una regla basta con crear su clase y ponerla en la lista
+correspondiente.
+
+```mermaid
+classDiagram
+    direction TB
+    class Rule {
+        <<interface>>
+        +isLegal(Move) boolean
+    }
+    class MoveAction {
+        +execute(Move) Game
+    }
+    class GameReferee {
+        +status() GameStatus
+        +isInCheck() boolean
+        +legalTargets(Square) List~Square~
+    }
+    class MoveValidator {
+        +isLegal(Move) boolean
+        +isInCheck() boolean
+        +legalTargets(Square) List~Square~
+        +hasLegalMoves() boolean
+    }
+    class PieceMovementRule {
+        +isLegal(Move) boolean
+        +isAttacked(Board, Square, Color)$ boolean
+        +isInCheck(Board, Color)$ boolean
+    }
+    MoveAction ..> GameReferee : ¿ha terminado la partida?
+    MoveAction ..> MoveValidator : ¿es legal la jugada?
+    GameReferee --> MoveValidator
+    MoveValidator o-- "5" Rule : todas
+    Rule <|.. DifferentSquareRule
+    Rule <|.. OwnershipRule
+    Rule <|.. TargetSquareRule
+    Rule <|.. PieceMovementRule
+    Rule <|.. SelfCheckRule
+    PieceMovementRule o-- "8" Rule : alguna
+    Rule <|.. PawnMovementRule
+    Rule <|.. KnightMovementRule
+    Rule <|.. BishopMovementRule
+    Rule <|.. RookMovementRule
+    Rule <|.. QueenMovementRule
+    Rule <|.. KingMovementRule
+    Rule <|.. CastlingRule
+    Rule <|.. EnPassantRule
+```
+
 **No implementadas**
 
 - Tablas de mutuo acuerdo.
@@ -261,6 +385,45 @@ La triple repetición y los 50 movimientos terminan la partida automáticamente,
 5. **Fin**: jaque mate, tablas, rendición, tiempo agotado o desconexión (abandono). El resultado queda guardado en la partida y el frontend cierra la sala (`/finish`). Desde *My games* se puede volver a abrir cualquier partida para verla, y *View PGN* enseña sus movimientos en texto, con jugadores, fecha y resultado.
 6. **Contraseña olvidada**: *Forgot your password?* genera un código de un solo uso (30 min). En desarrollo no se envían emails: el código aparece en la **consola de AuthenticationService**. Se escribe en la web junto con la contraseña nueva.
 7. **Baja**: *Delete my account* borra la cuenta y las credenciales. El registro como jugador y sus partidas se conservan.
+
+**Diagrama de secuencia de una jugada.** Ana mueve `e2 e4`; el resultado llega a todos los que están en la partida.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Ana as Navegador (Ana)
+    participant FE as Frontend<br/>(GameRoutes, LiveGame)
+    participant WS as GameService<br/>WebChessServer
+    participant Op as AddMoveOperation
+    participant Svc as LiveGameService
+    participant LG as LiveGame<br/>(MoveAction, MoveValidator)
+    participant Repo as FileGameRepository
+    participant BC as LiveGameBroadcaster
+
+    Ana->>FE: POST /game/select square=e2
+    FE->>WS: WebSocket: LEGAL e2
+    WS-->>FE: {"type":"legal","from":"e2","to":["e3","e4"]}
+    FE-->>Ana: SSE: casillas resaltadas
+    Ana->>FE: POST /game/select square=e4
+    FE->>WS: WebSocket: MOVE e2 e4
+    WS->>Op: execute(id, participant, from, to)
+    Op->>Svc: check(gameId, participant, move)
+    Svc->>LG: check(color, move)
+    Note over LG: ¿empezada?, ¿no terminada?, ¿su turno?<br/>MoveAction.execute(move) sin guardar
+    alt jugada legal
+        Op->>Svc: play(gameId, participant, move)
+        Svc->>LG: play(color, move)
+        Svc->>Repo: save(snapshot)
+        Svc->>BC: stateChanged(live)
+        BC-->>FE: WebSocket: {"type":"state", ...} a jugadores y espectadores
+        FE-->>Ana: SSE: tablero, reloj e historial
+    else jugada ilegal
+        LG-->>Op: InvalidMoveException
+        Op-->>WS: 400 {"error": "..."}
+        WS-->>FE: WebSocket: {"type":"error", ...} solo al autor
+        FE-->>Ana: SSE: aviso de error
+    end
+```
 
 ## Requisitos y versión de JDK
 
