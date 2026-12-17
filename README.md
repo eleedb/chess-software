@@ -255,7 +255,9 @@ La triple repetición y los 50 movimientos terminan la partida automáticamente,
    - los dos jugadores ocupan su color;
    - cualquier otro usuario con sesión entra como **espectador** (botón *Watch* con el código de la sala).
 
-   Cada jugada se valida, se guarda en disco y se envía a todos los conectados. El reloj (5 min por jugador) solo corre con los dos conectados.
+   Cada jugada se valida, se guarda en disco y se envía a todos los conectados. El frontend reenvía cada cambio al navegador por SSE
+   (`/game/events`): fragmentos de HTML que `live.js` pone en su sitio, sin recargar la página. El reloj (5 min por jugador) solo corre
+   con los dos conectados.
 5. **Fin**: jaque mate, tablas, rendición, tiempo agotado o desconexión (abandono). El resultado queda guardado en la partida y el frontend cierra la sala (`/finish`). Desde *My games* se puede volver a abrir cualquier partida para verla, y *View PGN* enseña sus movimientos en texto, con jugadores, fecha y resultado.
 6. **Contraseña olvidada**: *Forgot your password?* genera un código de un solo uso (30 min). En desarrollo no se envían emails: el código aparece en la **consola de AuthenticationService**. Se escribe en la web junto con la contraseña nueva.
 7. **Baja**: *Delete my account* borra la cuenta y las credenciales. El registro como jugador y sus partidas se conservan.
@@ -517,3 +519,6 @@ $ curl "http://localhost/api/games/c28c92b9-a45e-4b7d-b1d7-493b1c2861ef/moves/ch
 - Cerrar la página durante una partida cuenta como abandono si no se vuelve a abrir en 10 segundos.
 - El frontend guarda en memoria quién ha entrado y sus partidas abiertas. Si se reinicia, hay que volver a entrar y las partidas en curso se pierden por abandono.
 - `POST /api/games` no exige sesión: cualquiera puede crear partidas vacías. Está pensada para uso entre servicios y no debería publicarse sin autenticación en producción.
+  `GET /api/games/{id}/moves/check` tampoco exige sesión: cualquiera que conozca el id de una partida puede preguntar si una jugada es legal en ella.
+- La interfaz web está en inglés y este README en español. Es una decisión, no un descuido: los textos de la web, los mensajes de error
+  de la API y los comentarios del código están en inglés.
