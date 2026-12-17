@@ -336,6 +336,19 @@ Para jugar contra ti mismo, abre una ventana normal y otra de incógnito con dos
 
 ## Contrato de comunicación (API)
 
+**Frontend (páginas, puerto 7075)**
+
+Es lo único con lo que habla el navegador. Todas las rutas usan formularios HTML y una cookie de sesión. El token de los
+servicios lo guarda el frontend en la sesión del servidor y nunca llega al navegador.
+
+- **Cuenta:** `GET`/`POST /login`, `/register`, `/forgot` y `/reset`. `POST /logout` y `POST /delete-account`.
+- **Lobby:** `GET /`, `POST /rooms` (crear sala), `GET /room` (esperar al rival), `POST /room/cancel`, `POST /join`, `POST /watch`,
+  `POST /open` (abrir una partida del histórico) y `GET /pgn`.
+- **Partida:** `GET /game`, SSE `GET /game/events` (fragmentos de HTML con lo que cambia), `POST /game/select` (`square`),
+  `POST /game/promote` (`piece`), `POST /game/resign`, `POST /game/exit` y `POST /theme`.
+
+**Servicios**
+
 Las rutas marcadas con 🔒 necesitan la cabecera `Authorization: Bearer <token>`.
 
 **RegisterService**
@@ -348,7 +361,8 @@ Las rutas marcadas con 🔒 necesitan la cabecera `Authorization: Bearer <token>
 - 🔒 `POST /api/auth/logout`.
 - 🔒 `GET /api/auth/session` → `{userId}`.
 - `POST /api/auth/password/forgot` `{email}`.
-- `POST /api/auth/password/reset` `{token, password}`.
+- `POST /api/auth/password/reset` `{token, password}`. El `token` es el código de recuperación que aparece en la consola de
+  AuthenticationService (`docker compose logs auth`), el mismo que se escribe en la página `/reset`.
 - Internas, no publicadas en nginx: `POST /internal/credentials` y `DELETE /internal/credentials/{userId}`.
 
 **PlayerService**
@@ -372,7 +386,42 @@ Las rutas marcadas con 🔒 necesitan la cabecera `Authorization: Bearer <token>
 - `GET /api/games/{id}/moves/check?from=e2&to=e4[&promotion=q]` — dice si la jugada es legal (`{"legal":true}`), sin guardarla.
 - WebSocket `/ws/{gameId}` (el primer mensaje debe ser `AUTH <token>`):
   - El cliente envía `AUTH <token>`, `MOVE e2 e4 [Q]`, `LEGAL e2` y `RESIGN`. `MOVE` pasa por `AddMoveOperation`, que comprueba la jugada antes de hacerla.
-  - El servidor envía `joined` (`role`: `WHITE`, `BLACK` o `SPECTATOR`), `state`, `legal` y `error`.
+  - El servidor envía `joined` (`role`: `WHITE`, `BLACK` o `SPECTATOR`), `state`, `legal` y `error` (`{"type":"error","message":"..."}`).
+  - `state` llega a todos los participantes cada vez que cambia la partida. Es lo que el frontend usa para pintarla.
+    Ejemplo tras `6. Nxe5 Bxd1` (las negras acaban de capturar la dama):
+    ```json
+    {
+      "type": "state",
+      "gameId": "3f2b9c1e-…",
+      "whitePlayerId": "a1b2…",
+      "blackPlayerId": "c3d4…",
+      "fen": "r2qkbnr/ppp2ppp/2np4/4N3/2B1P3/2N4P/PPPP1PP1/R1BbK2R",
+      "turn": "WHITE",
+      "started": true,
+      "over": false,
+      "status": "ONGOING",
+      "winner": null,
+      "inCheck": false,
+      "whiteTime": 287,
+      "blackTime": 291,
+      "history": ["e2e4", "e7e5", "g1f3", "b8c6", "f1c4", "d7d6", "b1c3", "c8g4", "h2h3", "g4h5", "f3e5", "h5d1"],
+      "capturedByWhite": ["PAWN"],
+      "capturedByBlack": ["QUEEN"],
+      "lastCapture": {"square": "d1", "piece": "QUEEN", "color": "WHITE"},
+      "lastMove": {"from": "h5", "to": "d1"}
+    }
+    ```
+    - `fen` es solo la colocación de las piezas, el primer campo del FEN.
+    - `status` vale `ONGOING`, `CHECKMATE`, `STALEMATE`, `INSUFFICIENT_MATERIAL`, `FIFTY_MOVE_RULE` o `THREEFOLD_REPETITION`.
+      Si la partida terminó fuera del tablero, vale `RESIGNED`, `ABANDONED` o `TIMEOUT`.
+    - `winner` es `WHITE`, `BLACK` o `null`. `whiteTime` y `blackTime` son los segundos que le quedan a cada uno.
+    - `history` son las jugadas en UCI. `lastCapture` es `null` si la última jugada no capturó nada, y `lastMove` no
+      aparece hasta la primera jugada.
+  - `legal` responde a `LEGAL <casilla>` solo a quien lo pidió, con las casillas a las que puede ir esa pieza. Ejemplo con el
+    alfil de c4 tras `4. Nc3 Bg4`, la posición de la captura [Tablero](#capturas):
+    ```json
+    {"type": "legal", "from": "c4", "to": ["f1", "e2", "b3", "d3", "b5", "d5", "a6", "e6", "f7"]}
+    ```
 
 ## Verificación
 
