@@ -10,7 +10,7 @@ public record Move(Square from, Square to, PieceType promotion) {
 
     /** Reads a move in UCI notation: "e2e4", or "e7e8q" for a promotion. */
     public static Move fromUci(String uci) {
-        if (uci == null || (uci.length() != 4 && uci.length() != 5))
+        if (uci.length() != 4 && uci.length() != 5)
             throw new IllegalArgumentException("Invalid move: " + uci);
         PieceType promotion = uci.length() == 5 ? PieceType.fromSymbol(uci.charAt(4)) : null;
         return new Move(Square.from(uci.substring(0, 2)), Square.from(uci.substring(2, 4)), promotion);

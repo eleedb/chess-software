@@ -9,7 +9,7 @@ public record Square(File file, Rank rank) {
             .toList();
 
     public static Square from(String square){
-        if (square == null || square.length() != 2)
+        if (square.length() != 2)
             throw new IllegalArgumentException("Invalid square: " + square);
         File file = File.from(Character.toLowerCase(square.charAt(0)));
         Rank rank = Rank.from(square.charAt(1));
@@ -25,7 +25,6 @@ public record Square(File file, Rank rank) {
         int fileStep = Integer.compare(to.file().value(), this.file().value());
         int rankStep = Integer.compare(to.rank().value(), this.rank().value());
         return Square.of(this.file().value() + fileStep, this.rank().value() + rankStep);
-
     }
     public String notation() {
         return "" + file.symbol() + rank.symbol();

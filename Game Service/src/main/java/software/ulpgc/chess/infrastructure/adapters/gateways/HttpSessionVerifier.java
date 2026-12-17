@@ -16,7 +16,6 @@ public class HttpSessionVerifier implements SessionVerifier {
 
     @Override
     public Optional<String> userIdOf(String sessionToken) {
-        if (sessionToken == null) return Optional.empty();
         HttpJsonClient.Reply reply = auth.get("/api/auth/session", sessionToken);
         if (reply.status() == 401) return Optional.empty();
         if (!reply.ok()) throw new ServiceUnavailableException("authentication");
