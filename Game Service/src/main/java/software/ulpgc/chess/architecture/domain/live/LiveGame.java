@@ -20,11 +20,10 @@ public class LiveGame {
     private GameReferee referee = new GameReferee(game);
     private final Seats seats = new Seats();
     private final ChessClock clock;
-    private final Map<Color, List<PieceType>> captured = new EnumMap<>(Color.class);
+    private final Captures captures = new Captures();
 
     private boolean started;
     private Move lastMove;
-    private Capture lastCapture;
     private EndReason endReason;
     private Color endWinner;
 
@@ -32,14 +31,13 @@ public class LiveGame {
         this.gameId = gameId;
         this.players = players;
         this.clock = new ChessClock(secondsPerPlayer);
-        for (Color color : Color.values()) captured.put(color, new ArrayList<>());
     }
 
     /** Rebuilds a stored game by replaying its moves. */
     public static LiveGame resume(StoredGame stored, Players players, int secondsPerPlayer) {
         LiveGame live = new LiveGame(stored.id(), players, secondsPerPlayer);
-        for (String uci : stored.moves()) live.apply(Move.fromUci(uci));
-        live.lastCapture = null; // the capture animation only makes sense live
+        stored.moves().stream().map(Move::fromUci).forEachOrdered(live::apply);
+        live.captures.forgetLast();
         live.endReason = stored.endReason();
         live.endWinner = stored.winner();
         return live;
@@ -129,8 +127,8 @@ public class LiveGame {
     public Color turn() { return game.turn(); }
     public boolean isInCheck() { return referee.isInCheck(); }
     public int secondsLeft(Color color) { return clock.secondsLeft(color); }
-    public List<PieceType> capturedBy(Color color) { return List.copyOf(captured.get(color)); }
-    public Optional<Capture> lastCapture() { return Optional.ofNullable(lastCapture); }
+    public List<PieceType> capturedBy(Color color) { return captures.by(color); }
+    public Optional<Capture> lastCapture() { return captures.last(); }
     public Optional<Move> lastMove() { return Optional.ofNullable(lastMove); }
     public Optional<Color> colorOf(String participantId) { return seats.colorOf(participantId); }
     public List<String> participants() { return seats.participants(); }
@@ -148,17 +146,8 @@ public class LiveGame {
         Board before = game.board();
         game = new MoveAction(game).execute(move);
         referee = new GameReferee(game);
-        lastCapture = capturedPiece(before, game.board(), mover.opposite()).orElse(null);
-        if (lastCapture != null) captured.get(mover).add(lastCapture.piece().type());
+        captures.record(mover, before, game.board());
         lastMove = move;
-    }
-
-    /** The enemy piece that was there before the move and no longer is (this also detects en passant captures). */
-    private static Optional<Capture> capturedPiece(Board before, Board after, Color victim) {
-        return before.pieces().entrySet().stream()
-                .filter(entry -> entry.getValue().color() == victim && !entry.getValue().equals(after.pieceAt(entry.getKey())))
-                .map(entry -> new Capture(entry.getKey(), entry.getValue()))
-                .findFirst();
     }
 
     private void end(EndReason reason, Color winner) {
