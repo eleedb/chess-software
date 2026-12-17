@@ -23,10 +23,15 @@ public class OpenRoomOperation implements Operation {
         Optional<String> host = sessions.userIdOf(input.get(Input.SESSION_TOKEN));
         if (host.isEmpty()) return Response.error(401, "You need to log in");
 
-        Room room;
-        do {
-            room = Room.open(host.get());
-        } while (!rooms.add(room)); // if the code already existed, another one is generated
+        Room room = openRoom(host.get());
         return Response.created(room);
+    }
+
+    private Room openRoom(String host) {
+        Room room = Room.open(host);
+        while ( !rooms.add(room) ){
+            room = Room.open(host);
+        }
+        return room;
     }
 }
