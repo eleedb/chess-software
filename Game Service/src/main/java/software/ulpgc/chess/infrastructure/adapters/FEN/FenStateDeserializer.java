@@ -11,10 +11,6 @@ public class FenStateDeserializer implements StateDeserializer {
         // Expected format of the FEN section: "KQkq e3 0 1" or similar
         String[] parts = fenStatePart.trim().split("\\s+");
 
-        if (parts.length < 4) {
-            throw new IllegalArgumentException("Invalid FEN state string: " + fenStatePart);
-        }
-
         String castlingPart = parts[0];
         String enPassantPart = parts[1];
         int halfMoveClock = Integer.parseInt(parts[2]);
@@ -37,4 +33,4 @@ public class FenStateDeserializer implements StateDeserializer {
         }
         return enPassantSquare;
     }
-}
+}

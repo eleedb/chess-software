@@ -26,8 +26,7 @@ public class FenBoardDeserializer implements BoardDeserializer {
     );
 
     @Override
-    public Board deserialize(String value) {
-        String piecePlacement = value.split(" ")[0];
+    public Board deserialize(String piecePlacement) {
         return deserialize(piecePlacement.split("/"));
     }
 

@@ -28,7 +28,7 @@ public class FenPositionDeserializer implements PositionDeserializer {
         checkKings(board);
         Color currentTurn = turnOf(parts[1]);
 
-        State state = getState(parts);
+        State state = deserializeState(parts);
 
         return new Position(board, state, currentTurn);
     }
@@ -59,8 +59,8 @@ public class FenPositionDeserializer implements PositionDeserializer {
         return parts;
     }
 
-    private State getState(String[] parts) {
+    private State deserializeState(String[] parts) {
         String statePart = parts[2] + " " + parts[3] + " " + parts[4] + " " + parts[5];
         return stateDeserializer.deserialize(statePart);
     }
-}
+}
