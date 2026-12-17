@@ -337,6 +337,12 @@ Para jugar contra ti mismo, abre una ventana normal y otra de incógnito con dos
 
 `mvn test` desde la raíz (o *Run tests* sobre `src/test/java` en IntelliJ). Incluye los del frontend.
 
+**Partida por consola (prueba manual del dominio).** `Game Service/src/test/java/tests/ConsoleGameMain.java` es un cliente
+para jugar una partida de dos jugadores en la consola, sin servicios, red ni navegador. Usa directamente `MoveAction` y
+`GameReferee`, así que sirve para probar a mano las reglas del ajedrez. Para ejecutarlo, abre la clase en IntelliJ y pulsa
+el botón ▶ junto a `main`. Cada jugada se escribe como dos casillas (`e2 e4`), con la pieza de promoción opcional al final
+(`b7 a8 N`; si no se indica, dama), y `exit` termina la partida. No es un test automático: `mvn test` no lo ejecuta.
+
 ## Contrato de comunicación (API)
 
 **Frontend (páginas, puerto 7075)**
