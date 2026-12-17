@@ -23,11 +23,13 @@ y consultar el histórico de partidas. El servidor comprueba todas las reglas.
 |---|---|
 | ![Sala creada](docs/img/sala-creada.png) | ![Unirse a una sala](docs/img/sala-unirse.png) |
 
-**Histórico.** *My games* y una partida terminada abierta desde ahí.
+**Histórico.** *My games*, una partida terminada abierta desde ahí y sus jugadas en PGN (*View PGN*).
 
 ![Mis partidas](docs/img/mis-partidas.png)
 
 ![Partida terminada](docs/img/partida-terminada.png)
+
+![PGN de la partida](docs/img/pgn.png)
 
 **Espectador.** La misma partida vista por un tercer usuario, que no puede mover.
 
