@@ -54,6 +54,16 @@ y consultar el histórico de partidas. El servidor comprueba todas las reglas.
 - **Por qué encaja:** en una partida en línea el rival puede dejar de jugar o irse. Con esto toda partida empezada termina y
   ninguno se queda esperando. Está en `domain/live`, separado de las reglas del ajedrez, que siguen en `domain/rules` y `domain/model`.
 
+### 3. Exportar partidas en PGN
+
+- **Qué es:** cualquier partida del histórico se puede exportar en PGN, el formato estándar del ajedrez, con los jugadores,
+  la fecha y el resultado.
+- **Dónde se ve:** botón *View PGN* en *My games* (ruta `/pgn` del frontend) y `GET /api/games/{id}?format=pgn` en GameService.
+  En el código, el puerto `GameSerializer`, implementado por `PgnGameSerializer`, que usa `SanNotation` para escribir cada jugada.
+- **Por qué encaja:** la partida guardada se puede abrir en cualquier programa de ajedrez, como Lichess o ChessBase. Además
+  muestra la arquitectura: PGN y FEN son adaptadores de salida detrás de puertos (`GameSerializer`, `PositionSerializer`),
+  sin tocar el dominio.
+
 ## Arquitectura
 
 Cinco servicios y un frontend web, todos en Java (Javalin) y con arquitectura hexagonal, detrás de un balanceador nginx.
