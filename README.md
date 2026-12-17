@@ -209,15 +209,16 @@ conoce las reglas: solo envía `LEGAL e2` para saber qué casillas resaltar y `M
 
 | Regla | Dónde |
 |---|---|
+| La pieza tiene que moverse a otra casilla | `DifferentSquareRule` |
 | Solo se mueven piezas propias | `OwnershipRule` |
 | No se capturan piezas propias | `TargetSquareRule` |
-| Movimiento de cada pieza, sin saltar sobre otras (salvo el caballo) | `PieceMovementRule` |
-| Captura al paso | `PieceMovementRule`, `State` |
-| Enroque corto y largo: rey y torre sin mover, camino libre y sin pasar por casillas atacadas | `CastlingRule` |
+| Movimiento de cada pieza, sin saltar sobre otras (salvo el caballo) | `PieceMovementRule`, que delega en `PawnMovementRule`, `KnightMovementRule`, `BishopMovementRule`, `RookMovementRule`, `QueenMovementRule` y `KingMovementRule` (`rules/piecemoves`) |
+| Captura al paso | `EnPassantRule` |
+| Enroque corto y largo: rey y torre sin mover, camino libre y sin pasar por casillas atacadas | `rules/piecemoves/CastlingRule` |
 | No dejar al propio rey en jaque | `SelfCheckRule` |
 | Promoción a dama, torre, alfil o caballo | `Board.move` |
-| Jaque, jaque mate y rey ahogado | `Board.isInCheck`, `Game` |
-| Tablas por triple repetición, por 50 movimientos y por material insuficiente | `Game`, `Board.hasInsufficientMaterial` |
+| Jaque, jaque mate y rey ahogado | `PieceMovementRule.isInCheck`, `GameReferee` |
+| Tablas por triple repetición, por 50 movimientos y por material insuficiente | `GameReferee`, `Board.hasInsufficientMaterial` |
 
 La triple repetición y los 50 movimientos terminan la partida automáticamente, sin que un jugador tenga que reclamarlos.
 
