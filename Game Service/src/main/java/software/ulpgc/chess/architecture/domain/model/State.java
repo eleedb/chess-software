@@ -30,29 +30,27 @@ public record State(boolean whiteCanCastleKingSide, boolean whiteCanCastleQueenS
         }
 
         return new State(wKS, wQS, bKS, bQS,
-                checkEnPassant(movedPiece, move),
-                getNewHalfMoveClock(move, movedPiece, capturedPiece),
-                checkNewFullNumber(currentTurn));
+                nextEnPassant(movedPiece, move),
+                nextHalfMoveClock(move, movedPiece, capturedPiece),
+                nextFullMoveNumber(currentTurn));
     }
 
-    private int checkNewFullNumber(Color currentTurn) {
+    private int nextFullMoveNumber(Color currentTurn) {
         if (currentTurn == Color.BLACK) {
             return fullMoveNumber + 1;
         }
         return fullMoveNumber;
     }
 
-    private int getNewHalfMoveClock(Move move, Piece movedPiece, Piece capturedPiece) {
+    private int nextHalfMoveClock(Move move, Piece movedPiece, Piece capturedPiece) {
         boolean isPawnMove = movedPiece.type() == PieceType.PAWN;
         boolean isCapture = (capturedPiece != null) || (isPawnMove && move.to().equals(enPassantSquare));
-
         return (isPawnMove || isCapture) ? 0 : halfMoveClock + 1;
     }
 
-    private Square checkEnPassant(Piece movedPiece, Move move) {
+    private Square nextEnPassant(Piece movedPiece, Move move) {
         if (movedPiece.type() == PieceType.PAWN) {
-            int rankDiff = move.to().rank().value() - move.from().rank().value();
-            if (Math.abs(rankDiff) == 2) {
+            if (move.rankDifference() == 2) {
                 int middleRank = (move.from().rank().value() + move.to().rank().value()) / 2;
                 return new Square(move.from().file(), Rank.from((char) ('0' + middleRank)));
             }
@@ -70,4 +68,4 @@ public record State(boolean whiteCanCastleKingSide, boolean whiteCanCastleQueenS
                 ", fullMove=" + fullMoveNumber +
                 '}';
     }
-}
+}

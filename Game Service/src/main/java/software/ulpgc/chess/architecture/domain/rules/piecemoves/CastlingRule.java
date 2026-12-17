@@ -27,13 +27,17 @@ public class CastlingRule implements Rule {
         boolean kingside = move.to().file() == File.G;
         Square rook = new Square(kingside ? File.H : File.A, home);
         Square passing = new Square(kingside ? File.F : File.D, home);
+
         return move.from().equals(new Square(File.E, home)) && move.to().rank() == home
                 && hasCastlingRight(kingside)
                 && board.pieceAt(rook) == Piece.of(turn, PieceType.ROOK)
                 && board.isPathClear(move.from(), rook)
                 && !PieceMovementRule.isInCheck(board, turn)
-                && !PieceMovementRule.isAttacked(board, passing, turn.opposite())
-                && !PieceMovementRule.isAttacked(board, move.to(), turn.opposite());
+                && !isPathAttacked(board, passing, move.to(), turn.opposite());
+    }
+
+    private boolean isPathAttacked(Board board, Square passing, Square to, Color opposite) {
+        return PieceMovementRule.isAttacked(board, passing, opposite) || PieceMovementRule.isAttacked(board, to, opposite);
     }
 
     private boolean hasCastlingRight(boolean kingside) {

@@ -21,9 +21,13 @@ public class EnPassantRule implements Rule {
     @Override
     public boolean isLegal(Move move) {
         Piece piece = board.pieceAt(move.from());
-        return piece.type() == PieceType.PAWN
+        return isMovingPawn(piece)
                 && move.to().equals(enPassantSquare)
                 && move.isDiagonal() && move.isSingleStep()
                 && move.rankDirection() == piece.color().pawnDirection();
+    }
+
+    private static boolean isMovingPawn(Piece piece) {
+        return piece.type() == PieceType.PAWN;
     }
 }

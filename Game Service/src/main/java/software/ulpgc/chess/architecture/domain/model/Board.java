@@ -41,15 +41,23 @@ public record Board(Map<Square, Piece> pieces) {
     public Board move(Move move, Square enPassant) {
         Map<Square, Piece> next = new HashMap<>(pieces);
         Piece piece = next.remove(move.from());
-        if (piece.type() == PAWN && move.to().equals(enPassant))
-            next.remove(new Square(move.to().file(), move.from().rank()));
+        removeEnPassantCapture(move, enPassant, piece, next);
         if (isCastling(move)) {
-            boolean kingside = move.to().file() == File.G;
-            Rank rank = move.from().rank();
-            next.put(new Square(kingside ? File.F : File.D, rank), next.remove(new Square(kingside ? File.H : File.A, rank)));
+            moveCastling(move, next);
         }
         next.put(move.to(), isPromotion(piece, move.to()) ? promoted(piece.color(), move.promotion()) : piece);
         return new Board(next);
+    }
+
+    private static void moveCastling(Move move, Map<Square, Piece> next) {
+        boolean kingside = move.to().file() == File.G;
+        Rank rank = move.from().rank();
+        next.put(new Square(kingside ? File.F : File.D, rank), next.remove(new Square(kingside ? File.H : File.A, rank)));
+    }
+
+    private static void removeEnPassantCapture(Move move, Square enPassant, Piece piece, Map<Square, Piece> next) {
+        if (piece.type() == PAWN && move.to().equals(enPassant))
+            next.remove(new Square(move.to().file(), move.from().rank()));
     }
 
     public boolean isPathClear(Square from, Square to) {
