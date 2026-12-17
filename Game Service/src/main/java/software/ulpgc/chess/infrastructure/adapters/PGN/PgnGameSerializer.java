@@ -29,21 +29,22 @@ public class PgnGameSerializer implements GameSerializer {
 
     @Override
     public String serialize(Game game) {
-        return serialize(game, resultOf(game), "", null, null, null);
+        return serialize(game, resultOf(game), null, null, null, null);
     }
 
     @Override
     public String serialize(StoredGame stored, String white, String black, LocalDate date) {
         Game game = stored.replay();
-        if (!stored.endedOffBoard()) return serialize(game, resultOf(game), "", white, black, date);
-        return serialize(game, resultOf(stored.winner()), header("Termination", terminationOf(stored.endReason())), white, black, date);
+        String result = stored.endedOffBoard() ? resultOf(stored.winner()) : resultOf(game);
+        return serialize(game, result, stored.endReason(), white, black, date);
     }
 
-    private String serialize(Game game, String result, String termination, String white, String black, LocalDate date) {
+    /** endReason is null when the game did not end by resignation, abandonment or timeout. */
+    private String serialize(Game game, String result, EndReason endReason, String white, String black, LocalDate date) {
         String headers = header("Event", "?") + header("Site", "?")
                 + header("Date", date == null ? "????.??.??" : DATE.format(date)) + header("Round", "?")
                 + header("White", white) + header("Black", black) + header("Result", result)
-                + startingPositionOf(game) + termination;
+                + startingPositionOf(game) + terminationOf(endReason);
         return headers + "\n" + wrapped(moveText(game, result)) + "\n";
     }
 
@@ -59,11 +60,12 @@ public class PgnGameSerializer implements GameSerializer {
     }
 
     private static String terminationOf(EndReason reason) {
-        return switch (reason) {
+        if (reason == null) return "";
+        return header("Termination", switch (reason) {
             case RESIGNED -> "normal";
             case ABANDONED -> "abandoned";
             case TIMEOUT -> "time forfeit";
-        };
+        });
     }
 
     private static String resultOf(Color winner) {
@@ -87,53 +89,11 @@ public class PgnGameSerializer implements GameSerializer {
             int number = replay.position().state().fullMoveNumber();
             if (replay.turn() == Color.WHITE) words.add(number + ".");
             else if (words.isEmpty()) words.add(number + "...");
-            String text = textOf(move, replay);
+            words.add(SanNotation.of(move, replay));
             replay = new MoveAction(replay).execute(move);
-            words.add(text + checkMark(replay));
         }
         words.add(result);
         return words;
-    }
-
-    private static String textOf(Move move, Game game) {
-        Board board = game.board();
-        if (board.isCastling(move)) return move.to().file() == File.G ? "O-O" : "O-O-O";
-        PieceType type = board.pieceAt(move.from()).type();
-        if (type == PieceType.PAWN) return pawnText(move);
-        String capture = board.pieceAt(move.to()) == null ? "" : "x";
-        return letterOf(type) + originOf(move, game) + capture + move.to().notation();
-    }
-
-    private static String pawnText(Move move) {
-        String capture = move.isDiagonal() ? move.from().file().symbol() + "x" : "";
-        boolean promotes = move.to().rank() == Rank.R1 || move.to().rank() == Rank.R8;
-        String promotion = promotes ? "=" + letterOf(move.promotion() == null ? PieceType.QUEEN : move.promotion()) : "";
-        return capture + move.to().notation() + promotion;
-    }
-
-    /** If another identical piece can reach the same square, the moving one must be specified: by file, by rank or by both. */
-    private static String originOf(Move move, Game game) {
-        Board board = game.board();
-        Square from = move.from();
-        GameReferee referee = new GameReferee(game);
-        List<Square> rivals = board.pieces().keySet().stream()
-                .filter(square -> !square.equals(from) && board.pieceAt(square) == board.pieceAt(from))
-                .filter(square -> referee.legalTargets(square).contains(move.to()))
-                .toList();
-        if (rivals.isEmpty()) return "";
-        if (rivals.stream().noneMatch(square -> square.file() == from.file())) return "" + from.file().symbol();
-        if (rivals.stream().noneMatch(square -> square.rank() == from.rank())) return "" + from.rank().symbol();
-        return from.notation();
-    }
-
-    private static char letterOf(PieceType type) {
-        return Character.toUpperCase(type.symbol());
-    }
-
-    private static String checkMark(Game game) {
-        GameReferee referee = new GameReferee(game);
-        if (referee.status() == GameStatus.CHECKMATE) return "#";
-        return referee.isInCheck() ? "+" : "";
     }
 
     private static String wrapped(List<String> words) {
