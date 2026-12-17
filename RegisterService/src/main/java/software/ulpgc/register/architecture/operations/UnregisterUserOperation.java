@@ -27,8 +27,12 @@ public class UnregisterUserOperation implements Operation {
         if (requester.isEmpty()) return Response.error(401, "You need to log in");
         if (!requester.get().equals(id)) return Response.error(403, "You can only delete your own account");
 
+        unregisterUser(id);
+        return Response.noContent();
+    }
+
+    private void unregisterUser(String id) {
         credentials.remove(id);
         users.remove(id);
-        return Response.noContent();
     }
 }

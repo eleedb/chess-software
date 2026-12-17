@@ -34,8 +34,14 @@ public class RegisterUserOperation implements Operation {
         User user = new User(UUID.randomUUID().toString(), username, email.toLowerCase(), Instant.now());
         if (!users.add(user)) return Response.error(409, "The username or email is already registered");
 
+        return registerCredentials(user, password);
+    }
+
+    /** Asks AuthenticationService to store the password; if it fails, the user is removed so that no account is left without one. */
+    private Output registerCredentials(User user, String password) {
         try {
             credentials.register(user.id(), user.username(), user.email(), password);
+            return Response.created(user);
         } catch (CredentialsRejectedException e) {
             users.remove(user.id());
             return Response.error(400, e.getMessage());
@@ -43,6 +49,5 @@ public class RegisterUserOperation implements Operation {
             users.remove(user.id());
             throw e;
         }
-        return Response.created(user);
     }
 }
