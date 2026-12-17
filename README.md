@@ -75,7 +75,7 @@ El navegador solo habla con nginx (`http://localhost`). Las páginas las genera 
                ┌──────── HTTP/JSON y WebSocket ┘
                ▼
   ┌──── nginx :80 ────┐             SERVICIOS                   PERSISTENCIA (JSON, un volumen por servicio)
-  │ /api/games        │── HTTP/JSON ► Game :7070 ───────────────► games/{id}.json
+  │ /api/games        │── HTTP/JSON ► Game :7070 ───────────────► games/{3 primeros}/{6 primeros}/{9 primeros}/{id}.json
   │ /ws/{gameId}      │── WebSocket ► Game :7070
   │ /api/users        │── HTTP/JSON ► Register :7071 ───────────► users.json
   │ /api/auth         │── HTTP/JSON ► Authentication :7072 ─────► credentials.json
@@ -102,7 +102,7 @@ El detalle de las rutas y los mensajes está en [Contrato de comunicación](#con
 
 | Servicio | Puerto | Responsabilidad | Datos |
 |---|---|---|---|
-| **GameService** (`Game Service/`) | 7070 | Reglas del ajedrez y almacenamiento de partidas. API REST y WebSocket para jugar en vivo (con reloj y espectadores). | `games/` (un JSON por partida: jugadas y, si terminó por rendición/abandono/tiempo, el motivo) |
+| **GameService** (`Game Service/`) | 7070 | Reglas del ajedrez y almacenamiento de partidas. API REST y WebSocket para jugar en vivo (con reloj y espectadores). | `games/{3 primeros}/{6 primeros}/{9 primeros}/{id}.json` (un JSON por partida: jugadas y, si terminó por rendición/abandono/tiempo, el motivo) |
 | **RegisterService** | 7071 | Alta y baja de cuentas. Una cuenta permite ver partidas como espectador. | `data/users.json` |
 | **AuthenticationService** | 7072 | Contraseñas (PBKDF2), login/logout, verificación de sesiones y recuperación de contraseña. | `data/credentials.json` (las sesiones van en memoria) |
 | **PlayerService** | 7073 | Usuarios que han jugado al menos una partida. Nunca se borran, aunque el usuario se dé de baja. | `data/players.json` |
@@ -197,8 +197,11 @@ Abre **http://localhost:7075**.
 | **Player** (jugador) | Player | `id` (el mismo que el del usuario), `registeredAt` | `players.json` |
 | **Room** (sala) | Match | `code`, `hostPlayerId`, `guestPlayerId`, `status` (`WAITING`, `PLAYING`, `FINISHED`), `matchId`, `createdAt` | `rooms.json` |
 | **Match** | Match | `id`, `whitePlayerId`, `blackPlayerId`, `gameId`, `createdAt` | `matches.json` |
-| **StoredGame** (partida) | Game | `id`, `moves`, `endReason` (`RESIGNED`, `ABANDONED`, `TIMEOUT`), `winner` | `games/{id}.json` |
+| **StoredGame** (partida) | Game | `id`, `moves`, `endReason` (`RESIGNED`, `ABANDONED`, `TIMEOUT`), `winner` | `games/{3 primeros}/{6 primeros}/{9 primeros}/{id}.json` |
 | **Move** (movimiento) | Game | `from`, `to`, `promotion` (opcional) | en `moves`, en notación UCI: `"e2e4"`, `"e7e8q"` |
+
+Las partidas se reparten en subcarpetas según los primeros caracteres de su id, para no tener miles de ficheros en una sola
+carpeta. Por ejemplo, `games/e08/e0865d/e0865d4a-/e0865d4a-2871-4df3-ae27-24f4c7081ebd.json`.
 
 ```
   User 1 ── 1 Credential          Room 0..1 ── 0..1 Match 1 ── 1 StoredGame 1 ── * Move
