@@ -428,7 +428,7 @@ Las rutas marcadas con 🔒 necesitan la cabecera `Authorization: Bearer <token>
 
 ## Verificación
 
-Comprobaciones hechas el 13/12/2026 sobre una copia limpia del repositorio (`git clone` + `docker compose up --build`), en Windows 11
+Comprobaciones hechas el 17/12/2026 sobre una copia limpia del repositorio (`git clone` + `docker compose up --build`), en Windows 11
 con Docker y Chrome. Los pasos en la web se ejecutaron con un script que controla el navegador, con tres sesiones de incógnito
 independientes: **ana** (anfitriona), **bea** (rival) y **eva** (espectadora). Los errores que la web no deja provocar (mover una pieza
 a una casilla ilegal, token falso...) se probaron enviando los mensajes directamente.
@@ -442,7 +442,7 @@ a una casilla ilegal, token falso...) se probaron enviando los mensajes directam
 | `mvn test`, AuthenticationService | 8 tests, 0 fallos |
 | `mvn test`, PlayerService | 3 tests, 0 fallos |
 | `mvn test`, MatchService | 4 tests, 0 fallos |
-| `mvn test`, Frontend | 22 tests, 0 fallos |
+| `mvn test`, Frontend | 26 tests, 0 fallos |
 
 **Dobles de prueba.** Los puertos permiten probar los casos de uso sin red ni ficheros:
 - Backend: `LiveGameServiceTest` sustituye `GameRepository`, `LiveGameNotifier`, `MatchDirectory` y `SessionVerifier` por versiones en memoria.
@@ -459,6 +459,7 @@ a una casilla ilegal, token falso...) se probaron enviando los mensajes directam
 | Partida completa de 15 jugadas | Ana: *You win! · Checkmate*. Bea: *You lose · Checkmate*. La sala pasa a `FINISHED` |
 | Eva entra con *Watch* | Ve cada jugada en directo como *Spectator* y, al final, *Winner: White · Checkmate* |
 | Histórico en *My games* | Aparece la partida y se puede volver a abrir con su resultado |
+| *View PGN* en *My games* | Muestra la partida en PGN con los jugadores, la fecha y el resultado (`1-0`) |
 | Persistencia: `docker compose restart game match` | `GET /api/games/{id}` devuelve lo mismo que antes y la partida se abre desde el histórico |
 | Recuperar la contraseña | El código sale en `docker compose logs auth` y se puede entrar con la contraseña nueva |
 | Darse de baja | La cuenta se borra y se vuelve a la página de acceso |
@@ -473,6 +474,8 @@ a una casilla ilegal, token falso...) se probaron enviando los mensajes directam
 | Sala inexistente | `GET /api/matches/rooms/ZZZZ` | `404` `{"error":"Room not found"}` |
 | Unirse a tu propia sala | `POST /api/matches/rooms/{code}/join` | `400` `{"error":"You cannot join your own room"}` |
 | Sala llena | `POST /api/matches/rooms/{code}/join` | `409` `{"error":"The room is already full or has finished"}` |
+| Comprobar una jugada ilegal | `GET /api/games/{id}/moves/check?from=e2&to=e5` | `200` `{"legal":false}` |
+| Partida inexistente | `GET /api/games/{id}` con un id que no existe | `404` `{"error":"Game not found"}` |
 | Movimiento ilegal | WebSocket: `MOVE e2 e5` | `{"type":"error","message":"Illegal move."}` |
 | Mover sin tener el turno | WebSocket: `MOVE e7 e5` (negras) | `{"type":"error","message":"It is not your turn."}` |
 | Token falso | WebSocket: `AUTH fake` | `{"type":"error","message":"Invalid or expired session. Please log in again."}` |
@@ -481,11 +484,17 @@ a una casilla ilegal, token falso...) se probaron enviando los mensajes directam
 ### Ejemplos con curl
 
 ```
-$ curl http://localhost/api/matches/rooms/G6BW
-{"code":"G6BW","hostPlayerId":"c3663912-af6a-4cb3-b1bb-69afaf5cda9d","status":"WAITING","createdAt":"2026-12-13T17:10:48.579155358Z"}
+$ curl http://localhost/api/matches/rooms/2TKZ
+{"code":"2TKZ","hostPlayerId":"4e04c2e8-5c37-48b7-b2c6-70694bc4d2b4","guestPlayerId":"311a00bf-a010-482f-aea0-2930ad5164bf","status":"FINISHED","matchId":"19272d07-fed4-46ae-8cd3-a99a4265d3d4","createdAt":"2026-12-17T20:14:28.596776309Z"}
 
-$ curl http://localhost/api/games/e0865d4a-2871-4df3-ae27-24f4c7081ebd
-{"id":"e0865d4a-2871-4df3-ae27-24f4c7081ebd","moves":["e2e4","e7e5","g1f3","b8c6","f1c4","d7d6","b1c3","c8g4","h2h3","g4h5","f3e5","h5d1","c4f7","e8e7","c3d5"]}
+$ curl http://localhost/api/games/ac61d4bd-2803-42a4-8f1a-eb8e2b656e5f
+{"id":"ac61d4bd-2803-42a4-8f1a-eb8e2b656e5f","moves":["e2e4","e7e5","g1f3","b8c6","f1c4","d7d6","b1c3","c8g4","h2h3","g4h5","f3e5","h5d1","c4f7","e8e7","c3d5"]}
+
+$ curl "http://localhost/api/games/ac61d4bd-2803-42a4-8f1a-eb8e2b656e5f?format=pgn&white=ana8293&black=bea8293&date=2026-12-17"
+{"pgn":"[Event \"?\"]\n[Site \"?\"]\n[Date \"2026.12.17\"]\n[Round \"?\"]\n[White \"ana8293\"]\n[Black \"bea8293\"]\n[Result \"1-0\"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bc4 d6 4. Nc3 Bg4 5. h3 Bh5 6. Nxe5 Bxd1 7. Bxf7+ Ke7 8.\nNd5# 1-0\n"}
+
+$ curl "http://localhost/api/games/c28c92b9-a45e-4b7d-b1d7-493b1c2861ef/moves/check?from=e2&to=e4"
+{"legal":true}
 ```
 
 ## Limitaciones conocidas
