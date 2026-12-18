@@ -123,18 +123,53 @@ el dominio y los casos de uso no conocen Javalin, Gson ni los ficheros.
 GameService tiene además `architecture/application/LiveGameService` (casos de uso de la partida en vivo)
 e `infrastructure/websocket` (el protocolo WebSocket).
 
-**Ejemplo 1: MatchService** (`software.ulpgc.match`)
+A continuación, las clases de cada servicio por capa.
+
+**RegisterService** (`software.ulpgc.register`)
+
+| Capa | Paquete | Clases |
+|---|---|---|
+| Dominio | `architecture/model`, `architecture/domain/exception` | `User`, `CredentialsRejectedException`, `ServiceUnavailableException` |
+| Casos de uso | `architecture/operations` | `RegisterUserOperation`, `RetrieveUserOperation`, `UnregisterUserOperation` |
+| Puerto de entrada | `architecture` | `Operation` (con `Input` y `Output`), `Response` |
+| Puertos de salida | `architecture/ports` | `UserRepository`, `CredentialsGateway`, `SessionVerifier` |
+| Adaptadores de entrada | `infrastructure/adapters/http` | `OperationHandler`, `JavalinContextInput` |
+| Adaptadores de salida | `infrastructure/adapters/persistence`, `.../gateways` | `UserRepository` → `JsonFileUserRepository`, `CredentialsGateway` → `HttpCredentialsGateway`, `SessionVerifier` → `HttpSessionVerifier` (apoyados en `JsonFileStore`, `HttpJsonClient` y `GsonFactory`) |
+
+**AuthenticationService** (`software.ulpgc.authentication`)
+
+| Capa | Paquete | Clases |
+|---|---|---|
+| Dominio | `architecture/model` | `Credential`, `Token`, `PasswordPolicy` |
+| Casos de uso | `architecture/operations` | `RegisterCredentialsOperation`, `RemoveCredentialsOperation`, `LoginOperation`, `LogoutOperation`, `VerifySessionOperation`, `RequestPasswordResetOperation`, `ResetPasswordOperation` |
+| Puerto de entrada | `architecture` | `Operation` (con `Input` y `Output`), `Response` |
+| Puertos de salida | `architecture/ports` | `CredentialRepository`, `TokenRepository`, `PasswordHasher`, `PasswordResetNotifier` |
+| Adaptadores de entrada | `infrastructure/adapters/http` | `OperationHandler`, `JavalinContextInput` |
+| Adaptadores de salida | `infrastructure/adapters/persistence`, `.../security`, `.../notification` | `CredentialRepository` → `JsonFileCredentialRepository`, `TokenRepository` → `InMemoryTokenRepository`, `PasswordHasher` → `Pbkdf2PasswordHasher`, `PasswordResetNotifier` → `ConsolePasswordResetNotifier` (apoyados en `JsonFileStore`) |
+
+**PlayerService** (`software.ulpgc.player`)
+
+| Capa | Paquete | Clases |
+|---|---|---|
+| Dominio | `architecture/model`, `architecture/domain/exception` | `Player`, `ServiceUnavailableException` |
+| Casos de uso | `architecture/operations` | `RegisterPlayerOperation`, `RetrievePlayerOperation`, `ListPlayersOperation` |
+| Puerto de entrada | `architecture` | `Operation` (con `Input` y `Output`), `Response` |
+| Puertos de salida | `architecture/ports` | `PlayerRepository`, `UserDirectory` |
+| Adaptadores de entrada | `infrastructure/adapters/http` | `OperationHandler`, `JavalinContextInput` |
+| Adaptadores de salida | `infrastructure/adapters/persistence`, `.../gateways` | `PlayerRepository` → `JsonFilePlayerRepository`, `UserDirectory` → `HttpUserDirectory` (apoyados en `JsonFileStore`, `HttpJsonClient` y `GsonFactory`) |
+
+**MatchService** (`software.ulpgc.match`)
 
 | Capa | Paquete | Clases |
 |---|---|---|
 | Dominio | `architecture/model`, `architecture/domain/exception` | `Room`, `RoomStatus`, `Match`, `ServiceUnavailableException` |
 | Casos de uso | `architecture/operations` | `OpenRoomOperation`, `JoinRoomOperation`, `FinishRoomOperation`, `RetrieveRoomOperation`, `RetrieveMatchOperation`, `ListPlayerMatchesOperation`, `FindMatchByGameOperation` |
-| Puerto de entrada | `architecture` | `Operation` (con `Input` y `Output`) |
+| Puerto de entrada | `architecture` | `Operation` (con `Input` y `Output`), `Response` |
 | Puertos de salida | `architecture/ports` | `RoomRepository`, `MatchRepository`, `GameGateway`, `PlayerGateway`, `SessionVerifier` |
 | Adaptadores de entrada | `infrastructure/adapters/http` | `OperationHandler`, `JavalinContextInput` |
-| Adaptadores de salida | `infrastructure/adapters/persistence`, `.../gateways` | `JsonFileRoomRepository`, `JsonFileMatchRepository`, `HttpGameGateway`, `HttpPlayerGateway`, `HttpSessionVerifier` |
+| Adaptadores de salida | `infrastructure/adapters/persistence`, `.../gateways` | `RoomRepository` → `JsonFileRoomRepository`, `MatchRepository` → `JsonFileMatchRepository`, `GameGateway` → `HttpGameGateway`, `PlayerGateway` → `HttpPlayerGateway`, `SessionVerifier` → `HttpSessionVerifier` |
 
-**Ejemplo 2: GameService** (`software.ulpgc.chess`)
+**GameService** (`software.ulpgc.chess`)
 
 | Capa | Paquete | Clases |
 |---|---|---|
